@@ -193,7 +193,19 @@ body:not(.in) .appbar,body:not(.in) .nav,body:not(.in) .nav-scrim{display:none}
 .pft{flex:1;min-width:0}.pfa{display:flex;gap:6px;flex-wrap:wrap}
 .sub{border:1px solid var(--line);padding:12px;margin-bottom:8px;background:#fff}
 .sub .acts{margin-top:8px;display:flex;gap:8px}
-#subBox h3,#ivBox h3{margin:24px 0 8px}
+#subBox h3,#ivBox h3,#pvBox h3{margin:24px 0 8px}
+/* Kolonat te detajet e pikës: hapet vetëm ajo që klikohet */
+.dtabs{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line);border-left:1px solid var(--line);margin:14px 0 4px}
+.dtabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:74px;padding:8px 4px;background:#fff;color:var(--ink-2);border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;font-weight:600;line-height:1.2;text-align:center}
+.dtabs button:hover{background:var(--foam);color:var(--ink)}
+.dtabs button svg{width:21px;height:21px;color:var(--blue)}
+.dtabs button.on{background:var(--blue);color:#fff}
+.dtabs button.on svg{color:#fff}
+.dtabs .n{position:absolute;top:6px;right:6px;min-width:20px;padding:0 5px;font-size:12px;line-height:18px;background:var(--blue-t);color:var(--blue-d);border:1px solid var(--blue-t2)}
+.dtabs .on .n{background:#fff;border-color:#fff}
+#detail[data-t] .dpad [data-sec]:not(.sec-on){display:none!important}
+#detail[data-t] #subBox h3,#detail[data-t] #ivBox h3,#detail[data-t] #pvBox h3{border-top:0;padding-top:0;margin-top:14px}
+@media (min-width:1024px){.dtabs{position:sticky;top:56px;z-index:4}}
 .zk{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:8px 0 16px;border:1px solid var(--line)}
 .zkb{flex-direction:row;min-height:48px;background:#fff;color:var(--ink-2);border:0;font-weight:600}
 .zkb + .zkb{border-left:1px solid var(--line)}
@@ -293,7 +305,7 @@ body.obs .obsbar{display:flex;align-items:center;gap:8px;padding:0 10px;min-heig
 .cmstaff .late{color:var(--warn);font-weight:600}
 .cmres2{background:var(--ok-t);border:1px solid #B8DCC6;padding:8px 10px;margin-top:6px;font-size:14px}
 .badge.cm-e_re{background:#FFF6E0;color:#7A4B00;border-color:#EBC97A}.badge.cm-caktuar{background:#E3E7EC;color:var(--ink-2);border-color:#C5CED8}.badge.cm-ne_pune{background:var(--blue-t);color:var(--blue-d);border-color:var(--blue-t2)}.badge.cm-zgjidhur{background:var(--ok-t);color:var(--ok);border-color:#B8DCC6}
-body.klient #ivBox,body.klient #debtBtn,body.klient #defBtn,body.klient .dbanner,body.klient [data-dfrep],body.klient #wDebts{display:none!important}
+body.klient #ivBox,body.klient #pvBox,body.klient #debtBtn,body.klient #defBtn,body.klient .dbanner,body.klient [data-dfrep],body.klient #wDebts{display:none!important}
 #cmForm .fhead{text-align:center;display:flex;flex-direction:column;gap:2px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:13px}
 #cmForm .fhead .ft{font-size:16px;margin-top:6px;letter-spacing:.02em}
 .fsec{font-weight:700;margin:20px 0 6px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink)}
@@ -1719,7 +1731,9 @@ icons();
       '<div class="row"><div><label for="sM">Nr. i matësit</label><input id="sM" maxlength="40"></div><div><label for="sS">Nr. i vulës</label><input id="sS" maxlength="40"></div></div>' +
       '<label for="sF">Foto e sahatit (opsionale)</label><input id="sF" type="file" accept="image/*"><p class="meta" id="sFh" style="margin:4px 0 0"></p>' +
       '<div class="bar"><button id="sGo" type="button">Shto</button><button id="sCancel" type="button" class="alt hide">Anulo</button></div><p class="msg" id="sMsg"></p></div>';
+    if (window.pbDetailDraw) window.pbDetailDraw();
   }
+  window.pbSubReset = () => { if (editing !== null && $("sGo")) resetForm(); };
   function resetForm(){
     editing = null;
     ["sName", "sApt", "sK", "sP", "sF", "sM", "sS"].forEach(i => { $(i).value = ""; }); $("sFh").textContent = "";
@@ -1735,16 +1749,17 @@ icons();
       editing = s.id;
       $("sName").value = s.full_name || ""; $("sApt").value = s.apartment || ""; $("sK").value = s.contract_no || ""; $("sP").value = s.phone || ""; $("sD").checked = !!s.debtor; $("sSt").value = stOf(s); $("sDA").value = s.old_debt_amount || ""; $("sDABox").classList.toggle("hide", !s.debtor); $("sM").value = s.meter_no || ""; $("sS").value = s.seal_no || ""; $("sF").value = ""; $("sFh").textContent = s.meter_photo_path ? "Lëre bosh për të mbajtur foton aktuale." : "";
       $("sfT").textContent = "Ndrysho abonentin"; $("sGo").textContent = "Ruaj ndryshimin"; $("sCancel").classList.remove("hide");
+      if (window.pbDetailTab) window.pbDetailTab("add");
       $("sName").scrollIntoView({block: "center"});
     }
     if (dl && confirm("Ta fshij këtë abonent?")) {
       const sdel = cache.find(x => String(x.id) === dl.getAttribute("data-sdel"));
       const {error} = await sb.from("subscribers").delete().eq("id", dl.getAttribute("data-sdel"));
       if (!error && sdel && sdel.meter_photo_path) await sb.storage.from("photos").remove([sdel.meter_photo_path]);
-      if (error) return say("sMsg", "S’u fshi: " + error.message, true);
+      if (error) { alert("Abonenti nuk u fshi: " + error.message); return; }
       await drawSubs(pid); filterRows();
     }
-    if (e.target.id === "sCancel") resetForm();
+    if (e.target.id === "sCancel") { resetForm(); if (window.pbDetailTab) window.pbDetailTab("subs"); }
     if (e.target.id === "sGo") {
       const name = $("sName").value.trim();
       if (!name) return say("sMsg", "Shkruaj emrin dhe mbiemrin.", true);
@@ -1768,6 +1783,7 @@ icons();
       if (error) return say("sMsg", "S’u ruajt: " + error.message, true);
       if (sf && oldS && oldS.meter_photo_path) await sb.storage.from("photos").remove([oldS.meter_photo_path]);
       await drawSubs(pid); filterRows();
+      if (window.pbDetailTab) window.pbDetailTab("subs");
     }
   });
   const od = openDetail;
@@ -2284,11 +2300,10 @@ icons();
       (r.payment_status ? '<div class="ivend ivfund"><div class="ivend-h">Përfundimi</div><div class="ivfund-r"><span>Pagesa e debisë:</span> ' + payBadge(r).replace("Pagesa: ", "") +
         (r.payment_date && r.payment_status !== "ne_pritje" ? '<span class="meta">' + esc(fmtD(r.payment_date)) + (r.payment_by ? " · " + esc(r.payment_by) : "") + "</span>" : "") + "</div>" +
         (r.payment_status === "ne_pritje" ? '<p class="meta" style="margin:4px 0 0">' + (payAdm() ? "Kur abonenti paguan, shtypni “Pagoi”." : "Arka shënon “Pagoi” ose “Nuk pagoi”. Do të merrni njoftim te kambana.") + "</p>" : "") + '<div class="ivacts">' + payBtns(r) + "</div></div>" : "") +
-      '<div class="ivacts"><button type="button" class="sbtn" data-pv="' + r.id + '"><i data-lucide="file-text"></i> Procesverbali</button><button type="button" class="sbtn" data-sign="' + r.id + '"><i data-lucide="pen-line"></i> Firmo në tablet</button>' + sigStatus(r) + "</div></div>").join("") : '<p class="meta">Asnjë ndërhyrje ende.</p>');
+      "</div>").join("") : '<p class="meta">Asnjë ndërhyrje ende.</p>');
     if (canLog()) {
       const s0 = sealOf(null, b);
       h += '<div class="upbox" style="margin-top:10px"><b>Regjistro ndërhyrje (procesverbal)</b>' +
-        (pvLast ? '<div class="pvok"><span>Ndërhyrja u ruajt.</span><button type="button" class="sbtn pri" data-pv="' + pvLast + '"><i data-lucide="file-down"></i> Shkarko procesverbalin</button></div>' : "") +
         (subsCache.length ? '<label for="ivSub">Abonenti</label><select id="ivSub"><option value="">E gjithë pika</option>' + subsCache.map(x => '<option value="' + x.id + '">' + esc(x.full_name + (x.apartment ? " (" + x.apartment + ")" : "")) + "</option>").join("") + "</select>" : "") +
         '<div class="row"><div><label for="ivDate">Data</label><input id="ivDate" type="date" value="' + today() + '"></div>' +
         '<div><label for="ivAct">Veprimi</label><select id="ivAct">' + ACTIONS.map(a => "<option>" + a + "</option>").join("") + "</select></div></div>" +
@@ -2305,9 +2320,16 @@ icons();
         '<p class="meta" id="ivPayBox" style="margin:10px 0 0">Pagesa e debisë regjistrohet si “Në pritje” dhe i shkon arkës. Kur arkëtarja shënon “Pagoi” ose “Nuk pagoi”, ju vjen njoftim te kambana.</p>' +
         '<div class="bar"><button type="button" id="ivGo">Ruaj ndërhyrjen</button></div><p class="msg" id="ivMsg"></p></div>';
     }
-    box.innerHTML = h; box.dataset.pid = pid; pvLast = null;
+    box.innerHTML = h; box.dataset.pid = pid;
+    const saved = pvLast, pvb = $("pvBox"); pvLast = null;
+    if (pvb) pvb.innerHTML = "<h3>Procesverbalet (" + ivCache.length + ")</h3>" +
+      (saved ? '<div class="pvok"><span>Ndërhyrja u ruajt.</span><button type="button" class="sbtn pri" data-pv="' + saved + '"><i data-lucide="file-down"></i> Shkarko procesverbalin</button></div>' : "") +
+      (ivCache.length ? ivCache.slice(0, 20).map(r => '<div class="sub"><b>PV-' + esc(r.id) + " · " + esc(r.action) + '</b><div class="meta">' + esc(fmtD(r.check_date)) + (r.subscriber_name ? " · " + esc(r.subscriber_name) : "") + "</div>" +
+        '<div class="ivacts"><button type="button" class="sbtn" data-pv="' + r.id + '"><i data-lucide="file-text"></i> Procesverbali</button><button type="button" class="sbtn" data-sign="' + r.id + '"><i data-lucide="pen-line"></i> Firmo në tablet</button>' + sigStatus(r) + "</div></div>").join("") : '<p class="meta">Asnjë procesverbal ende. Procesverbali krijohet kur regjistrohet një ndërhyrje.</p>');
     if ($("ivS1") && prof && prof.role === "prerje" && prof.full_name) $("ivS1").value = prof.full_name;
     lucide.createIcons(); ivSync(); ivDebtFill();
+    if (window.pbDetailDraw) window.pbDetailDraw();
+    if (saved && window.pbDetailTab) window.pbDetailTab("pv");
   }
   function ivTarget(){
     const box = $("ivBox"), b = box ? allRows.find(x => String(x.id) === String(box.dataset.pid)) : null;
@@ -2392,7 +2414,7 @@ icons();
       pvLast = res.data && res.data.id;
       if (!s && Object.keys(upd).length) { await load(); openDetail(pid); if (warn) toastMsg("U ruajt." + warn); return; }
       await drawIv(pid);
-      if (warn) say("ivMsg", "U ruajt." + warn, true);
+      if (warn) { say("ivMsg", "U ruajt." + warn, true); if (window.pbDetailTab) window.pbDetailTab("reg"); }
     } catch (err) { say("ivMsg", "S’u ruajt: " + (err.message || err), true); $("ivGo").disabled = false; }
   });
 
@@ -2541,6 +2563,7 @@ icons();
     od(id);
     const d = document.querySelector("#detail .dpad"); if (!d || !allRows.find(x => String(x.id) === String(id))) return;
     const box = document.createElement("div"); box.id = "ivBox"; d.appendChild(box);
+    const pvb = document.createElement("div"); pvb.id = "pvBox"; d.appendChild(pvb);
     drawIv(id); applyLimits();
   };
 })();
@@ -3925,6 +3948,57 @@ window.addEventListener("DOMContentLoaded", function(){
     if (window.pbToast) window.pbToast({kind: "pagoi", title: "Pika u zhvendos " + mtxt(d), body: (b.name || "") + " · " + lat.toFixed(5) + ", " + lng.toFixed(5)});
   }
   window.addEventListener("pbprofile", () => { if (mv && !canMove()) endMove(); });
+})();
+</script>
+<script>
+/* Kolonat te detajet e pikës: Të dhënat, Abonentët, Shto abonent, Ndërhyrjet, Regjistro ndërhyrje, Procesverbalet.
+   Çdo kolonë hapet më vete; kolonat që nuk i takojnë rolit nuk shfaqen. Ngarkohet pas çdo shtese tjetër te openDetail. */
+(function(){
+  const T = [["info", "file-text", "Të dhënat"], ["subs", "users", "Abonentët"], ["add", "user-plus", "Shto abonent"], ["iv", "wrench", "Ndërhyrjet"], ["reg", "clipboard-plus", "Regjistro ndërhyrje"], ["pv", "file-pen-line", "Procesverbalet"]];
+  const D = () => $("detail"), has = c => document.body.classList.contains(c);
+  function can(k){
+    const s = $("subBox"), i = $("ivBox");
+    if (k === "info") return true;
+    if (k === "subs") return !!s;
+    if (k === "add") return !!(s && s.querySelector(":scope > .upbox")) && !has("lim") && !has("obs");
+    if (has("klient")) return false;
+    if (k === "reg") return !!(i && i.querySelector(":scope > .upbox")) && !has("obs");
+    return !!i;
+  }
+  function draw(){
+    const d = D(), pad = d.querySelector(".dpad"); if (!pad || !d.dataset.t) return;
+    const s = $("subBox"), i = $("ivBox"), p = $("pvBox");
+    pad.querySelectorAll(":scope > dl, :scope > .dbar, :scope > h3, :scope > a").forEach(e => { e.dataset.sec = "info"; });
+    if (s) { s.dataset.sec = "subs add"; [...s.children].forEach(e => { e.dataset.sec = e.classList.contains("upbox") ? "add" : "subs"; }); }
+    if (i) { i.dataset.sec = "iv reg"; [...i.children].forEach(e => { e.dataset.sec = e.classList.contains("upbox") ? "reg" : "iv"; }); }
+    if (p) p.dataset.sec = "pv";
+    if (!can(d.dataset.t)) d.dataset.t = "info";
+    const cur = d.dataset.t;
+    pad.querySelectorAll("[data-sec]").forEach(e => e.classList.toggle("sec-on", e.dataset.sec.split(" ").indexOf(cur) >= 0));
+    let nav = pad.querySelector(":scope > .dtabs");
+    if (!nav) {
+      nav = document.createElement("div"); nav.className = "dtabs"; nav.setAttribute("role", "tablist"); nav.setAttribute("aria-label", "Pjesët e pikës");
+      pad.querySelector(":scope > dl").before(nav);
+      nav.onclick = e => { const b = e.target.closest("[data-dt]"); if (!b) return; const k = b.getAttribute("data-dt"); if (k === "add" && window.pbSubReset) window.pbSubReset(); go(k); };
+    }
+    const cnt = b => b ? b.querySelectorAll(":scope > .sub").length : 0, n = {subs: cnt(s), iv: cnt(i), pv: cnt(p)};
+    nav.innerHTML = T.filter(t => can(t[0])).map(t => '<button type="button" role="tab" aria-selected="' + (t[0] === cur) + '" data-dt="' + t[0] + '" class="' + (t[0] === cur ? "on" : "") + '"><i data-lucide="' + t[1] + '"></i><span>' + t[2] + "</span>" + (n[t[0]] ? '<span class="n">' + n[t[0]] + "</span>" : "") + "</button>").join("");
+    lucide.createIcons();
+  }
+  function go(k){
+    const d = D(); if (!d.dataset.t || d.classList.contains("hide") || !can(k)) return;
+    d.dataset.t = k; draw();
+    const pad = d.querySelector(".dpad"), nav = pad.querySelector(":scope > .dtabs"), hd = d.querySelector(".dhead");
+    /* Kolonat mbeten në krye, që përmbajtja e hapur të shihet menjëherë */
+    nav.style.position = "static";
+    const y = nav.getBoundingClientRect().top - d.getBoundingClientRect().top + d.scrollTop - (hd ? hd.offsetHeight : 56) - 8;
+    nav.style.position = "";
+    if (d.scrollTop > y) d.scrollTop = Math.max(0, y);
+  }
+  window.pbDetailTab = go; window.pbDetailDraw = draw;
+  const od = openDetail;
+  openDetail = function(id){ od(id); if (!allRows.find(x => String(x.id) === String(id))) return; D().dataset.t = "info"; draw(); };
+  window.addEventListener("pbprofile", () => setTimeout(() => { if (!D().classList.contains("hide")) draw(); }, 0));
 })();
 </script>
 </body>
