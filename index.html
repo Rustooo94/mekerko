@@ -525,6 +525,14 @@ body.arka #tutPage{top:0;left:0}
 body.moving .pane,body.moving #addBtn{visibility:hidden}
 @media (min-width:1024px){#movebar{left:calc(var(--panew) + 16px);right:16px;max-width:680px;margin:0 auto}body.moving .pane{visibility:visible}}
 /* Kodi i pikës */
+.zlbl{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.zadd{min-height:26px;padding:0 6px;margin-top:10px;background:none;color:var(--blue-d);border:0;font-size:13px}
+.zadd:hover{background:var(--blue-t);color:var(--blue-d)}
+.zadd svg{width:15px;height:15px}
+.zinl{margin:8px 0 0;padding:10px 12px;background:var(--blue-t);border:1px solid var(--blue-t2)}
+.zinl .zrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.zinl .zrow input{flex:1;min-width:160px}
+.zinl .zrow select{width:auto}
 .badge.code{background:var(--ink);color:#fff;border-color:var(--ink);letter-spacing:.02em}
 #pcode.bad{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
 #pcodeHint .sbtn{min-height:28px;margin-left:6px}
@@ -1829,8 +1837,28 @@ icons();
     '<p class="msg" id="zMsg"></p></div>';
   document.body.appendChild(ov);
   /* Zona zgjidhet e para; kodi i pikës (PB-Zona-0001) plotësohet vetë me numrin e lirë më të afërt */
-  $("ftitle").insertAdjacentHTML("afterend", '<div class="row"><div><label for="zSel">Zona</label><select id="zSel"></select></div>' +
-    '<div><label for="pcode">Kodi i pikës</label><input id="pcode" maxlength="40" autocomplete="off" spellcheck="false"></div></div><p class="meta" id="pcodeHint" style="margin:4px 0 0"></p>');
+  $("ftitle").insertAdjacentHTML("afterend", '<div class="row"><div><div class="zlbl"><label for="zSel">Zona</label><button type="button" class="zadd" id="zAddBtn" aria-expanded="false"><i data-lucide="plus"></i> Zonë e re</button></div><select id="zSel"></select></div>' +
+    '<div><label for="pcode">Kodi i pikës</label><input id="pcode" maxlength="40" autocomplete="off" spellcheck="false"></div></div>' +
+    '<div class="zinl hide" id="zInl"><b>Zonë e re</b><div class="zrow"><input id="zInlName" maxlength="60" placeholder="Emri i lagjes ose fshatit"><select id="zInlKind"><option value="qytet">Qytet / lagje</option><option value="fshat">Fshat</option></select></div>' +
+    '<div class="zrow"><button type="button" id="zInlGo"><i data-lucide="check"></i> Krijo dhe zgjidh</button><button type="button" class="alt" id="zInlX">Anulo</button></div><p class="msg" id="zInlMsg"></p></div>' +
+    '<p class="meta" id="pcodeHint" style="margin:4px 0 0"></p>');
+  /* Zonë e re pa dalë nga forma e pikës: krijohet, zgjidhet dhe kodi plotësohet; pjesa tjetër e formës mbetet siç është */
+  function zInl(on){ $("zInl").classList.toggle("hide", !on); $("zAddBtn").setAttribute("aria-expanded", on ? "true" : "false"); say("zInlMsg", ""); if (on) { $("zInlName").value = ""; $("zInlName").focus(); } }
+  $("zAddBtn").onclick = () => zInl($("zInl").classList.contains("hide"));
+  $("zInlX").onclick = () => zInl(false);
+  $("zInlName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("zInlGo").click(); } if (e.key === "Escape") { e.stopPropagation(); zInl(false); } });
+  $("zInlGo").onclick = async () => {
+    const name = $("zInlName").value.trim().replace(/\s+/g, " ");
+    if (!name) return say("zInlMsg", "Shkruaj emrin e zonës.", true);
+    const ex = zones.find(z => z.name.toLowerCase() === name.toLowerCase());
+    if (ex) { $("zSel").value = String(ex.id); $("zSel").dispatchEvent(new Event("change")); zInl(false); return; }
+    $("zInlGo").disabled = true; say("zInlMsg", "Duke krijuar…");
+    const {data, error} = await sb.from("zones").insert({name, kind: $("zInlKind").value}).select().single();
+    $("zInlGo").disabled = false;
+    if (error || !data) return say("zInlMsg", "Zona nuk u krijua" + (error ? ": " + error.message : "") + ". Mund ta krijojë administratori te Zonat.", true);
+    await loadZones();
+    $("zSel").value = String(data.id); $("zSel").dispatchEvent(new Event("change")); zInl(false);
+  };
   lucide.createIcons();
   const slug = s => String(s || "").trim().replace(/\s+/g, "-").replace(/[^0-9A-Za-zÀ-ɏ-]/g, "");
   const cnorm = c => String(c || "").trim().toUpperCase();
@@ -1913,7 +1941,7 @@ icons();
   const oo = openForm;
   openForm = function(b){
     oo(b); $("zSel").value = b ? (b.zone_id || "") : (typeof activeZone === "number" ? activeZone : "");
-    codeFor = b ? b.id : null; $("pcode").value = b && b.code ? b.code : ""; codeAuto = !(b && b.code);
+    codeFor = b ? b.id : null; $("pcode").value = b && b.code ? b.code : ""; codeAuto = !(b && b.code); zInl(false);
     if (codeAuto) cauto(); else ccheck();
   };
   const of = sb.from.bind(sb);
