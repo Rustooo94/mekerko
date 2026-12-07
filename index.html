@@ -722,7 +722,7 @@ body.moving .pane,body.moving #addBtn{visibility:hidden}
 <div id="modal" class="hide">
   <div class="mc">
     <h2 id="ftitle">Shto pikë</h2>
-    <label for="n">Emri</label><input id="n" maxlength="80">
+    <input id="n" type="hidden">
     <div class="row"><div><label for="catMain">Kategoria</label><select id="catMain"></select></div><div><label for="catSub">Nënkategoria</label><select id="catSub"></select></div></div>
     <div id="floorBox" class="hide"><label>Numri i kateve të pallatit</label><div class="flrs" role="radiogroup" aria-label="Numri i kateve">
       <button type="button" data-flr="2">2</button><button type="button" data-flr="3">3</button><button type="button" data-flr="4">4</button><button type="button" data-flr="5">5</button><button type="button" data-flr="6">6</button><input id="flrX" type="number" min="1" max="40" inputmode="numeric" placeholder="Tjetër" aria-label="Numër tjetër katesh"></div></div>
@@ -1162,12 +1162,14 @@ $("loc").onclick = () => {
   navigator.geolocation.getCurrentPosition(p => { setPick(p.coords.latitude, p.coords.longitude); say("msg", "Vendndodhja u mor (saktësia ±" + Math.round(p.coords.accuracy) + " m)." + (p.coords.accuracy > 50 ? " Saktësi e ulët: dilni në hapësirë të hapur ose kontrolloni pikën në hartë." : ""), p.coords.accuracy > 50); }, () => say("msg", "Vendndodhja nuk u lejua. Përdor “Zgjidh në hartë”.", true), {enableHighAccuracy: true, maximumAge: 0, timeout: 20000});
 };
 $("add").onclick = async () => {
-  const name = $("n").value.trim(), mainSel = $("catMain").value, subSel = $("catSub").value, cs = subSel ? [mainSel, subSel] : [mainSel];
-  if (!name) return say("msg", "Shkruaj emrin.", true);
+  const mainSel = $("catMain").value, subSel = $("catSub").value, cs = subSel ? [mainSel, subSel] : [mainSel];
   if (!cs.length) return say("msg", "Zgjidh të paktën një kategori.", true);
   if (!picked) return say("msg", "Zgjidh një pikë: vendndodhjen tënde ose në hartë.", true);
   const pc = window.pbCodeCheck ? window.pbCodeCheck() : {ok: true, code: ""};
   if (!pc.ok) { $("pcode").focus(); return say("msg", pc.code + " është i zënë. Përdor " + pc.sug + " ose një kod tjetër të lirë.", true); }
+  /* Pika nuk ka emër më vete: kodi është emri i saj */
+  const name = pc.code;
+  if (!name) { $("pcode").focus(); return say("msg", "Zgjidh zonën ose shkruaj kodin e pikës.", true); }
   $("add").disabled = true; say("msg", "Duke ruajtur…");
   try {
     const old = editingId ? allRows.find(x => x.id === editingId) : null;
@@ -1187,7 +1189,9 @@ $("add").onclick = async () => {
       if (upErr2) throw new Error("Foto e kasetës nuk u ngarkua: " + upErr2.message);
       cas_path = path2; newCas = true;
     }
-    const fields = {name, categories: cs, category: cs[cs.length - 1], contract_no: $("k").value.trim(), debtor: $("d").checked, phone: $("p").value.trim(), note: $("t").value.trim(), lat: picked.lat, lng: picked.lng, photo_path};
+    let noteV = $("t").value.trim();
+    if (old && old.name && old.name !== name && noteV.indexOf(old.name) < 0) noteV = ("Emri i mëparshëm: " + old.name + (noteV ? ". " + noteV : "")).slice(0, 300);
+    const fields = {name, categories: cs, category: cs[cs.length - 1], contract_no: $("k").value.trim(), debtor: $("d").checked, phone: $("p").value.trim(), note: noteV, lat: picked.lat, lng: picked.lng, photo_path};
     const cst = $("cst").value;
     if (cst || (old && (old.contract_status || old.is_cut))) { fields.contract_status = cst || null; fields.is_cut = cst === "prere"; }
     if ($("d").checked || (old && old.old_debt_amount)) fields.old_debt_amount = $("d").checked ? numIn("dAmt") : null;
@@ -1905,7 +1909,7 @@ icons();
     try { pf(); } finally { allRows = full; }
   };
   const ob = badges;
-  badges = function(b){ return (b.code ? '<span class="badge code">' + esc(b.code) + "</span>" : "") + ob(b) + (b.zone_id && zname(b.zone_id) ? '<span class="badge">Zona: ' + esc(zname(b.zone_id)) + "</span>" : ""); };
+  badges = function(b){ return (b.code && b.code !== b.name ? '<span class="badge code">' + esc(b.code) + "</span>" : "") + ob(b) + (b.zone_id && zname(b.zone_id) ? '<span class="badge">Zona: ' + esc(zname(b.zone_id)) + "</span>" : ""); };
   const oo = openForm;
   openForm = function(b){
     oo(b); $("zSel").value = b ? (b.zone_id || "") : (typeof activeZone === "number" ? activeZone : "");
@@ -2764,7 +2768,7 @@ document.addEventListener("change", e => {
   const dd = document.createElement("div"); dd.id = "abDD"; dd.className = "abdd hide"; dd.setAttribute("role", "listbox"); document.body.appendChild(dd);
   let inp = null, hits = [], cur = -1;
   const FILL = {
-    n: a => { $("n").value = a.full_name; if ($("k")) $("k").value = a.contract_no || ""; if ($("zSel") && a.zone_id && $("zSel").querySelector('option[value="' + a.zone_id + '"]')) $("zSel").value = String(a.zone_id); },
+    k: a => { $("k").value = a.contract_no || ""; if ($("t") && !$("t").value) $("t").value = a.full_name; if ($("zSel") && a.zone_id && $("zSel").querySelector('option[value="' + a.zone_id + '"]')) $("zSel").value = String(a.zone_id); },
     sName: a => { $("sName").value = a.full_name; if ($("sK")) $("sK").value = a.contract_no || ""; },
     cmFn: a => { const p = a.full_name.split(" "); $("cmFn").value = p[0] || ""; if ($("cmLn")) $("cmLn").value = p.slice(1).join(" "); if ($("cmCon") && a.contract_no) $("cmCon").value = a.contract_no; }
   };
