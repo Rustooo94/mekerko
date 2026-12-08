@@ -446,7 +446,7 @@ body.obs #ntfBtn{display:none!important}
 #pbNtfToast span{display:block;font-size:13px;color:#C9D6E6;margin-top:2px}
 #pbNtfToast svg{width:22px;height:22px;flex:none;color:var(--cyan);margin-top:1px}
 /* Arka: pamja e vetme e arkëtares */
-body.arka > *:not(#arka):not(#gate2):not(script):not(#pbNtfToast):not(#stToast):not(#tutPage){display:none!important}
+body.arka > *:not(#arka):not(#gate2):not(script):not(#pbNtfToast):not(#stToast):not(#tutPage):not(#fkModal){display:none!important}
 #arka{position:fixed;inset:0;z-index:2800;background:var(--bg,#F4F6F9);overflow-y:auto}
 .akh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:#0B1B2E;color:#fff}
 .akh .logo{width:20px;height:28px;flex:none;background:var(--logo) center/contain no-repeat;filter:brightness(0) invert(1)}
@@ -497,6 +497,40 @@ body.arka > *:not(#arka):not(#gate2):not(script):not(#pbNtfToast):not(#stToast):
 .akrow .acts button{white-space:nowrap}
 .akempty{padding:24px 14px;background:#fff;border:1px solid var(--line);margin-top:10px;color:var(--mut)}
 @media (max-width:640px){.akrow .dl2{grid-template-columns:1fr 1fr}.akh .bt small{display:none}.akrow .acts button{flex:1}}
+/* Faturat për pagesë në dorë dhe dorëzimi i parave */
+#fkModal{position:fixed;inset:0;z-index:3100;background:rgba(6,30,40,.6);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+#fkModal.hide{display:none}
+.fkm{background:#fff;width:580px;max-width:100%;border-top:3px solid var(--blue);box-shadow:0 10px 40px rgba(11,27,46,.35)}
+.fkh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.fkh b{font-size:17px}
+.fkbd{padding:14px 16px 18px}
+.fkbd label{display:block;margin-top:12px}
+.fkmodes{display:flex;flex-wrap:wrap;gap:6px}
+.fkmodes button,.fkm .invs button{background:#fff;color:var(--ink);border:1px solid #9AA7B6;min-height:42px;padding:0 14px}
+.fkmodes button:hover,.fkm .invs button:hover{background:var(--blue-t);border-color:var(--blue)}
+.fkmodes button.on,.fkm .invs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.fkm .invs{display:flex;flex-wrap:wrap;gap:6px}
+.fkm .invs button{min-width:44px;padding:0 8px}
+.fkreq{background:var(--blue-t);border:1px solid var(--blue-t2);padding:10px 12px;font-size:14px}
+.fknote{margin:12px 0 0;padding:8px 10px;background:var(--amber-t);border:1px solid var(--amber-l);color:#4A3500;font-size:13px}
+.fktot{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;padding:10px 12px;background:var(--foam);border:1px solid var(--line);margin-bottom:8px}
+.fktot small{width:100%;color:var(--mut);font-size:12px}
+.fktot b{font-size:24px;color:#0B1B2E}
+.fktab{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px;background:#fff}
+.fktab th,.fktab td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.fktab th{font-size:12px;color:var(--mut);font-weight:600}
+.fktab .n{text-align:right;white-space:nowrap}
+.fktab tfoot td{font-weight:600;border-bottom:0}
+.fkdiff{margin-top:8px;padding:8px 10px;font-size:14px;font-weight:600}
+.fkdiff.ok{background:var(--ok-t);color:var(--ok);border:1px solid #B8DCC6}
+.fkdiff.bad{background:var(--err-t);color:var(--warn);border:1px solid #E7B4AE}
+.fkpad{margin-top:14px}
+.fkbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 10px;padding:10px 12px;background:var(--blue-t);border:1px solid var(--blue-t2)}
+#cashPage{position:fixed;top:var(--top);left:var(--navw);right:0;bottom:0;z-index:2850;background:var(--foam);overflow-y:auto}
+#cashPage .dbody{max-width:920px}
+.akh3{margin:22px 0 4px;font-size:16px}
+.aktabs .aknum{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;background:var(--warn);color:#fff;font-size:12px;line-height:20px;border-radius:10px;text-align:center}
+#arka.akx .aksearch{display:none}
 /* Tutorialet me video */
 #tutPage{position:fixed;top:var(--top);left:var(--navw);right:0;bottom:0;z-index:2850;background:var(--foam);overflow-y:auto}
 body.arka #tutPage{top:0;left:0}
@@ -650,6 +684,7 @@ body.moving .pane,body.moving #addBtn{visibility:hidden}
   </div>
   <div class="ng"><div class="ngt">Puna në terren</div>
     <button type="button" class="ni" data-nav="staff" data-src="staffBtn"><i data-lucide="clipboard-list"></i><span>Detyrat dhe raporti i ditës</span></button>
+    <button type="button" class="ni" data-nav="cash" data-src="cashBtn"><i data-lucide="wallet"></i><span>Arka ime: faturat dhe paratë</span></button>
     <button type="button" class="ni" data-nav="defects" data-src="defBtn"><i data-lucide="wrench"></i><span>Defektet e rrjetit</span></button>
   </div>
   <div class="ng"><div class="ngt">Shërbimi i klientit</div>
@@ -2324,14 +2359,14 @@ icons();
     const um = {};
     if (ph.length) { const {data: us} = await sb.storage.from("photos").createSignedUrls(ph, 3600); (us || []).forEach(u => { if (u.signedUrl) um[u.path] = u.signedUrl; }); }
     const img = p => um[p] ? '<a href="' + esc(um[p]) + '" target="_blank" rel="noopener"><img alt="Foto e ndërhyrjes" src="' + esc(um[p]) + '"></a>' : "";
-    let h = "<h3>Ndërhyrjet (" + ivCache.length + ")</h3>" + (ivCache.length ? ivCache.slice(0, 20).map(r =>
+    let h = "<h3>Ndërhyrjet (" + ivCache.length + ")</h3>" + (window.pbFkBar ? window.pbFkBar(pid, b) : "") + (ivCache.length ? ivCache.slice(0, 20).map(r =>
       '<div class="sub"><b>' + esc(r.action) + "</b> · " + esc(fmtD(r.check_date)) + (r.subscriber_name ? " · " + esc(r.subscriber_name) : "") +
       '<div class="meta">' + esc(r.staff_name || "") + (r.created_name ? (r.staff_name ? " · " : "") + "regjistruar nga " + esc(r.created_name) : "") + "</div>" + sealLine(r) +
       (r.note ? "<div>" + esc(r.note) + "</div>" : "") + (r.payment_status && r.payment_date ? '<div class="meta">Pagesa u konfirmua më ' + esc(fmtD(r.payment_date)) + (r.payment_by ? " nga " + esc(r.payment_by) : "") + "</div>" : "") +
       ((um[r.photo_path] || um[r.photo_path2]) ? '<div class="ivph">' + img(r.photo_path) + img(r.photo_path2) + "</div>" : "") +
       (r.payment_status ? '<div class="ivend ivfund"><div class="ivend-h">Përfundimi</div><div class="ivfund-r"><span>Pagesa e debisë:</span> ' + payBadge(r).replace("Pagesa: ", "") +
         (r.payment_date && r.payment_status !== "ne_pritje" ? '<span class="meta">' + esc(fmtD(r.payment_date)) + (r.payment_by ? " · " + esc(r.payment_by) : "") + "</span>" : "") + "</div>" +
-        (r.payment_status === "ne_pritje" ? '<p class="meta" style="margin:4px 0 0">' + (payAdm() ? "Kur abonenti paguan, shtypni “Pagoi”." : "Arka shënon “Pagoi” ose “Nuk pagoi”. Do të merrni njoftim te kambana.") + "</p>" : "") + '<div class="ivacts">' + payBtns(r) + "</div></div>" : "") +
+        (r.payment_status === "ne_pritje" ? '<p class="meta" style="margin:4px 0 0">' + (payAdm() ? "Kur abonenti paguan, shtypni “Pagoi”." : "Arka shënon “Pagoi” ose “Nuk pagoi”. Do të merrni njoftim te kambana.") + "</p>" : "") + '<div class="ivacts">' + payBtns(r) + (window.pbFkBtn ? window.pbFkBtn(r) : "") + "</div></div>" : "") +
       "</div>").join("") : '<p class="meta">Asnjë ndërhyrje ende.</p>');
     if (canLog()) {
       const s0 = sealOf(null, b);
@@ -2973,8 +3008,8 @@ document.addEventListener("change", e => {
 /* Menyja kryesore: lidh butonat e moduleve me navigimin anësor */
 window.addEventListener("DOMContentLoaded", function(){
   const nav = $("nav"), scrim = $("navScrim"), openB = $("navOpen");
-  const PAGES = ["detail", "about", "tutPage", "signPage", "pwPage", "abonentet", "debts", "plan2", "zones2", "defects", "complaints", "report", "tasksPage", "welcome"];
-  const OWN = {zones: ["zones2"], pw: ["pwPage"], abon: ["abonentet"], debts: ["debts"], staff: ["tasksPage", "report", "welcome"], defects: ["defects"], complaints: ["complaints"], plan: ["plan2"], about: ["about"]};
+  const PAGES = ["detail", "about", "tutPage", "signPage", "pwPage", "abonentet", "debts", "plan2", "zones2", "defects", "complaints", "report", "tasksPage", "welcome", "cashPage"];
+  const OWN = {cash: ["cashPage"], zones: ["zones2"], pw: ["pwPage"], abon: ["abonentet"], debts: ["debts"], staff: ["tasksPage", "report", "welcome"], defects: ["defects"], complaints: ["complaints"], plan: ["plan2"], about: ["about"]};
   const items = Array.from(document.querySelectorAll("[data-nav]"));
   function drawer(on){
     nav.classList.toggle("open", on); scrim.classList.toggle("open", on);
@@ -3019,7 +3054,7 @@ window.addEventListener("DOMContentLoaded", function(){
   scrim.addEventListener("click", () => drawer(false));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { drawer(false); openB.focus(); } });
   const mo = new MutationObserver(sync);
-  PAGES.concat(["netpanel3", "pwBtn", "abonBtn", "zoneBtn", "netBtn3", "debtBtn", "staffBtn", "defBtn", "cmpBtn", "planBtn2", "infoBtn"]).forEach(id => { const e = $(id); if (e) mo.observe(e, {attributes: true, attributeFilter: ["class"]}); });
+  PAGES.concat(["netpanel3", "pwBtn", "abonBtn", "zoneBtn", "netBtn3", "debtBtn", "staffBtn", "defBtn", "cmpBtn", "planBtn2", "infoBtn", "cashBtn"]).forEach(id => { const e = $(id); if (e) mo.observe(e, {attributes: true, attributeFilter: ["class"]}); });
   mo.observe(document.body, {attributes: true, attributeFilter: ["class"]});
   function who(){
     const p = window.pbProf, r = window.pbRole;
@@ -3599,11 +3634,14 @@ window.addEventListener("DOMContentLoaded", function(){
     let el = $("pbNtfToast");
     if (!el) {
       el = document.createElement("div"); el.id = "pbNtfToast"; el.setAttribute("role", "status");
-      el.onclick = () => { el.style.display = "none"; if (role !== "arketare") openPanel(); };
+      el.onclick = () => {
+        el.style.display = "none"; if (role === "arketare") return;
+        if (el.dataset.k === "fature_e_re" && window.pbOpenCash) window.pbOpenCash(); else openPanel();
+      };
       document.body.appendChild(el);
     }
-    el.className = "k-" + (n.kind || "info");
-    el.innerHTML = '<i data-lucide="' + (n.kind === "arka_e_re" ? "banknote" : "bell-ring") + '"></i><div><b>' + esc(n.title) + "</b>" + (n.body ? "<span>" + esc(n.body) + "</span>" : "") + "</div>";
+    el.className = "k-" + (n.kind || "info"); el.dataset.k = n.kind || "";
+    el.innerHTML = '<i data-lucide="' + (n.kind === "fature_e_re" ? "file-text" : /^(arka_e_re|fature_kerkese|para_mbledhur|dorezim)$/.test(n.kind || "") ? "banknote" : "bell-ring") + '"></i><div><b>' + esc(n.title) + "</b>" + (n.body ? "<span>" + esc(n.body) + "</span>" : "") + "</div>";
     el.style.display = "flex"; lucide.createIcons();
     clearTimeout(tT); tT = setTimeout(() => { el.style.display = "none"; }, 10000);
   }
@@ -3621,6 +3659,7 @@ window.addEventListener("DOMContentLoaded", function(){
     NB.classList.remove("ring"); void NB.offsetWidth; NB.classList.add("ring");
     if (role === "arketare") akLoad(n.intervention_id);
     if (panel && !panel.classList.contains("hide")) drawPanel();
+    window.dispatchEvent(new CustomEvent("pbntf", {detail: n}));
   }
   async function fetchNew(){
     if (!uid || !ready) return;
@@ -3713,7 +3752,8 @@ window.addEventListener("DOMContentLoaded", function(){
     ak.innerHTML = akHead() + '<div class="akb"><h1>Pagesat për t’u kontrolluar</h1>' +
       '<p class="meta">Kur specialisti regjistron paralajmërim, kontroll ose prerje me debi, pagesa del këtu. Kontrolloni në arkë dhe shtypni <b>Pagoi</b> ose <b>Nuk pagoi</b>. Specialisti njoftohet menjëherë.</p>' +
       '<div id="akSnd"></div><div id="akStats"></div>' +
-      '<div class="aktabs" role="tablist"><button type="button" role="tab" data-aktab="pritje"></button><button type="button" role="tab" data-aktab="shenuar"></button></div>' +
+      '<div class="aktabs" role="tablist"><button type="button" role="tab" data-aktab="pritje"></button><button type="button" role="tab" data-aktab="shenuar"></button>' +
+      '<button type="button" role="tab" data-aktab="fat">Faturat</button><button type="button" role="tab" data-aktab="dor">Dorëzimet</button></div>' +
       '<div class="aksearch"><input id="akQ" type="search" placeholder="Kërko sipas emrit, kontratës ose specialistit" aria-label="Kërko pagesat"></div>' +
       '<div id="akList"><p class="meta">Duke ngarkuar…</p></div></div>';
     lucide.createIcons(); akSnd(); akLoad();
@@ -3771,9 +3811,14 @@ window.addEventListener("DOMContentLoaded", function(){
     const tb = ak.querySelectorAll("[data-aktab]");
     tb[0].textContent = "Në pritje (" + pend.length + ")"; tb[1].textContent = "Të shënuara (60 ditët e fundit)";
     tb.forEach(b => { const on = b.getAttribute("data-aktab") === akTab; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    if (window.pbFk && akTab !== "fat" && akTab !== "dor") window.pbFk.counts();
   }
+  window.pbAkTab = () => akTab;
   function akList(){
     const el = $("akList"); if (!el) return;
+    const fk = akTab === "fat" || akTab === "dor"; ak.classList.toggle("akx", fk);
+    if (fk) { if (window.pbFk) window.pbFk.arka(el, akTab); return; }
+    delete el.dataset.fk;
     if (akErr) { el.innerHTML = '<p class="msg err">' + esc(akErr) + "</p>"; return; }
     const q = akQ.trim().toLowerCase();
     let rows = akRows.filter(r => akTab === "pritje" ? r.payment_status === "ne_pritje" : r.payment_status !== "ne_pritje");
@@ -3854,6 +3899,458 @@ window.addEventListener("DOMContentLoaded", function(){
     if (!r || !me) { stop(); akClose(); NB.classList.add("hide"); return; }
     if (r.role === "arketare" && !r.adm) akOpen(); else akClose();
     start(me, r).catch(err => console.warn("PikaBlu njoftimet:", err));
+  });
+})();
+</script>
+<script>
+/* Faturat për pagesë në dorë dhe dorëzimi i parave te arka.
+   Specialisti kërkon faturë, arkëtarja i dërgon PDF-në, specialisti merr paratë ("Mora X lekë") dhe në fund
+   të ditës i dorëzon te arka me procesverbal të firmosur nga të dy. Të dhënat dhe lejet: sql/faturat.sql */
+(function(){
+  const pad2 = n => String(n).padStart(2, "0");
+  const hm = t => { const d = new Date(t); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); };
+  const dmy = t => { const d = new Date(t); return pad2(d.getDate()) + "." + pad2(d.getMonth() + 1) + "." + d.getFullYear(); };
+  const when = t => t ? (new Date(t).toDateString() === new Date().toDateString() ? "Sot " : dmy(t) + " ") + hm(t) : "";
+  const isToday = t => !!t && new Date(t).toDateString() === new Date().toDateString();
+  const num = v => parseFloat(String(v == null ? "" : v).replace(/[^\d.,]/g, "").replace(/\./g, "").replace(",", "."));
+  const sum = (a, k) => a.reduce((t, r) => t + (Number(r[k]) || 0), 0);
+  const errT = e => { const m = (e && e.message) || String(e || ""); return m + (/fatura_kerkesat|dorezimet|fk_|dr_|schema cache|does not exist|bucket/i.test(m) ? " Administratori duhet të ekzekutojë sql/faturat.sql te Supabase." : ""); };
+  const R = () => window.pbRole || {};
+  const isArka = () => R().role === "arketare" && !R().adm;
+  const field = () => !!R().role && !window.pbObserver && (R().role === "prerje" || !!R().adm);
+  const myName = () => (window.pbProf && window.pbProf.full_name) || "";
+  const cfare = r => (r.mode === "fatura" ? r.invoices + (r.invoices == 1 ? " faturë" : " fatura") : r.mode === "shume" ? lekF(r.amount) : "E gjithë fatura") + (r.amount && r.mode !== "shume" ? " · " + lekF(r.amount) : "");
+  const nm = r => r.subscriber_name || (r.contract_no ? "Kontrata " + r.contract_no : "Abonent pa emër");
+  const ok = (t, b) => { if (window.pbToast) window.pbToast({kind: "pagoi", title: t, body: b || ""}); };
+  let rows = [], dors = [], loadErr = "", moraId = null, specs = null;
+
+  async function fetchAll(){
+    const [a, b] = await Promise.all([
+      sb.from("fatura_kerkesat").select("*").order("created_at", {ascending: false}).limit(400),
+      sb.from("dorezimet").select("id,created_at,specialist_id,specialist_name,expected,items,status,received,arka_name,confirmed_at,note").order("created_at", {ascending: false}).limit(120)
+    ]);
+    loadErr = a.error || b.error ? "Faturat nuk u lexuan. " + errT(a.error || b.error) : "";
+    if (a.error || b.error) console.warn("PikaBlu faturat:", (a.error || b.error).message);
+    rows = a.data || []; dors = b.data || [];
+    labels();
+  }
+
+  /* Dritarja: kërkesa, dërgimi, dorëzimi dhe konfirmimi */
+  const md = document.createElement("div"); md.id = "fkModal"; md.className = "hide"; document.body.appendChild(md);
+  let M = null, pads = [];
+  function mOpen(st, html){ M = st; md.innerHTML = '<div class="fkm" role="dialog" aria-modal="true" aria-labelledby="fkT">' + html + "</div>"; md.classList.remove("hide"); md.scrollTop = 0; lucide.createIcons(); const f = md.querySelector("input:not([type=file]),select"); if (f && window.innerWidth > 700) f.focus(); }
+  function mClose(){ md.classList.add("hide"); md.innerHTML = ""; M = null; pads = []; }
+  const head = t => '<div class="fkh"><b id="fkT">' + t + '</b><button type="button" class="sbtn" data-fkx aria-label="Mbyll"><i data-lucide="x"></i></button></div>';
+
+  /* Kutia e firmës: me gisht, me stilolaps ose me maus */
+  function mkPad(cv){
+    const dpr = Math.max(1, window.devicePixelRatio || 1), w = cv.parentNode.clientWidth, h = 170;
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
+    const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#0B1B2E"; ctx.fillStyle = "#0B1B2E";
+    const p = {cv, dirty: false, last: null};
+    const pos = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+    cv.addEventListener("pointerdown", e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} p.last = pos(e); p.dirty = true; ctx.beginPath(); ctx.arc(p.last.x, p.last.y, 1, 0, 7); ctx.fill(); });
+    cv.addEventListener("pointermove", e => {
+      if (!p.last) return; e.preventDefault();
+      const q = pos(e); ctx.lineWidth = e.pointerType === "pen" && e.pressure ? 1 + e.pressure * 3.2 : 2.4;
+      ctx.beginPath(); ctx.moveTo(p.last.x, p.last.y); ctx.lineTo(q.x, q.y); ctx.stroke(); p.last = q;
+    });
+    const end = () => { p.last = null; };
+    ["pointerup", "pointercancel", "pointerleave"].forEach(ev => cv.addEventListener(ev, end));
+    p.clear = () => { ctx.clearRect(0, 0, w, h); p.dirty = false; };
+    return p;
+  }
+  /* Firma ruhet si PNG e vogël, e prerë rreth vijave */
+  function sigData(p){
+    if (!p || !p.dirty) return "";
+    const cv = p.cv, w = cv.width, h = cv.height, d = cv.getContext("2d").getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return "";
+    const g = 6; x0 = Math.max(0, x0 - g); y0 = Math.max(0, y0 - g); x1 = Math.min(w - 1, x1 + g); y1 = Math.min(h - 1, y1 + g);
+    const sw = x1 - x0 + 1, sh = y1 - y0 + 1, k = Math.min(1, 480 / sw, 160 / sh);
+    const o = document.createElement("canvas"); o.width = Math.max(1, Math.round(sw * k)); o.height = Math.max(1, Math.round(sh * k));
+    o.getContext("2d").drawImage(cv, x0, y0, sw, sh, 0, 0, o.width, o.height);
+    return o.toDataURL("image/png");
+  }
+  const padHtml = (lbl, name) => '<div class="fkpad"><div class="padh"><div><small>' + esc(lbl) + "</small><b>" + esc(name || "") + '</b></div><button type="button" class="sbtn" data-fkclr>Pastro</button></div>' +
+    '<div class="padc"><canvas aria-label="Kutia e firmës: ' + esc(lbl) + '"></canvas><span class="padl"></span></div></div>';
+  const padsInit = () => requestAnimationFrame(() => { pads = Array.from(md.querySelectorAll("canvas")).map(mkPad); });
+
+  function itemsTable(list){
+    return '<table class="fktab"><thead><tr><th>Abonenti</th><th>Kontrata</th><th>Ora</th><th class="n">Shuma</th></tr></thead><tbody>' +
+      list.map(r => "<tr><td>" + esc(nm(r)) + "</td><td>" + esc(r.contract_no || "–") + "</td><td>" + esc(when(r.paid_at)) + '</td><td class="n">' + lekF(r.paid_amount) + "</td></tr>").join("") +
+      '</tbody><tfoot><tr><td colspan="3">Gjithsej, ' + list.length + (list.length === 1 ? " faturë" : " fatura") + '</td><td class="n">' + lekF(sum(list, "paid_amount")) + "</td></tr></tfoot></table>";
+  }
+
+  /* 1. Specialisti kërkon faturë */
+  async function openReq(o){
+    if (!field()) return;
+    const st = Object.assign({k: "req", mode: "plote", invoices: null, subs: []}, o);
+    if (o.point_id && !o.intervention_id) {
+      const {data} = await sb.from("subscribers").select("id,full_name,contract_no,apartment").eq("point_id", o.point_id).order("apartment");
+      st.subs = data || [];
+    }
+    mOpen(st, head("Kërko faturë") + '<div class="fkbd">' +
+      '<p class="meta" style="margin-top:0">Arkëtarja merr njoftim me tingull, nxjerr faturën nga sistemi i faturimit dhe jua dërgon në PDF te <b>Arka ime</b>.</p>' +
+      (st.subs.length ? '<label for="fkSub">Abonenti në këtë pikë</label><select id="fkSub"><option value="">E gjithë pika</option>' + st.subs.map(s => '<option value="' + esc(s.id) + '">' + esc(s.full_name + (s.apartment ? " (" + s.apartment + ")" : "")) + "</option>").join("") + "</select>" : "") +
+      '<div class="row"><div><label for="fkName">Abonenti</label><input id="fkName" maxlength="80" value="' + esc(st.subscriber_name || "") + '"></div>' +
+      '<div><label for="fkCon">Kontrata</label><input id="fkCon" maxlength="40" value="' + esc(st.contract_no || "") + '"></div></div>' +
+      (st.debt != null && st.debt !== "" ? '<p class="meta" style="margin:6px 0 0">Debia sipas ndërhyrjes: <b>' + lekF(st.debt) + "</b></p>" : "") +
+      '<label>Çfarë do të paguajë abonenti</label><div class="fkmodes" role="radiogroup" aria-label="Çfarë do të paguajë abonenti">' +
+      [["plote", "E gjithë fatura"], ["fatura", "Disa fatura"], ["shume", "Shuma në lekë"]].map(m => '<button type="button" role="radio" data-fkmode="' + m[0] + '" aria-checked="' + (m[0] === st.mode) + '"' + (m[0] === st.mode ? ' class="on"' : "") + ">" + m[1] + "</button>").join("") + "</div>" +
+      '<div class="hide" id="fkInvBox"><label>Numri i faturave</label><div class="invs">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => '<button type="button" data-fkinv="' + n + '">' + n + "</button>").join("") + "</div></div>" +
+      '<div class="hide" id="fkAmtBox"><label for="fkAmt">Shuma në lekë</label><input id="fkAmt" inputmode="decimal" maxlength="12" placeholder="p.sh. 5000"></div>' +
+      '<label for="fkNote">Shënim <span class="opt-l">(opsional)</span></label><input id="fkNote" maxlength="200">' +
+      '<div class="bar"><button type="button" id="fkGo"><i data-lucide="send"></i> Dërgo kërkesën te arka</button><button type="button" class="alt" data-fkx>Anulo</button></div><p class="msg" id="fkMsg"></p></div>');
+  }
+  async function reqGo(btn){
+    const name = $("fkName").value.trim(), con = $("fkCon").value.trim();
+    if (!name && !con) return say("fkMsg", "Shkruani emrin e abonentit ose kontratën.", true);
+    if (M.mode === "fatura" && !M.invoices) return say("fkMsg", "Zgjidhni numrin e faturave.", true);
+    const amt = M.mode === "shume" ? num($("fkAmt").value) : null;
+    if (M.mode === "shume" && !(amt > 0)) { $("fkAmt").focus(); return say("fkMsg", "Shkruani shumën në lekë.", true); }
+    btn.disabled = true; say("fkMsg", "Duke dërguar…");
+    const {error} = await sb.rpc("fk_kerko", {p_point_id: M.point_id ? String(M.point_id) : null, p_intervention_id: M.intervention_id ? String(M.intervention_id) : null,
+      p_subscriber: name, p_contract: con, p_mode: M.mode, p_invoices: M.mode === "fatura" ? M.invoices : null, p_amount: amt, p_note: $("fkNote").value.trim() || null});
+    if (error) { btn.disabled = false; return say("fkMsg", "Kërkesa nuk u dërgua: " + errT(error), true); }
+    const what = cfare({mode: M.mode, invoices: M.invoices, amount: amt});
+    mClose(); ok("Kërkesa u dërgua te arka", (name || "Kontrata " + con) + " · " + what + ". Do t’ju vijë njoftim kur arka të dërgojë faturën.");
+    refresh();
+  }
+
+  /* 2. Arkëtarja dërgon faturën PDF te specialisti */
+  async function openSend(rid){
+    const r = rid ? rows.find(x => String(x.id) === String(rid)) : null;
+    if (!specs) {
+      const {data, error} = await sb.rpc("fk_specialistet");
+      if (error) { alert("Lista e specialistëve nuk u lexua: " + errT(error)); return; }
+      specs = data || [];
+    }
+    const list = specs.slice(); if (r && !list.some(s => s.user_id === r.specialist_id)) list.unshift({user_id: r.specialist_id, full_name: r.specialist_name || "Specialisti"});
+    mOpen({k: "send", r}, head(r ? "Dërgo faturën" : "Dërgo faturë te specialisti") + '<div class="fkbd">' +
+      (r ? '<div class="fkreq"><b>' + esc(nm(r)) + "</b> · " + esc(cfare(r)) + (r.contract_no ? " · Kontrata " + esc(r.contract_no) : "") + '<div class="meta">Kërkoi ' + esc(r.specialist_name || "") + " · " + esc(when(r.created_at)) + (r.note ? " · " + esc(r.note) : "") + "</div></div>" : "") +
+      '<label for="fsSpec">Specialisti që merr faturën</label><select id="fsSpec">' + (r ? "" : '<option value="">Zgjidhni specialistin</option>') +
+      list.map(s => '<option value="' + esc(s.user_id) + '"' + (r && s.user_id === r.specialist_id ? " selected" : "") + ">" + esc(s.full_name) + "</option>").join("") + "</select>" +
+      '<div class="row"><div><label for="fsName">Abonenti</label><input id="fsName" maxlength="80" value="' + esc(r ? r.subscriber_name || "" : "") + '"></div>' +
+      '<div><label for="fsCon">Kontrata</label><input id="fsCon" maxlength="40" value="' + esc(r ? r.contract_no || "" : "") + '"></div></div>' +
+      '<label for="fsAmt">Shuma e faturës në lekë</label><input id="fsAmt" inputmode="decimal" maxlength="12" placeholder="p.sh. 5000" value="' + (r && r.amount ? esc(Math.round(r.amount)) : "") + '">' +
+      '<p class="meta" style="margin:4px 0 0">Specialisti e sheh këtë shumë si shumën që duhet të marrë nga abonenti.</p>' +
+      '<label for="fsPdf">Fatura PDF</label><input id="fsPdf" type="file" accept="application/pdf,.pdf">' +
+      '<p class="fknote">Fatura duhet të jetë e fiskalizuar nga sistemi i faturimit. PikaBlu vetëm ia dërgon specialistit. Për printerin termik, nxirreni në formatin 58 ose 80 mm.</p>' +
+      '<div class="bar"><button type="button" id="fsGo"><i data-lucide="send"></i> Dërgo faturën</button><button type="button" class="alt" data-fkx>Anulo</button></div><p class="msg" id="fsMsg"></p></div>');
+  }
+  async function sendGo(btn){
+    const sp = $("fsSpec").value, f = $("fsPdf").files[0], amt = num($("fsAmt").value), name = $("fsName").value.trim(), con = $("fsCon").value.trim();
+    if (!sp) return say("fsMsg", "Zgjidhni specialistin.", true);
+    if (!M.r && !name && !con) return say("fsMsg", "Shkruani abonentin ose kontratën.", true);
+    if (!f) return say("fsMsg", "Zgjidhni faturën PDF.", true);
+    if (!/pdf/i.test(f.type) && !/\.pdf$/i.test(f.name)) return say("fsMsg", "Skedari duhet të jetë PDF.", true);
+    if (f.size > 10 * 1024 * 1024) return say("fsMsg", "PDF-ja është më e madhe se 10 MB.", true);
+    btn.disabled = true; say("fsMsg", "Duke ngarkuar faturën…");
+    const path = sp + "/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + ".pdf";
+    const up = await sb.storage.from("faturat").upload(path, f, {contentType: "application/pdf"});
+    if (up.error) { btn.disabled = false; return say("fsMsg", "Fatura nuk u ngarkua: " + errT(up.error), true); }
+    const {error} = await sb.rpc("fk_dergo", {p_id: M.r ? M.r.id : null, p_specialist: sp, p_subscriber: name, p_contract: con,
+      p_mode: M.r ? M.r.mode : "plote", p_invoices: M.r ? M.r.invoices : null, p_amount: amt > 0 ? amt : null, p_pdf_path: path, p_pdf_name: f.name.slice(0, 120)});
+    if (error) { sb.storage.from("faturat").remove([path]).then(() => {}, () => {}); btn.disabled = false; return say("fsMsg", "Fatura nuk u dërgua: " + errT(error), true); }
+    const spn = ($("fsSpec").selectedOptions[0] || {}).textContent || "specialisti";
+    mClose(); ok("Fatura iu dërgua " + spn, (name || "Kontrata " + con) + (amt > 0 ? " · " + lekF(amt) : "") + ". Specialisti u njoftua.");
+    refresh();
+  }
+
+  /* PDF-ja e faturës: hap për printim ose shkarko */
+  async function pdf(id, dl){
+    const r = rows.find(x => String(x.id) === String(id)); if (!r || !r.pdf_path) return;
+    const w = dl ? null : window.open("", "_blank");
+    if (!dl && !w) { alert("Shfletuesi e bllokoi dritaren. Lejoni dritaret (pop-up) për këtë faqe ose shtypni Shkarko."); return; }
+    if (w) w.document.write('<p style="font:16px Arial;padding:20px">Duke hapur faturën…</p>');
+    const {data, error} = await sb.storage.from("faturat").createSignedUrl(r.pdf_path, 900);
+    if (error || !data || !data.signedUrl) { if (w) w.close(); alert("Fatura nuk u hap: " + errT(error || {message: "skedari mungon"})); return; }
+    if (w) { w.location.href = data.signedUrl; return; }
+    try {
+      const b = await (await fetch(data.signedUrl)).blob(), a = document.createElement("a");
+      a.href = URL.createObjectURL(b); a.download = r.pdf_name || "fatura-" + r.id + ".pdf"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) { alert("Fatura nuk u shkarkua: " + (e.message || e)); }
+  }
+
+  /* 3. Specialisti merr paratë */
+  async function moraGo(btn, id){
+    const r = rows.find(x => String(x.id) === String(id)); if (!r) return;
+    const v = num(($("fkMoraAmt") || {}).value);
+    if (!(v > 0)) { const a = $("fkMoraAmt"); if (a) a.focus(); return alert("Shkruani shumën që morët në lekë."); }
+    if (!confirm("Konfirmoni: morët " + lekF(v) + " nga " + nm(r) + "?\nShuma shtohet te paratë për t’u dorëzuar te arka.")) return;
+    btn.disabled = true;
+    const {error} = await sb.rpc("fk_mora", {p_id: r.id, p_amount: v});
+    if (error) { btn.disabled = false; return alert("Nuk u ruajt: " + errT(error)); }
+    moraId = null; ok("Mora " + lekF(v), nm(r) + ": pagoi, para në dorë te specialisti. Arka u njoftua.");
+    refresh();
+  }
+
+  /* 4-5. Dorëzimi i parave: specialisti firmos, arkëtarja numëron dhe firmos */
+  function openDor(){
+    const mine = rows.filter(r => me && r.specialist_id === me.id && r.status === "paguar" && !r.dorezimi_id).sort((a, b) => String(a.paid_at).localeCompare(String(b.paid_at)));
+    if (!mine.length) return;
+    mOpen({k: "dor"}, head("Dorëzo paratë te arka") + '<div class="fkbd"><div class="fktot"><small>Për të dorëzuar</small><b>' + lekF(sum(mine, "paid_amount")) + "</b><span>" + mine.length + (mine.length === 1 ? " faturë" : " fatura") + "</span></div>" + itemsTable(mine) +
+      '<p class="meta">Firmosni më poshtë dhe dërgojeni. Arkëtarja numëron paratë, shkruan shumën e marrë dhe firmos. Procesverbali del me të dyja firmat.</p>' +
+      padHtml("Dorëzoi: specialisti i prerjes së debisë", myName()) +
+      '<div class="bar"><button type="button" id="drGo"><i data-lucide="pen-line"></i> Firmo dhe dërgo te arka</button><button type="button" class="alt" data-fkx>Anulo</button></div><p class="msg" id="drMsg"></p></div>');
+    padsInit();
+  }
+  async function dorGo(btn){
+    const sig = sigData(pads[0]);
+    if (!sig) return say("drMsg", "Firmosni brenda kutisë para se ta dërgoni.", true);
+    btn.disabled = true; say("drMsg", "Duke dërguar…");
+    const {data, error} = await sb.rpc("dr_dorezo", {p_sig: sig});
+    if (error) { btn.disabled = false; return say("drMsg", "Nuk u dërgua: " + errT(error), true); }
+    done("Paratë u dërguan për dorëzim", "Procesverbali PD-" + esc(data) + " pret arkëtaren. Ajo numëron paratë, shkruan shumën e marrë dhe firmos.", data);
+    refresh();
+  }
+  function openConf(id){
+    const d = dors.find(x => String(x.id) === String(id)); if (!d) return;
+    const it = rows.filter(r => String(r.dorezimi_id) === String(id));
+    mOpen({k: "conf", d}, head("Konfirmo dorëzimin PD-" + esc(d.id)) + '<div class="fkbd"><p style="margin-top:0"><b>' + esc(d.specialist_name || "") + "</b> · " + esc(when(d.created_at)) + "</p>" +
+      '<div class="fktot"><small>Sipas faturave</small><b>' + lekF(d.expected) + "</b><span>" + d.items + (d.items == 1 ? " faturë" : " fatura") + "</span></div>" + itemsTable(it) +
+      '<label for="drRec">Shuma e numëruar dhe e marrë (lekë)</label><input id="drRec" inputmode="decimal" maxlength="12" value="' + esc(Math.round(d.expected)) + '">' +
+      '<div id="drDiff" class="fkdiff ok">Shuma përputhet me faturat.</div>' +
+      '<div id="drNoteBox" class="hide"><label for="drNote">Shpjegimi i diferencës</label><input id="drNote" maxlength="200" placeholder="p.sh. një abonent pagoi më pak"></div>' +
+      padHtml("Mori në dorëzim: arkëtarja", myName()) +
+      '<div class="bar"><button type="button" id="drOk"><i data-lucide="check"></i> Firmo dhe konfirmo</button><button type="button" class="alt" data-fkx>Anulo</button></div><p class="msg" id="drMsg2"></p></div>');
+    padsInit();
+  }
+  function diffSync(){
+    if (!M || M.k !== "conf") return;
+    const v = num($("drRec").value), df = (isNaN(v) ? 0 : Math.round(v * 100) / 100) - Number(M.d.expected), el = $("drDiff");
+    el.className = "fkdiff " + (df === 0 ? "ok" : "bad");
+    el.textContent = isNaN(v) ? "Shkruani shumën e marrë." : df === 0 ? "Shuma përputhet me faturat." : (df < 0 ? "Mungojnë " : "Tepër ") + lekF(Math.abs(df)) + ". Diferenca shënohet në procesverbal dhe njoftohet administratori.";
+    $("drNoteBox").classList.toggle("hide", df === 0 || isNaN(v));
+  }
+  async function confGo(btn){
+    const v = num($("drRec").value), note = ($("drNote") || {}).value ? $("drNote").value.trim() : "";
+    if (isNaN(v) || v < 0) return say("drMsg2", "Shkruani shumën e marrë.", true);
+    if (Math.round(v * 100) / 100 !== Number(M.d.expected) && !note) { $("drNote").focus(); return say("drMsg2", "Shkruani shpjegimin e diferencës.", true); }
+    const sig = sigData(pads[0]);
+    if (!sig) return say("drMsg2", "Firmosni brenda kutisë para se ta konfirmoni.", true);
+    btn.disabled = true; say("drMsg2", "Duke ruajtur…");
+    const {error} = await sb.rpc("dr_konfirmo", {p_id: M.d.id, p_received: v, p_sig: sig, p_note: note || null});
+    if (error) { btn.disabled = false; return say("drMsg2", "Nuk u ruajt: " + errT(error), true); }
+    const id = M.d.id;
+    done("Dorëzimi u konfirmua", "Mora " + lekF(v) + " nga " + esc(M.d.specialist_name || "specialisti") + ". Procesverbali PD-" + esc(id) + " është gati me dy firmat.", id);
+    refresh();
+  }
+  function done(t, body, pdId){
+    md.querySelector(".fkm").innerHTML = head(t) + '<div class="fkbd"><div class="pvok" style="margin-top:0"><span>' + body + "</span></div>" +
+      '<div class="bar"><button type="button" data-fkpd="' + esc(pdId) + '"><i data-lucide="file-down"></i> Shkarko procesverbalin</button><button type="button" class="alt" data-fkx>Mbyll</button></div></div>';
+    lucide.createIcons();
+  }
+
+  /* Procesverbali i dorëzimit: A4, me dy firmat */
+  async function printPD(id){
+    const w = window.open("", "_blank");
+    if (!w) { alert("Shfletuesi e bllokoi dritaren. Lejoni dritaret (pop-up) për këtë faqe dhe provoni përsëri."); return; }
+    w.document.write('<p style="font:16px Arial;padding:20px">Duke përgatitur procesverbalin…</p>');
+    const [a, b] = await Promise.all([sb.from("dorezimet").select("*").eq("id", id).maybeSingle(), sb.from("fatura_kerkesat").select("*").eq("dorezimi_id", id).order("paid_at", {ascending: true})]);
+    const e2 = v => esc(v == null ? "" : String(v));
+    if (a.error || !a.data) { w.document.body.innerHTML = '<p style="font:16px Arial;padding:20px">Procesverbali nuk u gjet. ' + e2(a.error ? errT(a.error) : "") + "</p>"; return; }
+    const d = a.data, it = b.data || [], conf = d.status === "konfirmuar", df = conf ? Number(d.received) - Number(d.expected) : 0;
+    const sg = (lbl, name, img, at) => '<div class="sgi"><small>' + lbl + '</small><div class="sgl"><b>' + e2(name) + "</b><i>" + (img ? '<img src="' + e2(img) + '" alt="Firma">' : "") + "</i></div>" + (at ? '<div class="sat">' + e2(dmy(at) + " " + hm(at)) + "</div>" : "") + "</div>";
+    const html = '<!doctype html><html lang="sq"><head><meta charset="utf-8"><title>Procesverbal PD-' + e2(d.id) + "</title><style>" +
+      "@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:'Times New Roman',Times,serif;color:#000;margin:0;font-size:12pt}" +
+      ".hd{text-align:center;font-weight:bold;font-size:12.5pt;line-height:1.35}.tt{text-align:center;margin:22px 0 4px}.tt b{display:block;font-size:16pt;letter-spacing:.06em}.tt span{font-size:12pt}" +
+      ".nr{display:flex;justify-content:space-between;margin:14px 0 10px;font-size:11.5pt}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #000;padding:5px 7px;vertical-align:top;text-align:left}th{background:#F2F2F2;font-size:11pt}.n{text-align:right;white-space:nowrap}" +
+      "tfoot td{font-weight:bold}.sm td:first-child{width:46%;font-weight:bold;background:#F2F2F2}.tx{margin:14px 0;line-height:1.5;text-align:justify}.pend{border:1px solid #000;padding:8px 10px;margin:12px 0}" +
+      ".sgb{display:grid;grid-template-columns:1fr 1fr;gap:22px 40px;margin-top:30px}.sgi small{display:block;font-size:10.5pt;margin-bottom:6px}.sgl{display:flex;align-items:flex-end;gap:8px;padding-top:56px}.sgl b{font-size:11.5pt;white-space:nowrap}.sgl i{flex:1;min-width:60px;border-bottom:1px solid #000;height:18px;position:relative}.sgl i img{position:absolute;left:4px;bottom:3px;height:56px;max-width:calc(100% - 8px);object-fit:contain;object-position:left bottom}.sat{font-size:9.5pt;margin-top:4px;color:#333}" +
+      ".ft{margin-top:18px;font-size:9pt;color:#444}" +
+      "@media screen{body{max-width:800px;margin:20px auto;padding:0 16px}.pbar{position:sticky;top:0;background:#0B1B2E;padding:10px;text-align:center;margin:0 -16px 16px}.pbar button{font:600 15px Arial;padding:10px 16px;border:0;background:#fff;color:#0B1B2E;cursor:pointer}}@media print{.pbar{display:none}}" +
+      '</style></head><body><div class="pbar"><button onclick="window.print()">Ruaj si PDF / Printo</button></div>' +
+      '<div class="hd">SHOQËRIA RAJONALE UJËSJELLËS KANALIZIME GJIROKASTËR SH.A.<br>NJËSIA PËRMET</div>' +
+      '<div class="tt"><b>PROCESVERBAL</b><span>për dorëzimin në arkë të parave të mbledhura në terren</span></div>' +
+      '<div class="nr"><span>Nr. <b>PD-' + e2(d.id) + "</b></span><span>Data: <b>" + e2(dmy(d.created_at)) + "</b></span></div>" +
+      '<p class="tx">Sot, më ' + e2(dmy(d.created_at)) + ", specialisti i prerjes së debisë <b>" + e2(d.specialist_name) + "</b> " + (conf ? "dorëzoi" : "paraqiti për dorëzim") + " te arkëtarja" + (conf ? " <b>" + e2(d.arka_name) + "</b>" : "") +
+      " paratë në dorë të mbledhura nga abonentët me faturat e dërguara nga arka, si më poshtë:</p>" +
+      "<table><thead><tr><th>Nr.</th><th>Abonenti</th><th>Kontrata</th><th>Fatura</th><th>Ora e pagesës</th><th class=\"n\">Shuma</th></tr></thead><tbody>" +
+      it.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + e2(nm(r)) + "</td><td>" + e2(r.contract_no || "") + "</td><td>" + e2(cfare(r).replace(/ · .*$/, "")) + "</td><td>" + e2(r.paid_at ? dmy(r.paid_at) + " " + hm(r.paid_at) : "") + '</td><td class="n">' + e2(lekF(r.paid_amount)) + "</td></tr>").join("") +
+      '</tbody><tfoot><tr><td colspan="5">Gjithsej sipas faturave</td><td class="n">' + e2(lekF(d.expected)) + "</td></tr></tfoot></table>" +
+      '<table class="sm"><tr><td>Shuma sipas faturave</td><td>' + e2(lekF(d.expected)) + "</td></tr>" +
+      "<tr><td>Shuma e numëruar dhe e marrë nga arka</td><td>" + (conf ? e2(lekF(d.received)) : "") + "</td></tr>" +
+      "<tr><td>Diferenca</td><td>" + (conf ? (df === 0 ? "Nuk ka diferencë" : (df < 0 ? "Mungojnë " : "Tepër ") + e2(lekF(Math.abs(df)))) : "") + "</td></tr>" +
+      (conf && d.note ? "<tr><td>Shpjegimi i diferencës</td><td>" + e2(d.note) + "</td></tr>" : "") + "</table>" +
+      (conf ? "" : '<p class="pend"><b>Në pritje:</b> arkëtarja nuk e ka konfirmuar ende shumën e marrë.</p>') +
+      '<div class="sgb">' + sg("Dorëzoi: specialisti i prerjes së debisë", d.specialist_name, d.spec_sig, d.created_at) + sg("Mori në dorëzim: arkëtarja", conf ? d.arka_name : "", d.arka_sig, d.confirmed_at) + "</div>" +
+      '<p class="ft">Firmat u vendosën në mënyrë elektronike në PikaBlu. Ky procesverbal mbahet në dy kopje, një për secilën palë.</p>' +
+      "<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>";
+    w.document.open(); w.document.write(html); w.document.close();
+  }
+
+  /* Faqja "Arka ime" (specialisti) ose "Faturat dhe dorëzimet" (administratori) */
+  const pg = document.createElement("div"); pg.id = "cashPage"; pg.className = "hide"; document.body.appendChild(pg);
+  const nb = document.createElement("button"); nb.type = "button"; nb.id = "cashBtn"; nb.className = "hide"; nb.setAttribute("aria-label", "Arka ime");
+  nb.innerHTML = '<i data-lucide="wallet"></i>'; $("infoBtn").before(nb);
+  nb.onclick = () => openPage();
+  async function openPage(){ pg.classList.remove("hide"); pg.scrollTop = 0; if (!pg.innerHTML) pg.innerHTML = '<div class="dhead"><button type="button" data-fkback><i data-lucide="arrow-left"></i> Mbrapa</button><b>Arka ime</b></div><div class="dbody"><div class="dpad"><p class="meta">Duke ngarkuar…</p></div></div>'; lucide.createIcons(); await fetchAll(); drawPage(); }
+  window.pbOpenCash = openPage;
+  const card = (r, acts, extra) => '<div class="akrow st-' + (r.status === "paguar" ? "pagoi" : r.status === "derguar" ? "pjeserisht" : r.status === "anulluar" ? "nuk_pagoi" : "ne_pritje") + '">' +
+    '<div class="t"><b>' + esc(nm(r)) + '</b><span class="badge' + (r.status === "paguar" ? " pay-pagoi" : r.status === "derguar" ? " pay-pjeserisht" : r.status === "kerkuar" ? " pay-ne_pritje" : "") + '">' + esc(ST[r.status] || r.status) + "</span></div>" +
+    '<div class="dl2"><div><small>Kontrata</small>' + esc(r.contract_no || "–") + "</div><div><small>" + (r.status === "paguar" ? "Mori" : "Për t’u paguar") + "</small>" + (r.status === "paguar" ? '<b>' + lekF(r.paid_amount) + "</b>" : esc(cfare(r))) + "</div>" +
+    "<div><small>" + (r.sent_at ? "Dërgoi" : "Kërkoi") + "</small>" + esc(r.sent_at ? (r.sent_name || "Arka") + " · " + when(r.sent_at) : (r.specialist_name || "") + " · " + when(r.created_at)) + "</div>" +
+    "<div><small>" + (adminView() || isArka() ? "Specialisti" : "Fatura") + "</small>" + esc(adminView() || isArka() ? r.specialist_name || "–" : r.pdf_name || (r.status === "kerkuar" ? "Pret arkën" : "–")) + "</div></div>" +
+    (r.note ? '<p class="meta" style="margin:8px 0 0">Shënim: ' + esc(r.note) + "</p>" : "") +
+    (acts ? '<div class="acts">' + acts + "</div>" : "") + (extra || "") + "</div>";
+  const ST = {kerkuar: "Kërkuar te arka", derguar: "Fatura erdhi", paguar: "Paguar në dorë", anulluar: "Anulluar"};
+  const adminView = () => !!R().adm && !window.pbObserver;
+  const dorRow = (d, acts) => '<div class="akrow st-' + (d.status === "konfirmuar" ? (Number(d.received) === Number(d.expected) ? "pagoi" : "nuk_pagoi") : "ne_pritje") + '"><div class="t"><b>PD-' + esc(d.id) + " · " + esc(d.specialist_name || "") + "</b>" +
+    '<span class="badge ' + (d.status === "konfirmuar" ? (Number(d.received) === Number(d.expected) ? "pay-pagoi" : "pay-nuk_pagoi") : "pay-ne_pritje") + '">' +
+    (d.status !== "konfirmuar" ? "Pret arkën" : Number(d.received) === Number(d.expected) ? "Konfirmuar" : "Diferencë " + lekF(Math.abs(Number(d.received) - Number(d.expected)))) + "</span></div>" +
+    '<div class="dl2"><div><small>Sipas faturave</small>' + lekF(d.expected) + " (" + d.items + ")</div><div><small>Mori arka</small>" + (d.status === "konfirmuar" ? "<b>" + lekF(d.received) + "</b>" : "–") + "</div>" +
+    "<div><small>Dorëzuar</small>" + esc(when(d.created_at)) + "</div><div><small>Arkëtarja</small>" + esc(d.arka_name ? d.arka_name + " · " + when(d.confirmed_at) : "–") + "</div></div>" +
+    (d.note ? '<p class="meta" style="margin:8px 0 0">Shpjegimi: ' + esc(d.note) + "</p>" : "") + '<div class="acts">' + acts + "</div></div>";
+
+  function drawPage(){
+    if (pg.classList.contains("hide")) return;
+    const all = adminView(), mineR = rows.filter(r => all || (me && r.specialist_id === me.id)), mineD = dors.filter(d => all || (me && d.specialist_id === me.id));
+    const paid = mineR.filter(r => r.status === "paguar"), toHand = paid.filter(r => !r.dorezimi_id), pend = mineD.filter(d => d.status === "ne_pritje");
+    const today = paid.filter(r => isToday(r.paid_at)), handed = mineD.filter(d => d.status === "konfirmuar" && isToday(d.confirmed_at));
+    const st = (n, t, c) => '<div class="wstat"><b' + (c ? ' class="' + c + '"' : "") + ">" + n + "</b><span>" + t + "</span></div>";
+    const sent = mineR.filter(r => r.status === "derguar"), asked = mineR.filter(r => r.status === "kerkuar");
+    const own = r => me && r.specialist_id === me.id;
+    let h = '<div class="dhead"><button type="button" data-fkback><i data-lucide="arrow-left"></i> Mbrapa</button><b>' + (all ? "Faturat dhe dorëzimet e parave" : "Arka ime") + "</b></div><div class=\"dbody\"><div class=\"dpad\">" +
+      "<h2>" + (all ? "Faturat dhe paratë në terren" : "Arka ime: faturat dhe paratë") + "</h2>" +
+      '<p class="meta">' + (all ? "Pamje e plotë për administratorin: kërkesat, faturat, paratë e mbledhura dhe dorëzimet te arka." : "Kërkoni faturë te abonenti, merrni paratë dhe në fund të ditës dorëzojini te arka me procesverbal të firmosur nga ju dhe arkëtarja.") + "</p>" +
+      (loadErr ? '<p class="msg err">' + esc(loadErr) + "</p>" : "") +
+      '<div class="wgrid g4">' + st(lekF(sum(today, "paid_amount")), "Para të mbledhura sot (" + today.length + (today.length === 1 ? " faturë" : " fatura") + ")", "c-ok") +
+      st(lekF(sum(handed, "received")), "Të dorëzuara te arka sot") + st(lekF(sum(toHand, "paid_amount")), "Për të dorëzuar", sum(toHand, "paid_amount") ? "c-am" : "") +
+      st(pend.length ? lekF(sum(pend, "expected")) : "0", "Në pritje të arkës") + "</div>" +
+      '<div class="bar" style="margin-top:4px">' + (toHand.some(own) ? '<button type="button" data-fkdor><i data-lucide="hand-coins"></i> Dorëzo paratë te arka</button>' : "") +
+      (field() ? '<button type="button" class="alt" data-fkreq><i data-lucide="file-plus"></i> Kërkesë e re për faturë</button>' : "") + "</div>" +
+      "<h3>Faturat nga arka (" + sent.length + ")</h3>" +
+      (sent.length ? '<p class="meta">Hapeni PDF-në për ta printuar me printerin termik (Printo ose Ndaj te aplikacioni i printerit), ose shkarkojeni. Pasi të merrni paratë, shtypni <b>Mora paratë</b>.</p>' + sent.map(r => card(r,
+        '<button type="button" data-fkpdf="' + r.id + '"><i data-lucide="printer"></i> Hap / Printo</button><button type="button" class="ghost" data-fkdl="' + r.id + '"><i data-lucide="download"></i> Shkarko</button>' +
+        (own(r) ? '<button type="button" class="pt" data-fkmora="' + r.id + '"><i data-lucide="banknote"></i> Mora paratë</button><button type="button" class="ghost" data-fkan="' + r.id + '">Nuk pagoi, anulo</button>' : ""),
+        moraId === String(r.id) ? '<div class="akpart"><b>Sa lekë morët nga abonenti?</b><div class="lb">Shuma në lekë</div><div class="amt"><input id="fkMoraAmt" inputmode="decimal" maxlength="12" value="' + (r.amount ? esc(Math.round(r.amount)) : "") + '" placeholder="p.sh. 5000">' +
+          '<button type="button" data-fkmoraok="' + r.id + '" id="fkMoraGo">' + (r.amount ? "Mora " + lekF(r.amount) : "Mora paratë") + '</button><button type="button" class="ghost" data-fkmora="">Anulo</button></div>' +
+          '<p class="meta" style="margin:8px 0 0">Pagesa shënohet “Pagoi, para në dorë te specialisti” dhe shuma shtohet te paratë për t’u dorëzuar.</p></div>' : "")).join("") : '<div class="akempty">Asnjë faturë e re nga arka. Kur arkëtarja dërgon një faturë, ju vjen njoftim me tingull.</div>') +
+      (asked.length ? "<h3>Kërkesat në pritje të arkës (" + asked.length + ")</h3>" + asked.map(r => card(r, own(r) ? '<button type="button" class="ghost" data-fkan="' + r.id + '">Anulo kërkesën</button>' : "")).join("") : "") +
+      "<h3>Para në dorë, pa dorëzuar (" + toHand.length + ")</h3>" +
+      (toHand.length ? itemsTable(toHand.slice().sort((a, b) => String(a.paid_at).localeCompare(String(b.paid_at)))) : '<div class="akempty">Nuk keni para për të dorëzuar.</div>') +
+      "<h3>Dorëzimet te arka (" + mineD.length + ")</h3>" +
+      (mineD.length ? mineD.slice(0, 40).map(d => dorRow(d, '<button type="button" data-fkpd="' + d.id + '"><i data-lucide="file-text"></i> Procesverbali</button>' +
+        (d.status === "ne_pritje" && me && d.specialist_id === me.id ? '<button type="button" class="ghost" data-fkdran="' + d.id + '">Anulo dorëzimin</button>' : ""))).join("") : '<div class="akempty">Asnjë dorëzim ende.</div>') +
+      "</div></div>";
+    pg.innerHTML = h; lucide.createIcons();
+    const a = $("fkMoraAmt"); if (a) { a.focus(); a.select(); }
+  }
+
+  /* Arka: skedat "Faturat" dhe "Dorëzimet" */
+  function labels(){
+    const tb = document.querySelectorAll('#arka [data-aktab="fat"],#arka [data-aktab="dor"]'); if (!tb.length) return;
+    const nk = rows.filter(r => r.status === "kerkuar").length, nd = dors.filter(d => d.status === "ne_pritje").length;
+    tb.forEach(b => { const f = b.getAttribute("data-aktab") === "fat", n = f ? nk : nd; b.innerHTML = (f ? "Faturat" : "Dorëzimet") + (n ? ' <span class="aknum">' + n + "</span>" : ""); });
+  }
+  let akEl = null, akT = null;
+  async function arka(el, tab){
+    akEl = el; akT = tab;
+    if (!el.innerHTML || el.dataset.fk !== tab) el.innerHTML = '<p class="meta">Duke ngarkuar…</p>';
+    el.dataset.fk = tab;
+    await fetchAll();
+    if (akEl !== el || akT !== tab || !el.isConnected) return;
+    drawArka();
+  }
+  function drawArka(){
+    const el = akEl; if (!el || !el.isConnected || !window.pbAkTab || window.pbAkTab() !== akT) return;
+    let h = loadErr ? '<p class="msg err">' + esc(loadErr) + "</p>" : "";
+    if (akT === "fat") {
+      const ask = rows.filter(r => r.status === "kerkuar"), sent = rows.filter(r => r.status === "derguar"), paidT = rows.filter(r => r.status === "paguar" && isToday(r.paid_at));
+      h += '<div class="bar" style="margin-top:12px"><button type="button" data-fksend=""><i data-lucide="file-up"></i> Dërgo faturë te një specialist</button></div>' +
+        '<h3 class="akh3">Kërkesat nga specialistët (' + ask.length + ")</h3>" +
+        (ask.length ? ask.map(r => card(r, '<button type="button" data-fksend="' + r.id + '"><i data-lucide="send"></i> Dërgo faturën</button><button type="button" class="ghost" data-fkan="' + r.id + '">Anulo</button>')).join("") : '<div class="akempty">Asnjë kërkesë. Kur specialisti shtyp “Kërko faturë”, ju vjen njoftim me tingull.</div>') +
+        '<h3 class="akh3">Te specialistët, pa paguar ende (' + sent.length + ")</h3>" +
+        (sent.length ? sent.map(r => card(r, '<button type="button" class="ghost" data-fkpdf="' + r.id + '"><i data-lucide="file-text"></i> Hap PDF</button><button type="button" class="ghost" data-fkan="' + r.id + '">Anulo</button>')).join("") : '<div class="akempty">Asnjë faturë në pritje te specialistët.</div>') +
+        '<h3 class="akh3">Paguar në dorë sot (' + paidT.length + ")</h3>" + (paidT.length ? paidT.map(r => card(r, "")).join("") : '<div class="akempty">Asnjë pagesë në dorë sot.</div>');
+    } else {
+      const pend = dors.filter(d => d.status === "ne_pritje"), conf = dors.filter(d => d.status === "konfirmuar").slice(0, 40);
+      const field2 = {}; rows.filter(r => r.status === "paguar" && !r.dorezimi_id).forEach(r => { const k = r.specialist_name || "Specialisti"; (field2[k] = field2[k] || []).push(r); });
+      const ks = Object.keys(field2);
+      h += '<h3 class="akh3">Për t’u konfirmuar (' + pend.length + ")</h3>" +
+        (pend.length ? '<p class="meta">Numëroni paratë, shkruani shumën e marrë dhe firmosni. Procesverbali del me firmën e specialistit dhe tuajën.</p>' + pend.map(d => dorRow(d, '<button type="button" data-fkconf="' + d.id + '"><i data-lucide="hand-coins"></i> Numëro dhe konfirmo</button><button type="button" class="ghost" data-fkpd="' + d.id + '">Procesverbali</button>')).join("") : '<div class="akempty">Asnjë dorëzim në pritje. Kur specialisti shtyp “Dorëzo paratë”, ju vjen njoftim me tingull.</div>') +
+        '<h3 class="akh3">Para në terren, pa dorëzuar</h3>' +
+        (ks.length ? '<table class="fktab"><thead><tr><th>Specialisti</th><th>Fatura</th><th class="n">Shuma</th></tr></thead><tbody>' + ks.map(k => "<tr><td>" + esc(k) + "</td><td>" + field2[k].length + '</td><td class="n">' + lekF(sum(field2[k], "paid_amount")) + "</td></tr>").join("") + "</tbody></table>" : '<div class="akempty">Asnjë specialist nuk ka para pa dorëzuar.</div>') +
+        '<h3 class="akh3">Të konfirmuara (' + conf.length + ")</h3>" + (conf.length ? conf.map(d => dorRow(d, '<button type="button" class="ghost" data-fkpd="' + d.id + '"><i data-lucide="file-text"></i> Procesverbali</button>')).join("") : '<div class="akempty">Asnjë dorëzim i konfirmuar ende.</div>');
+    }
+    el.innerHTML = h; lucide.createIcons();
+  }
+  async function refresh(){
+    await fetchAll();
+    if (!pg.classList.contains("hide")) drawPage();
+    drawArka();
+  }
+  window.pbFk = {arka, counts: () => fetchAll().then(() => {}, () => {})};
+
+  /* Butonat te detajet e pikës (skeda Ndërhyrjet) */
+  window.pbFkBar = (pid, b) => field() ? '<div class="fkbar"><button type="button" class="sbtn pri" data-fkreq data-pid="' + esc(pid) + '" data-nm="' + esc(b && !/Pallat/i.test(b.category || "") ? b.name || "" : "") + '" data-con="' + esc((b && b.contract_no) || "") + '"><i data-lucide="file-plus"></i> Kërko faturë për pagesë në dorë</button><span class="meta">Arka jua dërgon në PDF te Arka ime.</span></div>' : "";
+  window.pbFkBtn = r => field() && r.payment_status && r.payment_status !== "pagoi" ? '<button type="button" class="sbtn" data-fkreq data-iv="' + esc(r.id) + '" data-pid="' + esc(r.point_id || "") + '" data-nm="' + esc(r.subscriber_name || "") + '" data-con="' + esc(r.contract_no || "") + '" data-debt="' + esc(r.debt_amount == null ? "" : r.debt_amount) + '"><i data-lucide="file-plus"></i> Kërko faturë</button>' : "";
+
+  document.addEventListener("click", async e => {
+    const t = e.target.closest ? e.target : null; if (!t) return;
+    const q = s => t.closest(s);
+    let b;
+    if ((b = q("[data-fkreq]"))) { const g = k => b.getAttribute(k) || ""; openReq({point_id: g("data-pid") || null, intervention_id: g("data-iv") || null, subscriber_name: g("data-nm"), contract_no: g("data-con"), debt: g("data-debt") === "" ? null : Number(g("data-debt"))}); return; }
+    if (q("[data-fkback]")) { pg.classList.add("hide"); return; }
+    if ((b = q("[data-fkpdf]"))) { pdf(b.getAttribute("data-fkpdf"), false); return; }
+    if ((b = q("[data-fkdl]"))) { pdf(b.getAttribute("data-fkdl"), true); return; }
+    if ((b = q("[data-fkmoraok]"))) { moraGo(b, b.getAttribute("data-fkmoraok")); return; }
+    if ((b = q("[data-fkmora]"))) { const v = b.getAttribute("data-fkmora"); moraId = v && moraId !== v ? v : null; drawPage(); return; }
+    if ((b = q("[data-fkan]"))) {
+      const r = rows.find(x => String(x.id) === b.getAttribute("data-fkan")); if (!r) return;
+      if (!confirm((r.status === "derguar" ? "Ta anuloj faturën për " : "Ta anuloj kërkesën për ") + nm(r) + "?")) return;
+      b.disabled = true; const {error} = await sb.rpc("fk_anulo", {p_id: r.id});
+      if (error) { b.disabled = false; alert("Nuk u anulua: " + errT(error)); return; }
+      refresh(); return;
+    }
+    if (q("[data-fkdor]")) { openDor(); return; }
+    if ((b = q("[data-fkdran]"))) {
+      if (!confirm("Ta anuloj dorëzimin PD-" + b.getAttribute("data-fkdran") + "? Paratë kthehen te “Për të dorëzuar”.")) return;
+      b.disabled = true; const {error} = await sb.rpc("dr_anulo", {p_id: Number(b.getAttribute("data-fkdran"))});
+      if (error) { b.disabled = false; alert("Nuk u anulua: " + errT(error)); return; }
+      refresh(); return;
+    }
+    if ((b = q("[data-fkpd]"))) { printPD(Number(b.getAttribute("data-fkpd"))); return; }
+    if ((b = q("[data-fksend]"))) { openSend(b.getAttribute("data-fksend")); return; }
+    if ((b = q("[data-fkconf]"))) { openConf(b.getAttribute("data-fkconf")); return; }
+  });
+  md.addEventListener("click", e => {
+    if (e.target === md || e.target.closest("[data-fkx]")) { mClose(); return; }
+    let b;
+    if ((b = e.target.closest("[data-fkclr]"))) { const i = Array.from(md.querySelectorAll("[data-fkclr]")).indexOf(b); if (pads[i]) pads[i].clear(); return; }
+    if ((b = e.target.closest("[data-fkmode]"))) {
+      M.mode = b.getAttribute("data-fkmode");
+      md.querySelectorAll("[data-fkmode]").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on ? "true" : "false"); });
+      $("fkInvBox").classList.toggle("hide", M.mode !== "fatura"); $("fkAmtBox").classList.toggle("hide", M.mode !== "shume");
+      if (M.mode === "shume") $("fkAmt").focus();
+      return;
+    }
+    if ((b = e.target.closest("[data-fkinv]"))) { M.invoices = +b.getAttribute("data-fkinv"); md.querySelectorAll("[data-fkinv]").forEach(x => x.classList.toggle("on", x === b)); return; }
+    if ((b = e.target.closest("#fkGo"))) { reqGo(b); return; }
+    if ((b = e.target.closest("#fsGo"))) { sendGo(b); return; }
+    if ((b = e.target.closest("#drGo"))) { dorGo(b); return; }
+    if ((b = e.target.closest("#drOk"))) { confGo(b); return; }
+  });
+  md.addEventListener("change", e => {
+    if (e.target.id !== "fkSub" || !M) return;
+    const s = M.subs.find(x => String(x.id) === e.target.value);
+    $("fkName").value = s ? s.full_name || "" : M.subscriber_name || ""; $("fkCon").value = s ? s.contract_no || "" : M.contract_no || "";
+  });
+  md.addEventListener("input", e => { if (e.target.id === "drRec") diffSync(); });
+  pg.addEventListener("input", e => {
+    if (e.target.id !== "fkMoraAmt") return;
+    const v = num(e.target.value), g = $("fkMoraGo"); if (g) g.textContent = v > 0 ? "Mora " + lekF(v) : "Mora paratë";
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!md.classList.contains("hide")) mClose(); else if (!pg.classList.contains("hide")) pg.classList.add("hide"); } });
+  window.addEventListener("pbntf", e => { const k = (e.detail && e.detail.kind) || ""; if (/^(fature_|para_|dorezim)/.test(k) || k === "pagoi" || k === "nuk_pagoi") refresh(); });
+  window.addEventListener("pbprofile", e => {
+    nb.classList.toggle("hide", !e.detail || !field());
+    specs = null;
+    if (!e.detail || !field()) { pg.classList.add("hide"); mClose(); }
   });
 })();
 </script>

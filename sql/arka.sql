@@ -63,19 +63,20 @@ drop policy if exists "arketare pa ndryshim profili" on public.staff_profiles;
 create policy "arketare pa ndryshim profili" on public.staff_profiles as restrictive for update to authenticated
   using (not public.is_arketare());
 
--- Skedarët (foto, video, PDF): asnjë akses për arkëtaren, përveç tutorialit të saj.
+-- Skedarët (foto, video, PDF): asnjë akses për arkëtaren, përveç tutorialit të saj
+-- dhe dosjes së faturave PDF (sql/faturat.sql).
 drop policy if exists "arketare pa skedare" on storage.objects;
 create policy "arketare pa skedare" on storage.objects as restrictive for select to authenticated
-  using (not public.is_arketare() or bucket_id = 'tutorialet');
+  using (not public.is_arketare() or bucket_id in ('tutorialet', 'faturat'));
 drop policy if exists "arketare pa ngarkim" on storage.objects;
 create policy "arketare pa ngarkim" on storage.objects as restrictive for insert to authenticated
-  with check (not public.is_arketare());
+  with check (not public.is_arketare() or bucket_id = 'faturat');
 drop policy if exists "arketare pa ndryshim skedaresh" on storage.objects;
 create policy "arketare pa ndryshim skedaresh" on storage.objects as restrictive for update to authenticated
   using (not public.is_arketare());
 drop policy if exists "arketare pa fshirje skedaresh" on storage.objects;
 create policy "arketare pa fshirje skedaresh" on storage.objects as restrictive for delete to authenticated
-  using (not public.is_arketare());
+  using (not public.is_arketare() or bucket_id = 'faturat');
 
 -- 2b. Pagesa e pjesshme: arkëtarja shënon sa fatura ose sa lekë pagoi abonenti.
 alter table public.interventions add column if not exists paid_invoices smallint;
