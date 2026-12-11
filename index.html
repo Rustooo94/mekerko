@@ -567,6 +567,27 @@ body.arka #tutPage{top:0;left:0}
 .mvpin::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#fff;border-radius:50%}
 body.moving .pane,body.moving #addBtn{visibility:hidden}
 @media (min-width:1024px){#movebar{left:calc(var(--panew) + 16px);right:16px;max-width:680px;margin:0 auto}body.moving .pane{visibility:visible}}
+#measbar{position:absolute;z-index:1150;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;box-shadow:0 6px 20px rgba(11,27,46,.35)}
+#measbar .mt{flex:1;min-width:200px;line-height:1.35}
+#measbar .mt b{display:block;font-size:15px}
+#measbar .mt span{display:block;font-size:13px;color:#C9D6E6}
+#measbar .md{font-size:20px;font-weight:600;min-width:72px;text-align:right}
+#measbar .md small{display:block;font-size:11px;font-weight:400;color:#AFC0D6}
+#measbar .mb{display:flex;gap:8px}
+#measbar .mb .alt{background:transparent;color:#fff;border:1px solid #4A6080}
+#measbar .mb .alt:hover{background:#16304F}
+#measbar .mb{flex-wrap:wrap}
+#measbar .mb button{min-height:40px}
+#measbar .mb button:disabled{opacity:.45}
+.mspin{width:18px;height:18px;background:#fff;border:3px solid #0B1B2E;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab}
+.mslab span{position:absolute;transform:translate(-50%,-50%);background:#0B1B2E;color:#fff;font:600 12px/1 "IBM Plex Sans",sans-serif;padding:4px 6px;white-space:nowrap;pointer-events:none}
+body.measuring .leaflet-overlay-pane *,body.measuring .leaflet-marker-pane *{pointer-events:none!important}
+body.measuring #map{cursor:crosshair}
+body.measuring #addBtn,body.measuring .pane{visibility:hidden}
+@media (min-width:1024px){body.measuring .pane{visibility:visible}}
+@media (max-width:640px){#measbar .mt span{display:none}#measbar .mt{min-width:120px}#measbar .mb{width:100%}#measbar .mb button{flex:1;padding:0 6px}}
+@media (min-width:1024px){#measbar{left:calc(var(--panew) + 16px);right:16px;max-width:780px;margin:0 auto}}
+.fab.on{background:#0B1B2E;color:#fff;border-color:#0B1B2E}
 /* Kodi i pikës */
 .zlbl{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
 .zadd{min-height:26px;padding:0 6px;margin-top:10px;background:none;color:var(--blue-d);border:0;font-size:13px}
@@ -1568,7 +1589,7 @@ icons();
     gj.features.forEach(f => {
       const k = (f.properties && f.properties.l) || "Pa emër";
       if (!by[k]) { by[k] = {l: k, c: (f.properties && f.properties.c) || "#0558FC", n: 0, m: 0, g: L.layerGroup()}; types.push(by[k]); }
-      const t = by[k], ll = pl(f), m = len(ll); t.n++; t.m += m;
+      const t = by[k], ll = pl(f), m = len(ll); t.n++; t.m += m; (t.lines = t.lines || []).push(ll);
       t.g.addLayer(L.polyline(ll, {renderer: rc, color: "#ffffff", weight: 5, opacity: 0.6, interactive: false}));
       t.g.addLayer(L.polyline(ll, {renderer: rc, color: t.c, weight: 2.5, opacity: 1}).bindPopup("<b>" + esc(k) + '</b><br><span class="meta">Gjatësia: ' + km(m) + "</span>"));
     });
@@ -1587,6 +1608,26 @@ icons();
     el.textContent = on.length === types.length ? "" : on.length ? "Në hartë: " + on.reduce((s, t) => s + t.n, 0) + " tuba · " + km(on.reduce((s, t) => s + t.m, 0)) : "Asnjë lloj tubi i zgjedhur.";
   }
   function setType(t, on){ t.on = on; if (on) grp.addLayer(t.g); else grp.removeLayer(t.g); }
+  /* Tubi më i afërt nga një pikë: largësia në metra deri te vija e tubit */
+  window.pbNetNear = (lat, lng) => {
+    if (!types.length) return null;
+    const ky = 110574, kx = 111320 * Math.cos(lat * Math.PI / 180), xy = p => [(p[1] - lng) * kx, (p[0] - lat) * ky];
+    let best = null;
+    types.forEach(t => (t.lines || []).forEach(ll => {
+      for (let i = 1; i < ll.length; i++) {
+        const a = xy(ll[i - 1]), b = xy(ll[i]), dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+        const u = L2 ? Math.max(0, Math.min(1, -(a[0] * dx + a[1] * dy) / L2)) : 0, x = a[0] + u * dx, y = a[1] + u * dy, d = Math.sqrt(x * x + y * y);
+        if (!best || d < best.m) best = {l: t.l, c: t.c, m: d};
+      }
+    }));
+    return best;
+  };
+  const odN = openDetail;
+  openDetail = function(id){
+    odN(id);
+    const b = allRows.find(x => String(x.id) === String(id)), dl = document.querySelector("#detail .dpad > dl.dl"), n = b && dl ? window.pbNetNear(b.lat, b.lng) : null;
+    if (n) dl.insertAdjacentHTML("beforeend", '<dt>Tubi më i afërt</dt><dd><span class="ln" style="display:inline-block;vertical-align:middle;background:' + esc(n.c) + '"></span>' + esc(n.l) + " · <b>" + (n.m < 1 ? "më pak se 1 m" : km(n.m)) + "</b> larg</dd>");
+  };
   function saveOff(){ try { localStorage.setItem("pbNetOff", JSON.stringify(types.filter(t => !t.on).map(t => t.l))); } catch (e) {} sumNet(); }
   pan.addEventListener("change", e => { const i = e.target.getAttribute("data-lgi"); if (i == null || !types[+i]) return; setType(types[+i], e.target.checked); saveOff(); });
   pan.addEventListener("click", e => {
@@ -1602,6 +1643,86 @@ icons();
   sb.auth.onAuthStateChange((_e, s) => { setTimeout(() => { if (s) loadNet(); else clearNet(); }, 0); });
 })();
 
+</script>
+<script>
+/* Matja e distancës në hartë: prekni hartën pikë pas pike; del gjatësia e çdo pjese dhe totali */
+(function(){
+  const btn = document.createElement("button");
+  btn.className = "fab"; btn.id = "measBtn"; btn.type = "button"; btn.setAttribute("aria-label", "Mat distancën"); btn.title = "Mat distancën";
+  btn.innerHTML = '<i data-lucide="ruler"></i>';
+  $("gps").after(btn); lucide.createIcons();
+  map.createPane("measPane").style.zIndex = 640;
+  const mt = m => m < 1000 ? (m < 10 ? m.toFixed(1).replace(".", ",") : Math.round(m)) + " m" : (m / 1000).toFixed(2).replace(".", ",") + " km";
+  let ms = null;
+  const pin = () => L.divIcon({className: "", html: '<div class="mspin"></div>', iconSize: [18, 18]});
+  function total(){ let t = 0; for (let i = 1; i < ms.pts.length; i++) t += map.distance(ms.pts[i - 1], ms.pts[i]); return t; }
+  function draw(){
+    ms.fg.clearLayers();
+    const p = ms.pts;
+    if (p.length > 1) {
+      L.polyline(p, {pane: "measPane", color: "#0B1B2E", weight: 6, opacity: 0.55, interactive: false}).addTo(ms.fg);
+      L.polyline(p, {pane: "measPane", color: "#ffffff", weight: 3, dashArray: "8 6", interactive: false}).addTo(ms.fg);
+      for (let i = 1; i < p.length; i++) {
+        const a = p[i - 1], b = p[i], mid = L.latLng((a.lat + b.lat) / 2, (a.lng + b.lng) / 2);
+        L.marker(mid, {pane: "measPane", interactive: false, icon: L.divIcon({className: "mslab", html: "<span>" + mt(map.distance(a, b)) + "</span>", iconSize: [0, 0]})}).addTo(ms.fg);
+      }
+    }
+    p.forEach((ll, i) => {
+      const m = L.marker(ll, {pane: "measPane", draggable: true, icon: pin(), zIndexOffset: 3000}).addTo(ms.fg);
+      m.on("drag", e => { p[i] = e.target.getLatLng(); redrawLite(); });
+      m.on("dragend", draw);
+    });
+    bar();
+  }
+  /* Gjatë tërheqjes: vetëm vijat dhe totali, pa rikrijuar pikat */
+  function redrawLite(){
+    ms.fg.eachLayer(l => { if (l instanceof L.Polyline) l.setLatLngs(ms.pts); });
+    bar();
+  }
+  function bar(){
+    const p = ms.pts, t = total(), segs = p.length - 1;
+    $("msD").innerHTML = mt(t) + "<small>" + (segs > 1 ? segs + " pjesë" : "gjithsej") + "</small>";
+    $("msT").textContent = !p.length ? "Prekni hartën te pika e parë." : p.length === 1 ? "Prekni hartën te pika tjetër." : "Shtoni pika të tjera ose tërhiqni pikat për t’i ndrequr.";
+    $("msUndo").disabled = !p.length; $("msClr").disabled = !p.length;
+  }
+  function start(){
+    if (ms) return stop();
+    if (pickMode && $("pickdone")) $("pickdone").click();
+    if (document.body.classList.contains("moving")) return;
+    ms = {pts: [], fg: L.layerGroup().addTo(map)};
+    document.body.classList.add("measuring"); btn.classList.add("on"); btn.setAttribute("aria-pressed", "true");
+    const b = document.createElement("div"); b.id = "measbar"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Matja e distancës");
+    b.innerHTML = '<div class="mt"><b>Matja e distancës</b><span id="msT"></span></div><div class="md" id="msD" aria-live="polite"></div>' +
+      '<div class="mb"><button type="button" class="alt" id="msMe" title="Shto vendndodhjen time si pikë"><i data-lucide="locate-fixed"></i> Unë</button>' +
+      '<button type="button" class="alt" id="msUndo"><i data-lucide="undo-2"></i> Zhbëj</button><button type="button" class="alt" id="msClr">Pastro</button>' +
+      '<button type="button" id="msX">Mbyll</button></div>';
+    $("app").appendChild(b); lucide.createIcons();
+    $("msUndo").onclick = () => { ms.pts.pop(); draw(); };
+    $("msClr").onclick = () => { ms.pts = []; draw(); };
+    $("msX").onclick = stop;
+    $("msMe").onclick = () => {
+      if (!navigator.geolocation) return alert("Ky shfletues nuk e jep vendndodhjen.");
+      const m = $("msMe"); m.disabled = true;
+      navigator.geolocation.getCurrentPosition(pos => {
+        m.disabled = false; if (!ms) return;
+        const ll = L.latLng(pos.coords.latitude, pos.coords.longitude);
+        ms.pts.push(ll); draw(); map.panTo(ll);
+        if (pos.coords.accuracy > 15) $("msT").textContent = "Vendndodhja juaj u shtua me saktësi rreth " + Math.round(pos.coords.accuracy) + " m.";
+      }, () => { m.disabled = false; alert("Vendndodhja nuk u gjet. Lejoni vendndodhjen për këtë faqe."); }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 5000});
+    };
+    draw();
+  }
+  function stop(){
+    if (!ms) return;
+    map.removeLayer(ms.fg); ms = null;
+    const b = $("measbar"); if (b) b.remove();
+    document.body.classList.remove("measuring"); btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false");
+  }
+  btn.onclick = start;
+  map.on("click", e => { if (!ms || pickMode) return; ms.pts.push(e.latlng); draw(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && ms) stop(); });
+  window.addEventListener("pbprofile", e => { if (!e.detail) stop(); });
+})();
 </script>
 <script>
 (function(){
