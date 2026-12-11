@@ -567,26 +567,37 @@ body.arka #tutPage{top:0;left:0}
 .mvpin::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#fff;border-radius:50%}
 body.moving .pane,body.moving #addBtn{visibility:hidden}
 @media (min-width:1024px){#movebar{left:calc(var(--panew) + 16px);right:16px;max-width:680px;margin:0 auto}body.moving .pane{visibility:visible}}
-#measbar{position:absolute;z-index:1150;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;box-shadow:0 6px 20px rgba(11,27,46,.35)}
-#measbar .mt{flex:1;min-width:200px;line-height:1.35}
-#measbar .mt b{display:block;font-size:15px}
-#measbar .mt span{display:block;font-size:13px;color:#C9D6E6}
-#measbar .md{font-size:20px;font-weight:600;min-width:72px;text-align:right}
-#measbar .md small{display:block;font-size:11px;font-weight:400;color:#AFC0D6}
-#measbar .mb{display:flex;gap:8px}
-#measbar .mb .alt{background:transparent;color:#fff;border:1px solid #4A6080}
-#measbar .mb .alt:hover{background:#16304F}
-#measbar .mb{flex-wrap:wrap}
-#measbar .mb button{min-height:40px}
-#measbar .mb button:disabled{opacity:.45}
+#measbar,#tbbar{position:absolute;z-index:1150;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;box-shadow:0 6px 20px rgba(11,27,46,.35)}
+#measbar .mt,#tbbar .mt{flex:1;min-width:200px;line-height:1.35}
+#measbar .mt b,#tbbar .mt b{display:block;font-size:15px}
+#measbar .mt span,#tbbar .mt span{display:block;font-size:13px;color:#C9D6E6}
+#measbar .md,#tbbar .md{font-size:20px;font-weight:600;min-width:72px;text-align:right}
+#measbar .md small,#tbbar .md small{display:block;font-size:11px;font-weight:400;color:#AFC0D6}
+#measbar .mb,#tbbar .mb{display:flex;gap:8px}
+#measbar .mb .alt,#tbbar .mb .alt{background:transparent;color:#fff;border:1px solid #4A6080}
+#measbar .mb .alt:hover,#tbbar .mb .alt:hover{background:#16304F}
+#measbar .mb,#tbbar .mb{flex-wrap:wrap}
+#measbar .mb button,#tbbar .mb button{min-height:40px}
+#measbar .mb button:disabled,#tbbar .mb button:disabled{opacity:.45}
 .mspin{width:18px;height:18px;background:#fff;border:3px solid #0B1B2E;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab}
 .mslab span{position:absolute;transform:translate(-50%,-50%);background:#0B1B2E;color:#fff;font:600 12px/1 "IBM Plex Sans",sans-serif;padding:4px 6px;white-space:nowrap;pointer-events:none}
 body.measuring .leaflet-overlay-pane *,body.measuring .leaflet-marker-pane *{pointer-events:none!important}
 body.measuring #map{cursor:crosshair}
 body.measuring #addBtn,body.measuring .pane{visibility:hidden}
+body.erasing .leaflet-overlay-pane *,body.erasing .leaflet-marker-pane *{pointer-events:none!important}
+body.erasing #map{cursor:none;touch-action:none}
+body.erasing.erpan #map{cursor:grab}
+body.erasing .fabs,body.erasing #addBtn,body.erasing .pane{visibility:hidden}
+@media (min-width:1024px){body.erasing .pane{visibility:visible}}
+.tbring{position:absolute;left:0;top:0;z-index:700;border:2px solid #E02424;background:rgba(224,36,36,.15);pointer-events:none}
+body.erpan .tbring{display:none}
+.tbadm{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);white-space:normal}
+.tbadm .sbtn{align-self:flex-start}
+.tbrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line-2)}
+.lgx{display:block;font-size:11px;color:#B42318}
 @media (min-width:1024px){body.measuring .pane{visibility:visible}}
-@media (max-width:640px){#measbar .mt span{display:none}#measbar .mt{min-width:120px}#measbar .mb{width:100%}#measbar .mb button{flex:1;padding:0 6px}}
-@media (min-width:1024px){#measbar{left:calc(var(--panew) + 16px);right:16px;max-width:780px;margin:0 auto}}
+@media (max-width:640px){#measbar .mt span,#tbbar .mt span{display:none}#measbar .mt,#tbbar .mt{min-width:120px}#measbar .mb,#tbbar .mb{width:100%}#measbar .mb button,#tbbar .mb button{flex:1;padding:0 6px}}
+@media (min-width:1024px){#measbar,#tbbar{left:calc(var(--panew) + 16px);right:16px;max-width:780px;margin:0 auto}}
 .fab.on{background:#0B1B2E;color:#fff;border-color:#0B1B2E}
 .cadg{margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue-d)}
 #cadpanel{width:310px;max-width:calc(100vw - 80px);white-space:normal;top:auto;bottom:0;max-height:min(70vh,calc(100dvh - var(--top) - 90px))}
@@ -1573,13 +1584,13 @@ icons();
   pan.innerHTML = '<label class="chk"><input type="checkbox" id="nT3" checked> Shfaq tubat</label>' +
     '<div class="meta" id="nSt3" style="margin-top:4px">Duke ngarkuar…</div>' +
     '<div class="lgt"><div class="lgh"><b>Llojet e tubave</b><span><button type="button" class="lgb" data-lgall="1">Të gjitha</button><button type="button" class="lgb" data-lgall="0">Asnjë</button></span></div>' +
-    '<div id="lg3"></div><div class="meta" id="lgSum" style="margin-top:6px"></div></div>';
+    '<div id="lg3"></div><div class="meta" id="lgSum" style="margin-top:6px"></div></div><div id="tbAdm"></div>';
   fabs.appendChild(pan);
   lucide.createIcons();
 
   let grp = L.layerGroup(), loaded = false;
   function apply(){ if ($("nT3").checked) map.addLayer(grp); else map.removeLayer(grp); }
-  function clearNet(){ map.removeLayer(grp); grp = L.layerGroup(); loaded = false; $("nSt3").textContent = "Duke ngarkuar…"; }
+  function clearNet(){ if (er) erStop(); FE = []; cutRows = []; map.removeLayer(grp); grp = L.layerGroup(); loaded = false; $("nSt3").textContent = "Duke ngarkuar…"; }
   async function loadNet(){
     if (loaded) return;
     loaded = true;
@@ -1587,27 +1598,189 @@ icons();
     if (error) { loaded = false; $("nSt3").textContent = "Gabim: " + (error.message || "skedari rrjeti3.geojson nuk u gjet"); return; }
     let gj;
     try { gj = JSON.parse(await data.text()); } catch (e) { loaded = false; $("nSt3").textContent = "Skedari nuk është i vlefshëm."; return; }
-    const rc = L.canvas({padding: 0.5, tolerance: 8});
+    rc = L.canvas({padding: 0.5, tolerance: 8});
     const pl = f => f.geometry.coordinates.map(q => [q[1], q[0]]);
-    const len = ll => { let m = 0; for (let i = 1; i < ll.length; i++) m += L.latLng(ll[i - 1]).distanceTo(ll[i]); return m; };
-    /* Një shtresë për çdo lloj tubi, që të shfaqen ose fshihen veç e veç */
-    types = []; const by = {};
-    (gj.legend || []).forEach(x => { by[x[0]] = {l: x[0], c: x[1], n: 0, m: 0, g: L.layerGroup()}; types.push(by[x[0]]); });
-    gj.features.forEach(f => {
+    /* Një shtresë për çdo lloj tubi, që të shfaqen ose fshihen veç e veç. Çdo tub mban gjatësinë e vet
+       metër pas metri, që goma të presë vetëm copën e fshirë dhe metrat të llogariten saktë */
+    types = []; FE = []; const by = {};
+    (gj.legend || []).forEach(x => { by[x[0]] = {l: x[0], c: x[1], n: 0, m: 0, cut: 0, g: L.layerGroup()}; types.push(by[x[0]]); });
+    gj.features.forEach((f, fi) => {
+      if (!f.geometry || !Array.isArray(f.geometry.coordinates) || f.geometry.coordinates.length < 2) return;
       const k = (f.properties && f.properties.l) || "Pa emër";
-      if (!by[k]) { by[k] = {l: k, c: (f.properties && f.properties.c) || "#0558FC", n: 0, m: 0, g: L.layerGroup()}; types.push(by[k]); }
-      const t = by[k], ll = pl(f), m = len(ll); t.n++; t.m += m; (t.lines = t.lines || []).push(ll);
-      t.g.addLayer(L.polyline(ll, {renderer: rc, color: "#ffffff", weight: 5, opacity: 0.6, interactive: false}));
-      t.g.addLayer(L.polyline(ll, {renderer: rc, color: t.c, weight: 2.5, opacity: 1}).bindPopup("<b>" + esc(k) + '</b><br><span class="meta">Gjatësia: ' + km(m) + "</span>"));
+      if (!by[k]) { by[k] = {l: k, c: (f.properties && f.properties.c) || "#0558FC", n: 0, m: 0, cut: 0, g: L.layerGroup()}; types.push(by[k]); }
+      const ll = pl(f), cum = [0];
+      for (let i = 1; i < ll.length; i++) cum.push(cum[i - 1] + L.latLng(ll[i - 1]).distanceTo(ll[i]));
+      let s = 90, w = 180, n = -90, e2 = -180; ll.forEach(p => { s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); e2 = Math.max(e2, p[1]); });
+      FE.push({fi, key: ll.length + ":" + ll[0][0].toFixed(6) + "," + ll[0][1].toFixed(6), t: by[k], ll, cum, m: cum[cum.length - 1], bb: [s, w, n, e2], cuts: [], pend: [], lay: [], left: [], pieces: [], cutM: 0});
     });
-    types = types.filter(t => t.n);
+    types = types.filter(t => FE.some(e => e.t === t));
     let off = []; try { off = JSON.parse(localStorage.getItem("pbNetOff") || "[]"); } catch (e) {}
     types.forEach(t => { t.on = off.indexOf(t.l) < 0; if (t.on) grp.addLayer(t.g); });
-    $("lg3").innerHTML = types.map((t, i) => '<label class="lg lgc"><input type="checkbox" data-lgi="' + i + '"' + (t.on ? " checked" : "") + '><span class="ln" style="background:' + esc(t.c) + '"></span><span class="lgl">' + esc(t.l) +
-      '</span><span class="lgn">' + t.n + (t.n === 1 ? " tub" : " tuba") + " · " + km(t.m) + "</span></label>").join("");
-    $("nSt3").textContent = gj.features.length + " tuba · " + km(types.reduce((s, t) => s + t.m, 0));
-    sumNet(); apply();
+    await loadCuts();
+    apply();
   }
+  /* ---- Gjatësitë, copat që mbeten dhe copat e fshira ---- */
+  let rc = null, FE = [], cutRows = [], cutErr = "";
+  const merge = iv => { const o = []; iv.filter(x => x[1] - x[0] > 0.01).sort((a, b) => a[0] - b[0]).forEach(x => { const l = o[o.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else o.push([x[0], x[1]]); }); return o; };
+  const ivLen = iv => iv.reduce((s, x) => s + x[1] - x[0], 0);
+  function at(e, d){
+    const c = e.cum; let i = 1; while (i < c.length - 1 && c[i] < d) i++;
+    const s = c[i] - c[i - 1], u = s ? Math.max(0, Math.min(1, (d - c[i - 1]) / s)) : 0, a = e.ll[i - 1], b = e.ll[i];
+    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+  }
+  function sub(e, a, b){ const o = [at(e, a)]; for (let i = 1; i < e.ll.length - 1; i++) if (e.cum[i] > a && e.cum[i] < b) o.push(e.ll[i]); o.push(at(e, b)); return o; }
+  function gaps(e, iv){ const r = []; let p = 0; iv.forEach(x => { if (x[0] > p) r.push([p, x[0]]); p = Math.max(p, x[1]); }); if (p < e.m) r.push([p, e.m]); return r.filter(x => x[1] - x[0] > 0.05); }
+  function drawFe(e){
+    e.lay.forEach(l => e.t.g.removeLayer(l)); e.lay = [];
+    const all = merge(e.cuts.concat(e.pend));
+    e.cutM = ivLen(merge(e.cuts)); e.left = gaps(e, all); e.pieces = e.left.map(x => sub(e, x[0], x[1]));
+    e.pieces.forEach(p => {
+      e.lay.push(L.polyline(p, {renderer: rc, color: "#ffffff", weight: 5, opacity: 0.6, interactive: false}));
+      e.lay.push(L.polyline(p, {renderer: rc, color: e.t.c, weight: 2.5, opacity: 1}).bindPopup(() => "<b>" + esc(e.t.l) + '</b><br><span class="meta">Gjatësia: ' + km(ivLen(e.left)) + (e.cutM >= 0.5 ? "<br>Fshirë nga ky tub: " + km(e.cutM) : "") + "</span>"));
+    });
+    if (e.pend.length) merge(e.pend).forEach(x => e.lay.push(L.polyline(sub(e, x[0], x[1]), {renderer: rc, color: "#E02424", weight: 4, opacity: 0.9, dashArray: "5 5", interactive: false})));
+    e.lay.forEach(l => e.t.g.addLayer(l));
+  }
+  function stats(){
+    types.forEach(t => { t.n = 0; t.m = 0; t.cut = 0; t.lines = []; });
+    FE.forEach(e => { e.t.cut += e.cutM; const lm = ivLen(e.left); if (lm > 0.05) { e.t.n++; e.t.m += lm; e.pieces.forEach(p => e.t.lines.push(p)); } });
+    $("lg3").innerHTML = types.map((t, i) => '<label class="lg lgc"><input type="checkbox" data-lgi="' + i + '"' + (t.on ? " checked" : "") + '><span class="ln" style="background:' + esc(t.c) + '"></span><span class="lgl">' + esc(t.l) +
+      (t.cut >= 0.5 ? '<small class="lgx">fshirë ' + km(t.cut) + "</small>" : "") + '</span><span class="lgn">' + t.n + (t.n === 1 ? " tub" : " tuba") + " · " + km(t.m) + "</span></label>").join("");
+    const cutT = types.reduce((s, t) => s + t.cut, 0);
+    $("nSt3").textContent = types.reduce((s, t) => s + t.n, 0) + " tuba · " + km(types.reduce((s, t) => s + t.m, 0)) + (cutT >= 0.5 ? " · fshirë " + km(cutT) : "");
+    sumNet(); admBox();
+  }
+  async function loadCuts(){
+    const {data, error} = await sb.from("tubat_fshirje").select("id,batch,fi,fkey,tip,a,b,m,by_name,created_at").is("restored_at", null).order("created_at", {ascending: false}).limit(5000);
+    cutErr = error ? (error.message || "gabim") : ""; cutRows = data || [];
+    const ix = {}; FE.forEach(e => { e.cuts = []; ix[e.fi] = e; });
+    cutRows.forEach(r => { const e = ix[r.fi]; if (e && e.key === r.fkey) e.cuts.push([+r.a, +r.b]); });
+    FE.forEach(drawFe); stats();
+  }
+  const isAdmN = () => { const r = window.pbRole || {}; return !!(r.adm && !window.pbObserver); };
+  function admBox(){
+    const el = $("tbAdm"); if (!el) return;
+    if (!isAdmN() || !FE.length) { el.innerHTML = ""; return; }
+    if (cutErr) { el.innerHTML = '<div class="tbadm"><b>Fshirja e tubave</b><span class="meta">Që ta përdorni, ekzekutoni sql/tubat.sql te Supabase.</span></div>'; return; }
+    const B = {}; cutRows.forEach(r => { const b = B[r.batch] || (B[r.batch] = {id: r.batch, at: r.created_at, by: r.by_name, m: 0, tip: {}}); b.m += +r.m || 0; b.tip[r.tip] = 1; });
+    const bs = Object.values(B).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8);
+    const dt = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("sq-AL", {day: "2-digit", month: "2-digit", year: "numeric"}) + " " + d.toLocaleTimeString("sq-AL", {hour: "2-digit", minute: "2-digit"}); };
+    el.innerHTML = '<div class="tbadm"><button type="button" class="sbtn pri" id="tbGo"><i data-lucide="eraser"></i> Fshi tuba me gomë</button>' +
+      (bs.length ? '<b>Fshirjet e fundit</b>' + bs.map(b => '<div class="tbrow"><span><b>' + km(b.m) + "</b> " + esc(Object.keys(b.tip).join(", ")) + '<br><span class="meta">' + esc(dt(b.at)) + (b.by ? " · " + esc(b.by) : "") + '</span></span><button type="button" class="lgb" data-tbback="' + esc(b.id) + '">Rikthe</button></div>').join("") : "") + "</div>";
+    lucide.createIcons();
+  }
+  window.addEventListener("pbprofile", admBox);
+
+  /* ---- Goma: tërhiqni mbi tub dhe copa nën gomë hiqet; ruhet vetëm pasi shtypni Ruaj ---- */
+  let er = null;
+  const ring = document.createElement("div"); ring.className = "tbring hide"; $("map").appendChild(ring);
+  function erPend(){
+    const set = new Set(); er.strokes.concat(er.cur ? [er.cur] : []).forEach(s => s.forEach((_v, e) => set.add(e)));
+    er.touched.forEach(e => set.add(e)); er.touched = set;
+    set.forEach(e => { e.pend = []; er.strokes.concat(er.cur ? [er.cur] : []).forEach(s => { const v = s.get(e); if (v) e.pend = e.pend.concat(v); }); });
+  }
+  function erNew(){ let m = 0; const by = {}; er.touched.forEach(e => { if (!e.pend.length) return; const d = ivLen(merge(e.cuts.concat(e.pend))) - ivLen(merge(e.cuts)); if (d > 0.05) { m += d; by[e.t.l] = (by[e.t.l] || 0) + d; } }); return {m, by}; }
+  function erInfo(){
+    const r = erNew(), ks = Object.keys(r.by);
+    $("tbD").innerHTML = km(r.m) + "<small>për t’u fshirë</small>";
+    $("tbT").textContent = ks.length ? ks.map(k => k + ": " + km(r.by[k])).join(" · ") : er.pan ? "Lëvizni hartën. Pastaj shtypni Gomë që të fshini." : "Tërhiqni gishtin ose miun mbi copën e tubit që doni të hiqni.";
+    $("tbUndo").disabled = !er.strokes.length; $("tbOk").disabled = r.m < 0.05;
+  }
+  let raf = 0; const dirty = new Set();
+  function redraw(){ if (raf) return; raf = requestAnimationFrame(() => { raf = 0; dirty.forEach(drawFe); dirty.clear(); if (er) erInfo(); }); }
+  function eraseAt(c){
+    const R = er.R, ll = map.containerPointToLatLng(c), lx = map.containerPointToLatLng([c.x + R, c.y + R]);
+    const dl = Math.abs(lx.lat - ll.lat), dg = Math.abs(lx.lng - ll.lng);
+    FE.forEach(e => {
+      if (!e.t.on || ll.lat < e.bb[0] - dl || ll.lat > e.bb[2] + dl || ll.lng < e.bb[1] - dg || ll.lng > e.bb[3] + dg) return;
+      let p1 = map.latLngToContainerPoint(e.ll[0]);
+      for (let i = 1; i < e.ll.length; i++) {
+        const p2 = map.latLngToContainerPoint(e.ll[i]), dx = p2.x - p1.x, dy = p2.y - p1.y, fx = p1.x - c.x, fy = p1.y - c.y;
+        const a = dx * dx + dy * dy, b = 2 * (fx * dx + fy * dy), q = fx * fx + fy * fy - R * R, D = b * b - 4 * a * q;
+        if (a > 0 && D > 0) {
+          const s = Math.sqrt(D), lo = Math.max(0, (-b - s) / (2 * a)), hi = Math.min(1, (-b + s) / (2 * a));
+          if (hi > lo) { const sl = e.cum[i] - e.cum[i - 1], v = er.cur.get(e) || []; v.push([e.cum[i - 1] + lo * sl, e.cum[i - 1] + hi * sl]); er.cur.set(e, merge(v)); er.touched.add(e); dirty.add(e); }
+        }
+        p1 = p2;
+      }
+    });
+  }
+  function ringAt(c){ ring.style.width = ring.style.height = er.R * 2 + "px"; ring.style.transform = "translate(" + (c.x - er.R) + "px," + (c.y - er.R) + "px)"; }
+  const mapEl = $("map");
+  const cpt = ev => { const r = mapEl.getBoundingClientRect(); return L.point(ev.clientX - r.left, ev.clientY - r.top); };
+  mapEl.addEventListener("pointerdown", ev => {
+    if (!er || er.pan || (ev.pointerType === "mouse" && ev.button !== 0) || ev.target.closest(".leaflet-control,#tbbar")) return;
+    if (er.ptrs.size) { er.ptrs.add(ev.pointerId); if (er.cur) { er.cur = null; erPend(); er.touched.forEach(e => dirty.add(e)); redraw(); } return; }
+    er.ptrs.add(ev.pointerId);
+    const c = cpt(ev); er.cur = new Map(); er.last = c; ring.classList.remove("hide"); ringAt(c); eraseAt(c); erPend(); redraw();
+  });
+  mapEl.addEventListener("pointermove", ev => {
+    if (!er || er.pan) return;
+    const c = cpt(ev); ringAt(c); if (ev.pointerType === "mouse") ring.classList.remove("hide");
+    if (!er.cur) return;
+    const d = c.distanceTo(er.last), st = Math.max(1, Math.ceil(d / (er.R / 2)));
+    for (let k = 1; k <= st; k++) eraseAt(L.point(er.last.x + (c.x - er.last.x) * k / st, er.last.y + (c.y - er.last.y) * k / st));
+    er.last = c; erPend(); redraw();
+  });
+  const up = ev => {
+    if (!er) return; er.ptrs.delete(ev.pointerId);
+    if (ev.pointerType !== "mouse") ring.classList.add("hide");
+    if (!er.cur) return;
+    if (er.cur.size) er.strokes.push(er.cur); er.cur = null; erPend(); redraw();
+  };
+  ["pointerup", "pointercancel"].forEach(n => window.addEventListener(n, up));
+  mapEl.addEventListener("pointerleave", ev => { if (er && ev.pointerType === "mouse") ring.classList.add("hide"); });
+  function erStart(){
+    if (er || !isAdmN() || !FE.length) return;
+    const mx = $("msX"); if (mx) mx.click();
+    if (pickMode && $("pickdone")) $("pickdone").click();
+    if (!$("nT3").checked) { $("nT3").checked = true; apply(); }
+    er = {strokes: [], cur: null, R: 14, pan: false, ptrs: new Set(), touched: new Set(), last: null};
+    pan.classList.add("hide"); map.dragging.disable(); map.closePopup();
+    document.body.classList.add("erasing");
+    const b = document.createElement("div"); b.id = "tbbar"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Goma e tubave");
+    b.innerHTML = '<div class="mt"><b>Goma e tubave</b><span id="tbT"></span></div><div class="md" id="tbD" aria-live="polite"></div>' +
+      '<div class="mb"><button type="button" class="alt" id="tbPan"><i data-lucide="hand"></i> Lëviz hartën</button><button type="button" class="alt" id="tbSz">Gomë e madhe</button>' +
+      '<button type="button" class="alt" id="tbUndo"><i data-lucide="undo-2"></i> Zhbëj</button><button type="button" class="alt" id="tbX">Anulo</button>' +
+      '<button type="button" id="tbOk"><i data-lucide="check"></i> Ruaj</button></div>';
+    $("app").appendChild(b); lucide.createIcons();
+    $("tbPan").onclick = () => { er.pan = !er.pan; if (er.pan) map.dragging.enable(); else map.dragging.disable(); document.body.classList.toggle("erpan", er.pan);
+      $("tbPan").innerHTML = er.pan ? '<i data-lucide="eraser"></i> Gomë' : '<i data-lucide="hand"></i> Lëviz hartën'; lucide.createIcons(); erInfo(); };
+    $("tbSz").onclick = () => { er.R = er.R === 14 ? 26 : 14; $("tbSz").textContent = er.R === 14 ? "Gomë e madhe" : "Gomë e vogël"; };
+    $("tbUndo").onclick = () => { const s = er.strokes.pop(); if (s) { erPend(); s.forEach((_v, e) => dirty.add(e)); redraw(); } };
+    $("tbX").onclick = () => { if (erNew().m >= 0.05 && !confirm("Të anulohet goma? Asgjë nuk do të fshihet.")) return; erStop(); };
+    $("tbOk").onclick = erSave;
+    erInfo();
+  }
+  function erStop(){
+    if (!er) return;
+    er.touched.forEach(e => { e.pend = []; drawFe(e); }); er = null;
+    ring.classList.add("hide"); map.dragging.enable();
+    document.body.classList.remove("erasing", "erpan");
+    const b = $("tbbar"); if (b) b.remove();
+    stats();
+  }
+  async function erSave(){
+    const r = erNew(); if (r.m < 0.05) return;
+    if (!confirm("Do të fshihen " + km(r.m) + " tub nga harta:\n" + Object.keys(r.by).map(k => k + ": " + km(r.by[k])).join("\n") + "\n\nFshirja mund të rikthehet nga paneli i tubave.")) return;
+    const items = [];
+    er.touched.forEach(e => { let base = merge(e.cuts); merge(e.pend).forEach(x => { const nb = merge(base.concat([x])), m = ivLen(nb) - ivLen(base); base = nb; if (m > 0.05) items.push({fi: e.fi, fkey: e.key, tip: e.t.l, a: +x[0].toFixed(2), b: +x[1].toFixed(2), m: +m.toFixed(2)}); }); });
+    const ok = $("tbOk"); ok.disabled = true; ok.textContent = "Duke ruajtur…";
+    const {error} = await sb.rpc("tb_fshi", {p_items: items});
+    if (error) { ok.disabled = false; ok.innerHTML = '<i data-lucide="check"></i> Ruaj'; lucide.createIcons(); return alert("Nuk u ruajt: " + error.message + (/function|schema|exist/i.test(error.message) ? "\nEkzekutoni sql/tubat.sql te Supabase." : "")); }
+    er.touched.forEach(e => { e.pend = []; }); er.touched.clear(); erStop();
+    await loadCuts();
+  }
+  pan.addEventListener("click", async e => {
+    if (e.target.closest("#tbGo")) return erStart();
+    const b = e.target.closest("[data-tbback]"); if (!b) return;
+    if (!confirm("Të rikthehet kjo copë tubi në hartë?")) return;
+    b.disabled = true;
+    const {error} = await sb.rpc("tb_rikthe", {p_batch: b.getAttribute("data-tbback")});
+    if (error) { b.disabled = false; return alert("Nuk u rikthye: " + error.message); }
+    await loadCuts();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && er) $("tbX").click(); });
   let types = [];
   const km = m => m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 1 : 2).replace(".", ",") + " km" : Math.round(m) + " m";
   function sumNet(){
