@@ -108,6 +108,12 @@ body:not(.in) .appbar,body:not(.in) .nav,body:not(.in) .nav-scrim{display:none}
 .fab.main{width:auto;height:48px;padding:0 16px;background:var(--blue);color:#fff;border-color:var(--blue)}
 .fab.main:hover{background:var(--blue-d)}
 .fab.main::after{content:"Shto pikë";font-size:14px}
+.fab .fl{display:none}
+.fabs.lb .fab:not(.main){width:84px;height:auto;min-height:56px;padding:6px 3px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.fabs.lb .fab .fl{display:block;font-size:11px;font-weight:500;line-height:1.2;text-align:center;white-space:nowrap}
+.fabs.lb .fab .fl.fs{display:none}
+.fabs.lb #netpanel3,.fabs.lb #cadpanel{right:92px}
+@media (max-width:640px){.fabs.lb .fab:not(.main){width:80px;min-height:0;padding:4px 2px 3px;gap:1px}.fabs.lb .fab:not(.main) svg{width:17px;height:17px}.fabs.lb .fab .fl{font-size:10px;line-height:1.15}.fabs.lb .fab .fl.fw{display:none}.fabs.lb .fab .fl.fs{display:block}.fabs.lb #netpanel3,.fabs.lb #cadpanel{right:88px}}
 #netpanel3,#cadpanel{position:absolute;right:52px;top:0;background:#fff;border:1px solid var(--line);padding:12px 14px;box-shadow:0 2px 8px rgba(11,27,46,.18);white-space:nowrap;font-size:14px;max-height:60vh;overflow-y:auto}
 .lgt{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-2);font-size:13px}
 .lg{display:flex;align-items:center;margin-top:4px}
@@ -2137,6 +2143,36 @@ icons();
   function clear(){ Object.values(K).forEach(o => { if (o.g) map.removeLayer(o.g); if (o.lab) map.removeLayer(o.lab); o.g = null; o.lab = null; o.n = 0; }); state = "none"; pan.classList.add("hide"); btn.classList.remove("on"); }
   let saved = false; try { saved = !!localStorage.getItem("pbCadOn"); } catch (e) {}
   sb.auth.onAuthStateChange((_e, s) => { setTimeout(() => { if (!s) clear(); else if (saved) load(); }, 0); });
+})();
+</script>
+<script>
+/* Emrat poshtë ikonave të butonave të hartës, që të kuptohet çfarë bën secili. Kur nuk ka vend
+   (ekran i ulët ose lista e hapur në telefon), butonat kthehen të vegjël pa emra, që të mos mbulojnë asgjë */
+(function(){
+  const fabs = document.querySelector(".fabs"); if (!fabs) return;
+  /* Në telefon emri del në një rresht, më i shkurtër, që butonat të zënë pak vend */
+  const N = {netBtn3: ["Tubat:<br>shto, fshi", "Tubat"], layers: ["Satelit /<br>hartë", "Satelit / hartë"], gps: ["Ku jam<br>unë", "Ku jam unë"], measBtn: ["Mat<br>distancën", "Mat distancën"], cadBtn: ["Shtresat nga<br>AutoCAD", "AutoCAD"]};
+  Object.keys(N).forEach(id => { const b = $(id); if (!b || b.querySelector(".fl")) return; N[id].forEach((t, i) => { const s = document.createElement("span"); s.className = i ? "fl fs" : "fl fw"; s.setAttribute("aria-hidden", "true"); s.innerHTML = t; b.appendChild(s); }); });
+  function fit(){
+    if ($("app").classList.contains("hide")) return;
+    fabs.classList.add("lb");
+    const vis = [...fabs.children].filter(b => b.classList.contains("fab") && b.offsetParent);
+    if (!vis.length) return;
+    const top = vis[0].getBoundingClientRect().top, fr = fabs.getBoundingClientRect();
+    let lim = 0;
+    document.querySelectorAll(".leaflet-control-zoom, .pane .top .search, #chips, #chips2, .leaflet-top.leaflet-right > *").forEach(el => {
+      const r = el.getBoundingClientRect(); if (!r.height || r.right < fr.left || r.left > fr.right) return; lim = Math.max(lim, r.bottom);
+    });
+    const mr = $("map").getBoundingClientRect(); lim = Math.max(lim, mr.top);
+    if (top < lim + 8) fabs.classList.remove("lb");
+  }
+  let t = 0; const later = () => { clearTimeout(t); t = setTimeout(fit, 120); };
+  window.addEventListener("resize", later);
+  fabs.addEventListener("transitionend", later);
+  if (window.ResizeObserver) new ResizeObserver(later).observe($("map"));
+  new MutationObserver(later).observe($("app"), {attributes: true, attributeFilter: ["class"]});
+  new MutationObserver(ms => { if (ms.some(m => m.target !== fabs || m.type === "childList")) later(); }).observe(fabs, {childList: true, subtree: true, attributes: true, attributeFilter: ["class"]});
+  later();
 })();
 </script>
 <script>
