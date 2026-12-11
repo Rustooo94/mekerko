@@ -593,7 +593,8 @@ body.erasing .fabs,body.erasing #addBtn,body.erasing .pane{visibility:hidden}
 body.erpan .tbring{display:none}
 .tbadm{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);white-space:normal}
 .tbtop{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-bottom:10px;border-bottom:1px solid var(--line-2);white-space:normal}
-.tbtop .sbtn{align-self:flex-start}
+.tbbtns{display:flex;flex-wrap:wrap;gap:6px}
+.tbtop .tbadm{margin-top:4px;padding-top:8px}
 .tbrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line-2)}
 .lgx{display:block;font-size:11px;color:#B42318}
 @media (min-width:1024px){body.measuring .pane{visibility:visible}}
@@ -1664,12 +1665,15 @@ icons();
     if (!isAdmN() || !FE.length) { el.innerHTML = top.innerHTML = ""; return; }
     if (cutErr) { el.innerHTML = ""; top.innerHTML = '<div class="tbtop"><b>Fshirja e tubave</b><span class="meta">Që ta përdorni, ekzekutoni sql/tubat.sql te Supabase.</span></div>'; return; }
     const B = {}; cutRows.forEach(r => { const b = B[r.batch] || (B[r.batch] = {id: r.batch, at: r.created_at, by: r.by_name, m: 0, tip: {}}); b.m += +r.m || 0; b.tip[r.tip] = 1; });
-    const bs = Object.values(B).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8);
+    const all = Object.values(B).sort((a, b) => String(b.at).localeCompare(String(a.at))), bs = all.slice(0, 20), totM = all.reduce((s, b) => s + b.m, 0);
     const dt = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("sq-AL", {day: "2-digit", month: "2-digit", year: "numeric"}) + " " + d.toLocaleTimeString("sq-AL", {hour: "2-digit", minute: "2-digit"}); };
-    top.innerHTML = '<div class="tbtop"><button type="button" class="sbtn pri" id="tbGo"><i data-lucide="eraser"></i> Fshi tuba me gomë</button></div>';
-    el.innerHTML = !bs.length ? "" : '<div class="tbadm">' + ('<b>Fshirjet e fundit</b>' + bs.map(b => '<div class="tbrow"><span><b>' + km(b.m) + "</b> " + esc(Object.keys(b.tip).join(", ")) + '<br><span class="meta">' + esc(dt(b.at)) + (b.by ? " · " + esc(b.by) : "") + '</span></span><button type="button" class="lgb" data-tbback="' + esc(b.id) + '">Rikthe</button></div>').join("")) + "</div>";
+    el.innerHTML = "";
+    top.innerHTML = '<div class="tbtop"><div class="tbbtns"><button type="button" class="sbtn pri" id="tbGo"><i data-lucide="eraser"></i> Fshi tuba me gomë</button>' +
+      (all.length ? '<button type="button" class="sbtn" id="tbDel" aria-expanded="' + showDel + '"><i data-lucide="rotate-ccw"></i> Tubat e fshirë (' + all.length + ")</button>" : "") + "</div>" +
+      (all.length && showDel ? '<div class="tbadm"><b>Tubat e fshirë: ' + km(totM) + '</b><span class="meta">Shtypni Rikthe dhe copa e tubit kthehet në hartë si ishte.</span>' + bs.map(b => '<div class="tbrow"><span><b>' + km(b.m) + "</b> " + esc(Object.keys(b.tip).join(", ")) + '<br><span class="meta">' + esc(dt(b.at)) + (b.by ? " · " + esc(b.by) : "") + '</span></span><button type="button" class="lgb" data-tbback="' + esc(b.id) + '">Rikthe</button></div>').join("") + (all.length > bs.length ? '<span class="meta">Shfaqen 20 më të fundit.</span>' : "") + "</div>" : "") + "</div>";
     lucide.createIcons();
   }
+  let showDel = false;
   window.addEventListener("pbprofile", admBox);
 
   /* ---- Goma: tërhiqni mbi tub dhe copa nën gomë hiqet; ruhet vetëm pasi shtypni Ruaj ---- */
@@ -1770,10 +1774,11 @@ icons();
     const {error} = await sb.rpc("tb_fshi", {p_items: items});
     if (error) { ok.disabled = false; ok.innerHTML = '<i data-lucide="check"></i> Ruaj'; lucide.createIcons(); return alert("Nuk u ruajt: " + error.message + (/function|schema|exist/i.test(error.message) ? "\nEkzekutoni sql/tubat.sql te Supabase." : "")); }
     er.touched.forEach(e => { e.pend = []; }); er.touched.clear(); erStop();
-    await loadCuts();
+    showDel = true; await loadCuts(); pan.classList.remove("hide");
   }
   pan.addEventListener("click", async e => {
     if (e.target.closest("#tbGo")) return erStart();
+    if (e.target.closest("#tbDel")) { showDel = !showDel; return admBox(); }
     const b = e.target.closest("[data-tbback]"); if (!b) return;
     if (!confirm("Të rikthehet kjo copë tubi në hartë?")) return;
     b.disabled = true;
