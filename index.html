@@ -108,7 +108,7 @@ body:not(.in) .appbar,body:not(.in) .nav,body:not(.in) .nav-scrim{display:none}
 .fab.main{width:auto;height:48px;padding:0 16px;background:var(--blue);color:#fff;border-color:var(--blue)}
 .fab.main:hover{background:var(--blue-d)}
 .fab.main::after{content:"Shto pikë";font-size:14px}
-#netpanel3{position:absolute;right:52px;top:0;background:#fff;border:1px solid var(--line);padding:12px 14px;box-shadow:0 2px 8px rgba(11,27,46,.18);white-space:nowrap;font-size:14px;max-height:60vh;overflow-y:auto}
+#netpanel3,#cadpanel{position:absolute;right:52px;top:0;background:#fff;border:1px solid var(--line);padding:12px 14px;box-shadow:0 2px 8px rgba(11,27,46,.18);white-space:nowrap;font-size:14px;max-height:60vh;overflow-y:auto}
 .lgt{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-2);font-size:13px}
 .lg{display:flex;align-items:center;margin-top:4px}
 .ln{display:inline-block;width:22px;height:4px;margin-right:8px;flex:none}
@@ -588,6 +588,13 @@ body.measuring #addBtn,body.measuring .pane{visibility:hidden}
 @media (max-width:640px){#measbar .mt span{display:none}#measbar .mt{min-width:120px}#measbar .mb{width:100%}#measbar .mb button{flex:1;padding:0 6px}}
 @media (min-width:1024px){#measbar{left:calc(var(--panew) + 16px);right:16px;max-width:780px;margin:0 auto}}
 .fab.on{background:#0B1B2E;color:#fff;border-color:#0B1B2E}
+.cadg{margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue-d)}
+#cadpanel{width:310px;max-width:calc(100vw - 80px);white-space:normal;top:auto;bottom:0;max-height:min(70vh,calc(100dvh - var(--top) - 90px))}
+.cadup{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);white-space:normal}
+.cadup b{width:100%;font-size:13px}
+.cadup input{max-width:220px;font-size:12px}
+.cadlab span{position:absolute;transform:translate(-50%,-50%);font:600 11px/1.1 "IBM Plex Sans",sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap;pointer-events:none}
+.cadlab.big span{font-size:12px;color:#FFE2CC;max-width:180px;white-space:normal;text-align:center}
 /* Kodi i pikës */
 .zlbl{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
 .zadd{min-height:26px;padding:0 6px;margin-top:10px;background:none;color:var(--blue-d);border:0;font-size:13px}
@@ -1725,6 +1732,106 @@ icons();
 })();
 </script>
 <script>
+/* Shtresat nga AutoCAD: rrugët, lumi, urat, tombinot, tubat e ujit dhe rrjeti elektrik. Çdo shtresë ndizet
+   dhe fiket veç e veç; emërtimet dalin kur zmadhohet harta. Skedari ruhet privat te "photos/shtresat.geojson"
+   dhe e ngarkon administratori. Leja për ngarkim: sql/shtresat.sql */
+(function(){
+  const G = [
+    ["Rrugët", [["rr_a", "Rrugë me asfalt", {color: "#FFFFFF", weight: 3}], ["rr_k", "Rrugë me kalldrëm", {color: "#FFFFFF", weight: 2.5, dashArray: "6 4"}],
+      ["rr_z", "Rrugë me zhavor", {color: "#FFFFFF", weight: 1.8, opacity: 0.85}], ["rr_p", "Rrugë pa material", {color: "#FFFFFF", weight: 1.5, dashArray: "2 4", opacity: 0.85}]]],
+    ["Lumi, urat dhe veprat", [["lumi", "Lumi", {color: "#14AEFC", weight: 1.6}], ["per", "Përrenjtë", {color: "#14AEFC", weight: 1.6, dashArray: "5 4"}],
+      ["ura", "Urat", {color: "#0B1B2E", weight: 3.5}], ["tomb", "Tombinot", {color: "#0B1B2E", weight: 3}], ["mbik", "Mbikalimet", {color: "#FFFFFF", weight: 2.2, dashArray: "1 4"}],
+      ["bar", "Barakat", {color: "#FFFFFF", weight: 1, fillColor: "#FFFFFF", fillOpacity: 0.25}]]],
+    ["Tuba uji në AutoCAD", [["uji80", "Tub uji Ø80, i zinkuar", {color: "#0558FC", weight: 3.5}], ["uji2", "Tub uji 2 inç, polietilen", {color: "#0558FC", weight: 2.5, dashArray: "6 4"}]]],
+    ["Rrjeti elektrik (OSHEE)", [["el_tm", "Tension i mesëm (TM)", {color: "#E8702A", weight: 2.5}], ["el_tu", "Tension i ulët (TU), lidhjet", {color: "#F2A541", weight: 1.4}],
+      ["el_kab", "Kabinat elektrike", {color: "#E8702A", weight: 2, fillColor: "#E8702A", fillOpacity: 0.85}]]]
+  ];
+  const DEF_OFF = ["el_tm", "el_tu", "el_kab"];
+  const LZ = {el_kab: 16};
+  const K = {}; G.forEach(g => g[1].forEach(x => { K[x[0]] = {k: x[0], name: x[1], st: x[2], grp: g[0], n: 0, g: null, lab: null, on: DEF_OFF.indexOf(x[0]) < 0}; }));
+  try { const s = JSON.parse(localStorage.getItem("pbCadOn") || "null"); if (Array.isArray(s)) Object.values(K).forEach(o => { o.on = s.indexOf(o.k) >= 0; }); } catch (e) {}
+
+  const fabs = document.querySelector(".fabs");
+  const btn = document.createElement("button");
+  btn.className = "fab"; btn.id = "cadBtn"; btn.type = "button"; btn.setAttribute("aria-label", "Shtresat nga AutoCAD"); btn.title = "Shtresat nga AutoCAD";
+  btn.innerHTML = '<i data-lucide="layers-2"></i>';
+  ($("measBtn") || $("gps")).after(btn);
+  const pan = document.createElement("div"); pan.id = "cadpanel"; pan.className = "hide"; fabs.appendChild(pan);
+  lucide.createIcons();
+  map.createPane("cadPane").style.zIndex = 390;
+  map.createPane("cadLab").style.zIndex = 620;
+  const rc = L.canvas({padding: 0.5, tolerance: 6, pane: "cadPane"});
+  let state = "none", src = "", msg = "";
+  const isAdm = () => { const r = window.pbRole || {}; return !!(r.adm && !window.pbObserver); };
+
+  function drawPanel(){
+    const all = Object.values(K);
+    pan.innerHTML = '<div class="lgh"><b>Shtresat nga AutoCAD</b><span><button type="button" class="lgb" data-cadall="1">Të gjitha</button><button type="button" class="lgb" data-cadall="0">Asnjë</button></span></div>' +
+      '<div class="meta" style="margin-top:4px">' + (state === "ok" ? "Burimi: " + esc(src || "AutoCAD") + ". Emërtimet dalin kur zmadhoni hartën." : state === "load" ? "Duke ngarkuar…" : esc(msg || "")) + "</div>" +
+      (state === "ok" ? G.map(g => '<div class="cadg">' + esc(g[0]) + "</div>" + g[1].map(x => { const o = K[x[0]]; if (!o.n) return "";
+        const s = o.st, sw = '<span class="ln" style="background:' + esc(s.color) + ";" + (s.dashArray ? "background:repeating-linear-gradient(90deg," + esc(s.color) + " 0 5px,transparent 5px 8px);" : "") + (s.color === "#FFFFFF" ? "outline:1px solid #9AA7B6;" : "") + '"></span>';
+        return '<label class="lg lgc"><input type="checkbox" data-cadk="' + o.k + '"' + (o.on ? " checked" : "") + ">" + sw + '<span class="lgl">' + esc(o.name) + '</span><span class="lgn">' + o.n + "</span></label>"; }).join("")).join("") +
+        '<p class="meta" style="margin:8px 0 0;white-space:normal">Rrjeti elektrik është i OSHEE-së. Shfaqet vetëm për orientim në terren.</p>' : "") +
+      (isAdm() ? '<div class="cadup"><b>' + (state === "ok" ? "Zëvendëso skedarin e shtresave" : "Ngarko skedarin e shtresave") + '</b><input type="file" id="cadFile" accept=".geojson,.json,application/json"><button type="button" class="sbtn pri" id="cadGo"><i data-lucide="upload"></i> Ngarko</button><span class="meta" id="cadMsg"></span></div>' : "");
+    lucide.createIcons();
+  }
+  function build(d){
+    Object.values(K).forEach(o => { if (o.g) map.removeLayer(o.g); if (o.lab) map.removeLayer(o.lab); o.g = null; o.lab = null; o.n = 0; });
+    (d.f || []).forEach(x => {
+      const o = K[x[0]]; if (!o || !Array.isArray(x[2]) || x[2].length < 2) return;
+      const ll = x[2].map(p => [p[1], p[0]]);
+      if (!o.g) { o.g = L.featureGroup(); o.g.on("click", e => L.popup().setLatLng(e.latlng).setContent("<b>" + esc(o.name) + '</b><br><span class="meta">Nga AutoCAD</span>').openOn(map)); }
+      o.g.addLayer(x[1] === "A" ? L.polygon(ll, Object.assign({renderer: rc}, o.st)) : L.polyline(ll, Object.assign({renderer: rc}, o.st)));
+      o.n++;
+    });
+    (d.t || []).forEach(x => {
+      const o = K[x[0]]; if (!o || !x[3]) return;
+      if (!o.lab) o.lab = L.layerGroup();
+      o.lab.addLayer(L.marker([x[2], x[1]], {pane: "cadLab", interactive: false, keyboard: false,
+        icon: L.divIcon({className: "cadlab" + (x[0] === "el_kab" ? " big" : ""), html: "<span>" + esc(x[3]) + "</span>", iconSize: [0, 0]})}));
+      if (!o.n) o.n = 0;
+    });
+    src = d.src || ""; state = "ok"; apply(); drawPanel();
+  }
+  function apply(){
+    const z = map.getZoom();
+    Object.values(K).forEach(o => {
+      if (o.g) { if (o.on) map.addLayer(o.g); else map.removeLayer(o.g); }
+      if (o.lab) { if (o.on && z >= (LZ[o.k] || 18)) map.addLayer(o.lab); else map.removeLayer(o.lab); }
+    });
+    btn.classList.toggle("on", state === "ok" && Object.values(K).some(o => o.on && o.n));
+  }
+  function save(){ try { localStorage.setItem("pbCadOn", JSON.stringify(Object.values(K).filter(o => o.on).map(o => o.k))); } catch (e) {} }
+  async function load(){
+    if (state === "load" || state === "ok") return;
+    state = "load"; drawPanel();
+    const {data, error} = await sb.storage.from("photos").download("shtresat.geojson");
+    if (error || !data) { state = "none"; msg = "Skedari i shtresave nuk është ngarkuar ende." + (isAdm() ? " Ngarkojeni më poshtë." : " E ngarkon administratori."); drawPanel(); return; }
+    try { build(JSON.parse(await data.text())); } catch (e) { state = "none"; msg = "Skedari i shtresave nuk është i vlefshëm."; drawPanel(); }
+  }
+  btn.onclick = () => { const op = pan.classList.contains("hide"); const np = $("netpanel3"); if (op && np) np.classList.add("hide"); pan.classList.toggle("hide", !op); if (op) { drawPanel(); load(); } };
+  const nb = $("netBtn3"); if (nb) nb.addEventListener("click", () => pan.classList.add("hide"));
+  pan.addEventListener("change", e => { const k = e.target.getAttribute("data-cadk"); if (!k || !K[k]) return; K[k].on = e.target.checked; save(); apply(); });
+  pan.addEventListener("click", async e => {
+    const a = e.target.closest("[data-cadall]");
+    if (a) { const on = a.getAttribute("data-cadall") === "1"; Object.values(K).forEach(o => { o.on = on; }); save(); apply(); drawPanel(); return; }
+    if (!e.target.closest("#cadGo")) return;
+    const f = ($("cadFile").files || [])[0], m = $("cadMsg");
+    if (!f) { m.textContent = "Zgjidhni skedarin .geojson."; return; }
+    let d; try { d = JSON.parse(await f.text()); } catch (x) { m.textContent = "Skedari nuk është JSON i vlefshëm."; return; }
+    if (!Array.isArray(d.f)) { m.textContent = "Ky nuk është skedari i shtresave të PikaBlu."; return; }
+    $("cadGo").disabled = true; m.textContent = "Duke ngarkuar " + (f.size / 1048576).toFixed(1) + " MB…";
+    const {error} = await sb.storage.from("photos").upload("shtresat.geojson", f, {upsert: true, contentType: "application/json", cacheControl: "60"});
+    if (error) { $("cadGo").disabled = false; m.textContent = "Nuk u ngarkua: " + error.message + (/policy|row-level|security|403|Unauthorized/i.test(error.message) ? " Ekzekutoni sql/shtresat.sql te Supabase." : ""); return; }
+    build(d);
+  });
+  map.on("zoomend", () => { if (state === "ok") apply(); });
+  function clear(){ Object.values(K).forEach(o => { if (o.g) map.removeLayer(o.g); if (o.lab) map.removeLayer(o.lab); o.g = null; o.lab = null; o.n = 0; }); state = "none"; pan.classList.add("hide"); btn.classList.remove("on"); }
+  let saved = false; try { saved = !!localStorage.getItem("pbCadOn"); } catch (e) {}
+  sb.auth.onAuthStateChange((_e, s) => { setTimeout(() => { if (!s) clear(); else if (saved) load(); }, 0); });
+})();
+</script>
+<script>
 (function(){
   ["planBtn", "plan"].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
   const btn = document.createElement("button");
@@ -2275,7 +2382,7 @@ icons();
   function applyLimits(){
     const lim = limited();
     document.body.classList.toggle("lim", lim);
-    ["addBtn", "planBtn2", "netBtn3"].forEach(id => { const e = $(id); if (e) e.classList.toggle("hide", lim); });
+    ["addBtn", "planBtn2", "netBtn3", "cadBtn"].forEach(id => { const e = $(id); if (e) e.classList.toggle("hide", lim); });
     if (lim) {
       const pn = $("netpanel3"); if (pn) pn.classList.add("hide");
       const cb = $("nT3"); if (cb && cb.checked) { cb.checked = false; cb.dispatchEvent(new Event("change")); }
