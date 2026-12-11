@@ -592,7 +592,8 @@ body.erasing .fabs,body.erasing #addBtn,body.erasing .pane{visibility:hidden}
 .tbring{position:absolute;left:0;top:0;z-index:700;border:2px solid #E02424;background:rgba(224,36,36,.15);pointer-events:none}
 body.erpan .tbring{display:none}
 .tbadm{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);white-space:normal}
-.tbadm .sbtn{align-self:flex-start}
+.tbtop{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-bottom:10px;border-bottom:1px solid var(--line-2);white-space:normal}
+.tbtop .sbtn{align-self:flex-start}
 .tbrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line-2)}
 .lgx{display:block;font-size:11px;color:#B42318}
 @media (min-width:1024px){body.measuring .pane{visibility:visible}}
@@ -1582,7 +1583,7 @@ icons();
   const pan = document.createElement("div");
   pan.id = "netpanel3"; pan.className = "hide";
   pan.innerHTML = '<label class="chk"><input type="checkbox" id="nT3" checked> Shfaq tubat</label>' +
-    '<div class="meta" id="nSt3" style="margin-top:4px">Duke ngarkuar…</div>' +
+    '<div class="meta" id="nSt3" style="margin-top:4px">Duke ngarkuar…</div><div id="tbTop"></div>' +
     '<div class="lgt"><div class="lgh"><b>Llojet e tubave</b><span><button type="button" class="lgb" data-lgall="1">Të gjitha</button><button type="button" class="lgb" data-lgall="0">Asnjë</button></span></div>' +
     '<div id="lg3"></div><div class="meta" id="lgSum" style="margin-top:6px"></div></div><div id="tbAdm"></div>';
   fabs.appendChild(pan);
@@ -1659,14 +1660,14 @@ icons();
   }
   const isAdmN = () => { const r = window.pbRole || {}; return !!(r.adm && !window.pbObserver); };
   function admBox(){
-    const el = $("tbAdm"); if (!el) return;
-    if (!isAdmN() || !FE.length) { el.innerHTML = ""; return; }
-    if (cutErr) { el.innerHTML = '<div class="tbadm"><b>Fshirja e tubave</b><span class="meta">Që ta përdorni, ekzekutoni sql/tubat.sql te Supabase.</span></div>'; return; }
+    const el = $("tbAdm"), top = $("tbTop"); if (!el || !top) return;
+    if (!isAdmN() || !FE.length) { el.innerHTML = top.innerHTML = ""; return; }
+    if (cutErr) { el.innerHTML = ""; top.innerHTML = '<div class="tbtop"><b>Fshirja e tubave</b><span class="meta">Që ta përdorni, ekzekutoni sql/tubat.sql te Supabase.</span></div>'; return; }
     const B = {}; cutRows.forEach(r => { const b = B[r.batch] || (B[r.batch] = {id: r.batch, at: r.created_at, by: r.by_name, m: 0, tip: {}}); b.m += +r.m || 0; b.tip[r.tip] = 1; });
     const bs = Object.values(B).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8);
     const dt = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("sq-AL", {day: "2-digit", month: "2-digit", year: "numeric"}) + " " + d.toLocaleTimeString("sq-AL", {hour: "2-digit", minute: "2-digit"}); };
-    el.innerHTML = '<div class="tbadm"><button type="button" class="sbtn pri" id="tbGo"><i data-lucide="eraser"></i> Fshi tuba me gomë</button>' +
-      (bs.length ? '<b>Fshirjet e fundit</b>' + bs.map(b => '<div class="tbrow"><span><b>' + km(b.m) + "</b> " + esc(Object.keys(b.tip).join(", ")) + '<br><span class="meta">' + esc(dt(b.at)) + (b.by ? " · " + esc(b.by) : "") + '</span></span><button type="button" class="lgb" data-tbback="' + esc(b.id) + '">Rikthe</button></div>').join("") : "") + "</div>";
+    top.innerHTML = '<div class="tbtop"><button type="button" class="sbtn pri" id="tbGo"><i data-lucide="eraser"></i> Fshi tuba me gomë</button></div>';
+    el.innerHTML = !bs.length ? "" : '<div class="tbadm">' + ('<b>Fshirjet e fundit</b>' + bs.map(b => '<div class="tbrow"><span><b>' + km(b.m) + "</b> " + esc(Object.keys(b.tip).join(", ")) + '<br><span class="meta">' + esc(dt(b.at)) + (b.by ? " · " + esc(b.by) : "") + '</span></span><button type="button" class="lgb" data-tbback="' + esc(b.id) + '">Rikthe</button></div>').join("")) + "</div>";
     lucide.createIcons();
   }
   window.addEventListener("pbprofile", admBox);
