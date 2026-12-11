@@ -589,6 +589,15 @@ body.erasing #map{cursor:none;touch-action:none}
 body.erasing.erpan #map{cursor:grab}
 body.erasing .fabs,body.erasing #addBtn,body.erasing .pane{visibility:hidden}
 @media (min-width:1024px){body.erasing .pane{visibility:visible}}
+body.drawing .leaflet-overlay-pane *,body.drawing .leaflet-marker-pane *{pointer-events:none!important}
+body.drawing #map{cursor:crosshair}
+body.drawing .fabs,body.drawing #addBtn,body.drawing .pane{visibility:hidden}
+@media (min-width:1024px){body.drawing .pane{visibility:visible}}
+.mspin.dwt{display:flex;align-items:center;justify-content:center;font:700 10px/1 "IBM Plex Sans",sans-serif;color:#fff;background:#0B1B2E;border-color:#fff}
+.dwrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}
+.dwrow label{font-size:13px;color:#C9D6E6}
+.dwrow select,.dwrow input{width:auto;flex:0 1 260px;min-width:0;height:36px;border:1px solid #4A6080;background:#fff;color:#0B1B2E;font:inherit;font-size:14px;padding:0 8px;max-width:100%}
+.dwrow input[type=color]{width:44px;flex:0 0 44px;padding:2px}
 .tbring{position:absolute;left:0;top:0;z-index:700;border:2px solid #E02424;background:rgba(224,36,36,.15);pointer-events:none}
 body.erpan .tbring{display:none}
 .tbadm{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);white-space:normal}
@@ -1592,7 +1601,7 @@ icons();
 
   let grp = L.layerGroup(), loaded = false;
   function apply(){ if ($("nT3").checked) map.addLayer(grp); else map.removeLayer(grp); }
-  function clearNet(){ if (er) erStop(); FE = []; cutRows = []; map.removeLayer(grp); grp = L.layerGroup(); loaded = false; $("nSt3").textContent = "Duke ngarkuar…"; }
+  function clearNet(){ if (er) erStop(); if (dw) dwStop(); FE = []; cutRows = []; addRows = []; map.removeLayer(grp); grp = L.layerGroup(); loaded = false; $("nSt3").textContent = "Duke ngarkuar…"; }
   async function loadNet(){
     if (loaded) return;
     loaded = true;
@@ -1610,15 +1619,13 @@ icons();
       if (!f.geometry || !Array.isArray(f.geometry.coordinates) || f.geometry.coordinates.length < 2) return;
       const k = (f.properties && f.properties.l) || "Pa emër";
       if (!by[k]) { by[k] = {l: k, c: (f.properties && f.properties.c) || "#0558FC", n: 0, m: 0, cut: 0, g: L.layerGroup()}; types.push(by[k]); }
-      const ll = pl(f), cum = [0];
-      for (let i = 1; i < ll.length; i++) cum.push(cum[i - 1] + L.latLng(ll[i - 1]).distanceTo(ll[i]));
-      let s = 90, w = 180, n = -90, e2 = -180; ll.forEach(p => { s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); e2 = Math.max(e2, p[1]); });
-      FE.push({fi, key: ll.length + ":" + ll[0][0].toFixed(6) + "," + ll[0][1].toFixed(6), t: by[k], ll, cum, m: cum[cum.length - 1], bb: [s, w, n, e2], cuts: [], pend: [], lay: [], left: [], pieces: [], cutM: 0});
+      const ll = pl(f);
+      FE.push(mkFe(fi, ll.length + ":" + ll[0][0].toFixed(6) + "," + ll[0][1].toFixed(6), by[k], ll));
     });
     types = types.filter(t => FE.some(e => e.t === t));
     let off = []; try { off = JSON.parse(localStorage.getItem("pbNetOff") || "[]"); } catch (e) {}
     types.forEach(t => { t.on = off.indexOf(t.l) < 0; if (t.on) grp.addLayer(t.g); });
-    await loadCuts();
+    TBY = by; await loadAdds();
     apply();
   }
   /* ---- Gjatësitë, copat që mbeten dhe copat e fshira ---- */
@@ -1638,7 +1645,7 @@ icons();
     e.cutM = ivLen(merge(e.cuts)); e.left = gaps(e, all); e.pieces = e.left.map(x => sub(e, x[0], x[1]));
     e.pieces.forEach(p => {
       e.lay.push(L.polyline(p, {renderer: rc, color: "#ffffff", weight: 5, opacity: 0.6, interactive: false}));
-      e.lay.push(L.polyline(p, {renderer: rc, color: e.t.c, weight: 2.5, opacity: 1}).bindPopup(() => "<b>" + esc(e.t.l) + '</b><br><span class="meta">Gjatësia: ' + km(ivLen(e.left)) + (e.cutM >= 0.5 ? "<br>Fshirë nga ky tub: " + km(e.cutM) : "") + "</span>"));
+      e.lay.push(L.polyline(p, {renderer: rc, color: e.t.c, weight: 2.5, opacity: 1}).bindPopup(() => "<b>" + esc(e.t.l) + '</b><br><span class="meta">Gjatësia: ' + km(ivLen(e.left)) + (e.cutM >= 0.5 ? "<br>Fshirë nga ky tub: " + km(e.cutM) : "") + (e.add ? "<br>Shtuar në PikaBlu" + (e.add.by_name ? " nga " + esc(e.add.by_name) : "") + (e.add.created_at ? ", " + esc(new Date(e.add.created_at).toLocaleDateString("sq-AL")) : "") : "") + "</span>"));
     });
     if (e.pend.length) merge(e.pend).forEach(x => e.lay.push(L.polyline(sub(e, x[0], x[1]), {renderer: rc, color: "#E02424", weight: 4, opacity: 0.9, dashArray: "5 5", interactive: false})));
     e.lay.forEach(l => e.t.g.addLayer(l));
@@ -1663,14 +1670,17 @@ icons();
   function admBox(){
     const el = $("tbAdm"), top = $("tbTop"); if (!el || !top) return;
     if (!isAdmN() || !FE.length) { el.innerHTML = top.innerHTML = ""; return; }
-    if (cutErr) { el.innerHTML = ""; top.innerHTML = '<div class="tbtop"><b>Fshirja e tubave</b><span class="meta">Që ta përdorni, ekzekutoni sql/tubat.sql te Supabase.</span></div>'; return; }
+    if (cutErr || addErr) { el.innerHTML = ""; top.innerHTML = '<div class="tbtop"><b>Fshirja e tubave</b><span class="meta">Që ta përdorni, ekzekutoni sql/tubat.sql te Supabase.</span></div>'; return; }
     const B = {}; cutRows.forEach(r => { const b = B[r.batch] || (B[r.batch] = {id: r.batch, at: r.created_at, by: r.by_name, m: 0, tip: {}}); b.m += +r.m || 0; b.tip[r.tip] = 1; });
     const all = Object.values(B).sort((a, b) => String(b.at).localeCompare(String(a.at))), bs = all.slice(0, 20), totM = all.reduce((s, b) => s + b.m, 0);
+    const adds = addRows.slice().reverse();
     const dt = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("sq-AL", {day: "2-digit", month: "2-digit", year: "numeric"}) + " " + d.toLocaleTimeString("sq-AL", {hour: "2-digit", minute: "2-digit"}); };
     el.innerHTML = "";
-    top.innerHTML = '<div class="tbtop"><div class="tbbtns"><button type="button" class="sbtn pri" id="tbGo"><i data-lucide="eraser"></i> Fshi tuba me gomë</button>' +
+    top.innerHTML = '<div class="tbtop"><div class="tbbtns"><button type="button" class="sbtn pri" id="tbGo"><i data-lucide="eraser"></i> Fshi tuba me gomë</button><button type="button" class="sbtn pri" id="dwGo"><i data-lucide="spline"></i> Shto tub të ri</button>' +
+      (adds.length ? '<button type="button" class="sbtn" id="tbAddL" aria-expanded="' + showAdd + '"><i data-lucide="list"></i> Tubat e shtuar (' + adds.length + ")</button>" : "") +
       (all.length ? '<button type="button" class="sbtn" id="tbDel" aria-expanded="' + showDel + '"><i data-lucide="rotate-ccw"></i> Tubat e fshirë (' + all.length + ")</button>" : "") + "</div>" +
-      (all.length && showDel ? '<div class="tbadm"><b>Tubat e fshirë: ' + km(totM) + '</b><span class="meta">Shtypni Rikthe dhe copa e tubit kthehet në hartë si ishte.</span>' + bs.map(b => '<div class="tbrow"><span><b>' + km(b.m) + "</b> " + esc(Object.keys(b.tip).join(", ")) + '<br><span class="meta">' + esc(dt(b.at)) + (b.by ? " · " + esc(b.by) : "") + '</span></span><button type="button" class="lgb" data-tbback="' + esc(b.id) + '">Rikthe</button></div>').join("") + (all.length > bs.length ? '<span class="meta">Shfaqen 20 më të fundit.</span>' : "") + "</div>" : "") + "</div>";
+      (all.length && showDel ? '<div class="tbadm"><b>Tubat e fshirë: ' + km(totM) + '</b><span class="meta">Shtypni Rikthe dhe copa e tubit kthehet në hartë si ishte.</span>' + bs.map(b => '<div class="tbrow"><span><b>' + km(b.m) + "</b> " + esc(Object.keys(b.tip).join(", ")) + '<br><span class="meta">' + esc(dt(b.at)) + (b.by ? " · " + esc(b.by) : "") + '</span></span><button type="button" class="lgb" data-tbback="' + esc(b.id) + '">Rikthe</button></div>').join("") + (all.length > bs.length ? '<span class="meta">Shfaqen 20 më të fundit.</span>' : "") + "</div>" : "") +
+      (adds.length && showAdd ? '<div class="tbadm"><b>Tubat e shtuar: ' + km(adds.reduce((s, r) => s + (+r.m || 0), 0)) + '</b><span class="meta">Shtypni Hiq nëse tubi u shtua gabim.</span>' + adds.slice(0, 20).map(r => '<div class="tbrow"><span><b>' + km(+r.m || 0) + "</b> " + esc(r.tip) + '<br><span class="meta">' + esc(dt(r.created_at)) + (r.by_name ? " · " + esc(r.by_name) : "") + '</span></span><span class="tbbtns"><button type="button" class="lgb" data-tbzoom="' + r.id + '">Shfaq</button><button type="button" class="lgb" data-tbrm="' + r.id + '">Hiq</button></span></div>').join("") + "</div>" : "") + "</div>";
     lucide.createIcons();
   }
   let showDel = false;
@@ -1736,7 +1746,7 @@ icons();
   ["pointerup", "pointercancel"].forEach(n => window.addEventListener(n, up));
   mapEl.addEventListener("pointerleave", ev => { if (er && ev.pointerType === "mouse") ring.classList.add("hide"); });
   function erStart(){
-    if (er || !isAdmN() || !FE.length) return;
+    if (er || dw || !isAdmN() || !FE.length) return;
     const mx = $("msX"); if (mx) mx.click();
     if (pickMode && $("pickdone")) $("pickdone").click();
     if (!$("nT3").checked) { $("nT3").checked = true; apply(); }
@@ -1776,8 +1786,127 @@ icons();
     er.touched.forEach(e => { e.pend = []; }); er.touched.clear(); erStop();
     showDel = true; await loadCuts(); pan.classList.remove("hide");
   }
+  /* ---- Tub i ri: vizatohet pikë pas pike; pika që prek një tub ekzistues lidhet me të (T) ---- */
+  let dw = null, showAdd = false;
+  const dwPin = (t) => L.divIcon({className: "", html: '<div class="mspin' + (t ? " dwt" : "") + '">' + (t ? "T" : "") + "</div>", iconSize: [18, 18]});
+  function snapAt(cp){
+    const R = 14, ll0 = map.containerPointToLatLng(cp), lx = map.containerPointToLatLng([cp.x + R, cp.y + R]);
+    const dl = Math.abs(lx.lat - ll0.lat), dg = Math.abs(lx.lng - ll0.lng); let best = null;
+    FE.forEach(e => {
+      if (!e.t.on || ll0.lat < e.bb[0] - dl || ll0.lat > e.bb[2] + dl || ll0.lng < e.bb[1] - dg || ll0.lng > e.bb[3] + dg) return;
+      e.pieces.forEach(p => {
+        let p1 = map.latLngToContainerPoint(p[0]);
+        for (let i = 1; i < p.length; i++) {
+          const p2 = map.latLngToContainerPoint(p[i]), dx = p2.x - p1.x, dy = p2.y - p1.y, L2 = dx * dx + dy * dy;
+          const u = L2 ? Math.max(0, Math.min(1, ((cp.x - p1.x) * dx + (cp.y - p1.y) * dy) / L2)) : 0, x = p1.x + u * dx, y = p1.y + u * dy, d = Math.hypot(cp.x - x, cp.y - y);
+          if (d < R && (!best || d < best.d)) best = {d, ll: map.containerPointToLatLng([x, y]), t: e.t};
+          p1 = p2;
+        }
+      });
+    });
+    return best;
+  }
+  const dwLen = () => { let m = 0; for (let i = 1; i < dw.pts.length; i++) m += map.distance(dw.pts[i - 1], dw.pts[i]); return m; };
+  function dwTip(){
+    const v = $("dwTip").value;
+    if (v === "__new") return {l: ($("dwNm").value || "").trim(), c: $("dwCl").value || "#7A3FF2"};
+    const t = types[+v]; return t ? {l: t.l, c: t.c} : null;
+  }
+  function dwDraw(){
+    if (!dw) return;
+    const tp = dwTip() || {c: "#0558FC"}, m = dwLen();
+    dw.fg.clearLayers();
+    if (dw.pts.length > 1) { L.polyline(dw.pts, {pane: "measPane", color: "#ffffff", weight: 7, opacity: 0.7, interactive: false}).addTo(dw.fg); L.polyline(dw.pts, {pane: "measPane", color: tp.c, weight: 4, dashArray: "8 6", interactive: false}).addTo(dw.fg); }
+    if (dw.pts.length && dw.hov) L.polyline([dw.pts[dw.pts.length - 1], dw.hov], {pane: "measPane", color: tp.c, weight: 2, opacity: 0.8, dashArray: "3 5", interactive: false}).addTo(dw.fg);
+    dw.pts.forEach((p, i) => L.marker(p, {pane: "measPane", icon: dwPin(dw.snaps[i]), interactive: false, keyboard: false}).addTo(dw.fg));
+    if (dw.hovSnap) L.marker(dw.hov, {pane: "measPane", icon: dwPin(dw.hovSnap), interactive: false, keyboard: false, opacity: 0.6}).addTo(dw.fg);
+    $("dwD").innerHTML = km(m) + "<small>tub i ri</small>";
+    const lk = dw.snaps.filter(Boolean);
+    $("dwT").textContent = (!dw.pts.length ? "Prekni hartën ku fillon tubi. Nëse prekni mbi një tub, lidhet me të me T." : dw.pts.length === 1 ? "Prekni pikën tjetër të tubit." : "Shtoni pika të tjera ose shtypni Ruaj.") +
+      (lk.length ? " Lidhur me: " + lk.join(", ") + "." : "");
+    $("dwUndo").disabled = !dw.pts.length; $("dwOk").disabled = dw.pts.length < 2 || m < 0.5;
+  }
+  function dwStart(){
+    if (dw || er || !isAdmN() || !FE.length) return;
+    const mx = $("msX"); if (mx) mx.click();
+    if (pickMode && $("pickdone")) $("pickdone").click();
+    if (!$("nT3").checked) { $("nT3").checked = true; apply(); }
+    dw = {pts: [], snaps: [], hov: null, hovSnap: null, chosen: false, fg: L.layerGroup().addTo(map)};
+    pan.classList.add("hide"); map.closePopup(); map.doubleClickZoom.disable();
+    document.body.classList.add("drawing");
+    let last = 0; try { const k = localStorage.getItem("pbDwTip"); const i = types.findIndex(t => t.l === k); if (i >= 0) last = i; } catch (e) {}
+    const b = document.createElement("div"); b.id = "tbbar"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Tub i ri");
+    b.innerHTML = '<div class="mt"><b>Tub i ri</b><span id="dwT"></span></div><div class="md" id="dwD" aria-live="polite"></div>' +
+      '<div class="dwrow"><label for="dwTip">Lloji</label><select id="dwTip">' + types.map((t, i) => '<option value="' + i + '"' + (i === last ? " selected" : "") + ">" + esc(t.l) + "</option>").join("") + '<option value="__new">Lloj tjetër…</option></select>' +
+      '<input id="dwNm" class="hide" maxlength="60" placeholder="Emri, p.sh. Tub 90 (HDPE)"><input id="dwCl" class="hide" type="color" value="#7A3FF2" aria-label="Ngjyra e tubit"></div>' +
+      '<div class="mb"><button type="button" class="alt" id="dwUndo"><i data-lucide="undo-2"></i> Zhbëj</button><button type="button" class="alt" id="dwX">Anulo</button>' +
+      '<button type="button" id="dwOk"><i data-lucide="check"></i> Ruaj</button></div>';
+    $("app").appendChild(b); lucide.createIcons();
+    $("dwTip").onchange = () => { dw.chosen = true; const nw = $("dwTip").value === "__new"; $("dwNm").classList.toggle("hide", !nw); $("dwCl").classList.toggle("hide", !nw); if (nw) $("dwNm").focus(); dwDraw(); };
+    $("dwNm").oninput = dwDraw; $("dwCl").oninput = dwDraw;
+    $("dwUndo").onclick = () => { dw.pts.pop(); dw.snaps.pop(); dwDraw(); };
+    $("dwX").onclick = () => { if (dw.pts.length > 1 && !confirm("Të anulohet tubi i ri?")) return; dwStop(); };
+    $("dwOk").onclick = dwSave;
+    dwDraw();
+  }
+  function dwStop(){
+    if (!dw) return;
+    map.removeLayer(dw.fg); dw = null; map.doubleClickZoom.enable();
+    document.body.classList.remove("drawing");
+    const b = $("tbbar"); if (b) b.remove();
+  }
+  map.on("click", e => {
+    if (!dw) return;
+    const s = snapAt(e.containerPoint);
+    dw.pts.push(s ? s.ll : e.latlng); dw.snaps.push(s ? s.t.l : null);
+    if (dw.pts.length === 1 && s && !dw.chosen) { const i = types.indexOf(s.t); if (i >= 0) $("dwTip").value = String(i); }
+    dwDraw();
+  });
+  map.on("mousemove", e => {
+    if (!dw) return;
+    const s = snapAt(e.containerPoint); dw.hov = s ? s.ll : e.latlng; dw.hovSnap = s ? s.t.l : null; dwDraw();
+  });
+  async function dwSave(){
+    const tp = dwTip(), m = dwLen();
+    if (!tp || !tp.l) { alert("Shkruani emrin e llojit të tubit."); return $("dwNm").focus(); }
+    if (dw.pts.length < 2) return;
+    const ok = $("dwOk"); ok.disabled = true; ok.textContent = "Duke ruajtur…";
+    const {error} = await sb.rpc("tb_shto", {p_tip: tp.l.slice(0, 120), p_color: /^#[0-9a-fA-F]{6}$/.test(tp.c) ? tp.c : "#0558FC",
+      p_coords: dw.pts.map(p => [+p.lng.toFixed(7), +p.lat.toFixed(7)]), p_m: +m.toFixed(2)});
+    if (error) { ok.disabled = false; ok.innerHTML = '<i data-lucide="check"></i> Ruaj'; lucide.createIcons(); return alert("Nuk u ruajt: " + error.message + (/function|schema|exist/i.test(error.message) ? "\nEkzekutoni sql/tubat.sql te Supabase." : "")); }
+    try { localStorage.setItem("pbDwTip", tp.l); } catch (e) {}
+    dwStop(); showAdd = true; await loadAdds(); pan.classList.remove("hide");
+  }
+  /* Tubat e shtuar nga PikaBlu: lexohen nga tabela dhe vizatohen si tubat e skedarit */
+  let addRows = [], addErr = "", TBY = {};
+  function mkFe(fi, key, t, ll){
+    const cum = [0]; for (let i = 1; i < ll.length; i++) cum.push(cum[i - 1] + L.latLng(ll[i - 1]).distanceTo(ll[i]));
+    let s = 90, w = 180, n = -90, e2 = -180; ll.forEach(p => { s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); e2 = Math.max(e2, p[1]); });
+    return {fi, key, t, ll, cum, m: cum[cum.length - 1], bb: [s, w, n, e2], cuts: [], pend: [], lay: [], left: [], pieces: [], cutM: 0};
+  }
+  async function loadAdds(){
+    const {data, error} = await sb.from("tubat_shtesa").select("id,tip,color,coords,m,by_name,created_at").is("removed_at", null).order("created_at", {ascending: true}).limit(5000);
+    addErr = error ? (error.message || "gabim") : ""; addRows = data || [];
+    FE.filter(e => e.fi < 0).forEach(e => { e.lay.forEach(l => e.t.g.removeLayer(l)); e.lay = []; });
+    FE = FE.filter(e => e.fi >= 0);
+    addRows.forEach(r => {
+      let c = r.coords; try { if (typeof c === "string") c = JSON.parse(c); } catch (x) { return; }
+      if (!Array.isArray(c) || c.length < 2) return;
+      const ll = c.map(q => [+q[1], +q[0]]); let t = TBY[r.tip];
+      if (!t) { t = TBY[r.tip] = {l: r.tip, c: r.color || "#0558FC", n: 0, m: 0, cut: 0, g: L.layerGroup(), on: true}; types.push(t); grp.addLayer(t.g); }
+      const e = mkFe(-r.id, "s" + r.id, t, ll); e.add = r; FE.push(e);
+    });
+    types.filter(t => !FE.some(e => e.t === t)).forEach(t => grp.removeLayer(t.g));
+    types = types.filter(t => FE.some(e => e.t === t));
+    await loadCuts();
+  }
   pan.addEventListener("click", async e => {
     if (e.target.closest("#tbGo")) return erStart();
+    if (e.target.closest("#dwGo")) return dwStart();
+    if (e.target.closest("#tbAddL")) { showAdd = !showAdd; return admBox(); }
+    const z = e.target.closest("[data-tbzoom]"); if (z) { const f = FE.find(x => x.fi === -(+z.getAttribute("data-tbzoom"))); if (f) { map.fitBounds([[f.bb[0], f.bb[1]], [f.bb[2], f.bb[3]]], {maxZoom: 18, padding: [40, 40]}); if (window.innerWidth < 1024) pan.classList.add("hide"); } return; }
+    const rm = e.target.closest("[data-tbrm]");
+    if (rm) { if (!confirm("Të hiqet ky tub i shtuar nga harta?")) return; rm.disabled = true; const {error} = await sb.rpc("tb_hiq", {p_id: +rm.getAttribute("data-tbrm")}); if (error) { rm.disabled = false; return alert("Nuk u hoq: " + error.message); } return loadAdds(); }
     if (e.target.closest("#tbDel")) { showDel = !showDel; return admBox(); }
     const b = e.target.closest("[data-tbback]"); if (!b) return;
     if (!confirm("Të rikthehet kjo copë tubi në hartë?")) return;
@@ -1786,7 +1915,7 @@ icons();
     if (error) { b.disabled = false; return alert("Nuk u rikthye: " + error.message); }
     await loadCuts();
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && er) $("tbX").click(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && er) $("tbX").click(); else if (e.key === "Escape" && dw) $("dwX").click(); });
   let types = [];
   const km = m => m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 1 : 2).replace(".", ",") + " km" : Math.round(m) + " m";
   function sumNet(){
