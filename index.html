@@ -618,15 +618,17 @@ body.erpan .tbring{display:none}
 .fab.on{background:#0B1B2E;color:#fff;border-color:#0B1B2E}
 .cadg{margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue-d)}
 #cadpanel{width:310px;max-width:calc(100vw - 80px);white-space:normal;top:auto;bottom:0;max-height:min(70vh,calc(100dvh - var(--top) - 90px))}
-#abk{display:none;position:absolute;z-index:1002;top:51px;left:0;width:176px;background:#fff;border:1px solid var(--line);border-left:0;box-shadow:2px 1px 4px rgba(11,27,46,.15);font-size:13px}
+#abk{display:none;position:absolute;z-index:1002;top:12px;left:150px;width:172px;background:#fff;border:1px solid var(--line);border-left:0;box-shadow:2px 1px 4px rgba(11,27,46,.15);font-size:13px}
+#abk::before{content:"";position:absolute;left:0;top:8px;height:22px;width:1px;background:#9AA7B6}
 #abk.on{width:340px}
-#abkO{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-height:40px;padding:0 12px 0 8px;background:#fff;color:var(--ink);border:0;font-size:13px;white-space:nowrap}
+#abk.on::before{display:none}
+#abkO{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-height:38px;padding:0 12px;background:#fff;color:var(--ink);border:0;font-size:13px;white-space:nowrap}
 #abkO.hide{display:none}
 #abkO:hover{background:var(--foam)}
 #abkO svg,.abkin>svg{color:var(--blue);flex:none;width:18px;height:18px}
 .abkin{display:flex;align-items:center;gap:8px;padding-left:8px;border:2px solid var(--blue)}
-.abkin input{flex:1;min-width:0;width:auto;min-height:40px;margin:0;padding:0;border:0;outline:0;box-shadow:none;background:#fff;font-size:14px}
-.abkin button{flex:none;width:40px;min-height:40px;padding:0;background:#fff;color:var(--ink);border:0}
+.abkin input{flex:1;min-width:0;width:auto;min-height:34px;height:34px;margin:0;padding:0;border:0;outline:0;box-shadow:none;background:#fff;font-size:14px}
+.abkin button{flex:none;width:38px;min-height:34px;height:34px;padding:0;background:#fff;color:var(--ink);border:0}
 .abkin button:hover{background:var(--foam)}
 #abkR{max-height:min(420px,calc(100dvh - var(--top) - 130px));overflow-y:auto}
 .abkr{display:block;width:100%;text-align:left;padding:8px 12px;min-height:0;background:#fff;color:var(--ink);border:0;border-top:1px solid var(--line-2);font-size:14px;font-weight:400;line-height:1.35}
@@ -741,7 +743,8 @@ button.abkr:hover,button.abkr.cur{background:var(--blue-t)}
   body.pane-off .pane-tgl{left:0;padding:0 12px 0 8px;border-left:0}
   body.pane-off .pane-tgl span,body.pane-off .pane-tgl .i-open{display:inline-flex}
   body.pane-off .pane-tgl .i-close{display:none}
-  body.pane-off .pane-tgl{width:176px;justify-content:flex-start}
+  body.pane-off .pane-tgl{width:150px;height:40px;justify-content:flex-start;border-right:0}
+  body.measuring.pane-off .pane-tgl,body.drawing.pane-off .pane-tgl,body.erasing.pane-off .pane-tgl{border-right:1px solid var(--line)}
   body.pane-off #abk{display:block}
   body.measuring #abk,body.drawing #abk,body.erasing #abk{display:none}
 }
@@ -5177,7 +5180,7 @@ window.addEventListener("DOMContentLoaded", function(){
 })();
 </script>
 <script>
-/* Kërko abonentin: buton poshtë "Lista e pikave" kur lista është e mbyllur (kompjuter).
+/* Kërko abonentin: në një kuti me "Lista e pikave" kur lista është e mbyllur (kompjuter).
    Kërkon te pikat, te abonentët brenda pikave dhe te regjistri; pa pikë në hartë del me shënim. */
 (function(){
   const box = document.createElement("div"); box.id = "abk";
