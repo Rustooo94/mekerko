@@ -613,11 +613,24 @@ body.erpan .tbring{display:none}
 .tbrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line-2)}
 .lgx{display:block;font-size:11px;color:#B42318}
 @media (min-width:1024px){body.measuring .pane{visibility:visible}}
-@media (max-width:640px){#measbar .mt span,#tbbar .mt span{display:none}#measbar .mt,#tbbar .mt{min-width:120px}#measbar .mb,#tbbar .mb{width:100%}#measbar .mb button,#tbbar .mb button{flex:1;padding:0 6px}}
+@media (max-width:640px){#measbar .mt span{display:none}#tbbar .mt span{font-size:12px}#measbar .mt,#tbbar .mt{min-width:120px}#measbar .mb,#tbbar .mb{width:100%}#measbar .mb button,#tbbar .mb button{flex:1;padding:0 6px}}
 @media (min-width:1024px){#measbar,#tbbar{left:calc(var(--panew) + 16px);right:16px;max-width:780px;margin:0 auto}}
 .fab.on{background:#0B1B2E;color:#fff;border-color:#0B1B2E}
 .cadg{margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue-d)}
 #cadpanel{width:310px;max-width:calc(100vw - 80px);white-space:normal;top:auto;bottom:0;max-height:min(70vh,calc(100dvh - var(--top) - 90px))}
+.panhd{display:none}
+/* Nën 1024 px paneli del poshtë me gjerësi të plotë, që të mos pritet anash dhe të mos mbulohet nga butonat */
+@media (max-width:1023px){
+  .fabs #netpanel3,.fabs #cadpanel,.fabs.lb #netpanel3,.fabs.lb #cadpanel{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;max-height:62dvh;z-index:5;padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));white-space:normal;border-width:1px 0 0;box-shadow:0 -4px 18px rgba(11,27,46,.28);overscroll-behavior:contain}
+  .panhd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;background:#fff;margin:0 -14px 8px;padding:8px 14px;border-bottom:1px solid var(--line-2);font-size:16px}
+  .panhd .lgb{min-height:40px;padding:0 12px;font-size:14px}
+  #netpanel3 .lgb,#cadpanel .lgb{min-height:40px;padding:0 12px;font-size:13px}
+  #netpanel3 .lgc,#cadpanel .lgc{min-height:42px}
+  #netpanel3 .lgc .lgl,#cadpanel .lgc .lgl{min-width:0}
+  #netpanel3 .lgc .lgn,#cadpanel .lgc .lgn{white-space:nowrap}
+  .tbbtns .sbtn{min-height:44px}
+}
+@media (max-width:640px){.tbtop>.tbbtns .sbtn{flex:1 1 46%;padding:0 8px;font-size:13px}}
 .cadup{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);white-space:normal}
 .cadup b{width:100%;font-size:13px}
 .cadup input{max-width:220px;font-size:12px}
@@ -1598,7 +1611,8 @@ icons();
   fabs.prepend(btn);
   const pan = document.createElement("div");
   pan.id = "netpanel3"; pan.className = "hide";
-  pan.innerHTML = '<label class="chk"><input type="checkbox" id="nT3" checked> Shfaq tubat</label>' +
+  pan.innerHTML = '<div class="panhd"><b>Rrjeti i tubave</b><button type="button" class="lgb" data-panx aria-label="Mbyll panelin"><i data-lucide="x"></i> Mbyll</button></div>' +
+    '<label class="chk"><input type="checkbox" id="nT3" checked> Shfaq tubat</label>' +
     '<div class="meta" id="nSt3" style="margin-top:4px">Duke ngarkuar…</div><div id="tbTop"></div>' +
     '<div class="lgt"><div class="lgh"><b>Llojet e tubave</b><span><button type="button" class="lgb" data-lgall="1">Të gjitha</button><button type="button" class="lgb" data-lgall="0">Asnjë</button></span></div>' +
     '<div id="lg3"></div><div class="meta" id="lgSum" style="margin-top:6px"></div></div><div id="tbAdm"></div>';
@@ -2080,7 +2094,7 @@ icons();
 
   function drawPanel(){
     const all = Object.values(K);
-    pan.innerHTML = '<div class="lgh"><b>Shtresat nga AutoCAD</b><span><button type="button" class="lgb" data-cadall="1">Të gjitha</button><button type="button" class="lgb" data-cadall="0">Asnjë</button></span></div>' +
+    pan.innerHTML = '<div class="panhd"><b>Shtresat</b><button type="button" class="lgb" data-panx aria-label="Mbyll panelin"><i data-lucide="x"></i> Mbyll</button></div><div class="lgh"><b>Shtresat nga AutoCAD</b><span><button type="button" class="lgb" data-cadall="1">Të gjitha</button><button type="button" class="lgb" data-cadall="0">Asnjë</button></span></div>' +
       '<div class="meta" style="margin-top:4px">' + (state === "ok" ? "Burimi: " + esc(src || "AutoCAD") + ". Emërtimet dalin kur zmadhoni hartën." : state === "load" ? "Duke ngarkuar…" : esc(msg || "")) + "</div>" +
       (state === "ok" ? G.map(g => '<div class="cadg">' + esc(g[0]) + "</div>" + g[1].map(x => { const o = K[x[0]]; if (!o.n) return "";
         const s = o.st, sw = '<span class="ln" style="background:' + esc(s.color) + ";" + (s.dashArray ? "background:repeating-linear-gradient(90deg," + esc(s.color) + " 0 5px,transparent 5px 8px);" : "") + (s.color === "#FFFFFF" ? "outline:1px solid #9AA7B6;" : "") + '"></span>';
@@ -2166,6 +2180,7 @@ icons();
     const mr = $("map").getBoundingClientRect(); lim = Math.max(lim, mr.top);
     if (top < lim + 8) fabs.classList.remove("lb");
   }
+  fabs.addEventListener("click", e => { const x = e.target.closest("[data-panx]"); if (x) x.closest("#netpanel3,#cadpanel").classList.add("hide"); });
   let t = 0; const later = () => { clearTimeout(t); t = setTimeout(fit, 120); };
   window.addEventListener("resize", later);
   fabs.addEventListener("transitionend", later);
