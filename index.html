@@ -618,6 +618,23 @@ body.erpan .tbring{display:none}
 .fab.on{background:#0B1B2E;color:#fff;border-color:#0B1B2E}
 .cadg{margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue-d)}
 #cadpanel{width:310px;max-width:calc(100vw - 80px);white-space:normal;top:auto;bottom:0;max-height:min(70vh,calc(100dvh - var(--top) - 90px))}
+#abk{display:none;position:absolute;z-index:1002;top:51px;left:0;width:176px;background:#fff;border:1px solid var(--line);border-left:0;box-shadow:2px 1px 4px rgba(11,27,46,.15);font-size:13px}
+#abk.on{width:340px}
+#abkO{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-height:40px;padding:0 12px 0 8px;background:#fff;color:var(--ink);border:0;font-size:13px;white-space:nowrap}
+#abkO.hide{display:none}
+#abkO:hover{background:var(--foam)}
+#abkO svg,.abkin>svg{color:var(--blue);flex:none;width:18px;height:18px}
+.abkin{display:flex;align-items:center;gap:8px;padding-left:8px;border:2px solid var(--blue)}
+.abkin input{flex:1;min-width:0;width:auto;min-height:40px;margin:0;padding:0;border:0;outline:0;box-shadow:none;background:#fff;font-size:14px}
+.abkin button{flex:none;width:40px;min-height:40px;padding:0;background:#fff;color:var(--ink);border:0}
+.abkin button:hover{background:var(--foam)}
+#abkR{max-height:min(420px,calc(100dvh - var(--top) - 130px));overflow-y:auto}
+.abkr{display:block;width:100%;text-align:left;padding:8px 12px;min-height:0;background:#fff;color:var(--ink);border:0;border-top:1px solid var(--line-2);font-size:14px;font-weight:400;line-height:1.35}
+.abkr b{display:block;font-weight:600}
+.abkr>span{display:block;color:var(--mut);font-size:12px}
+.abkr>.badge{display:inline-block;margin-top:4px}
+button.abkr:hover,button.abkr.cur{background:var(--blue-t)}
+.abkm{margin:0;padding:10px 12px;border-top:1px solid var(--line-2);color:var(--mut);font-size:13px}
 .panhd{display:none}
 /* Nën 1024 px paneli del poshtë me gjerësi të plotë, që të mos pritet anash dhe të mos mbulohet nga butonat */
 @media (max-width:1023px){
@@ -724,6 +741,9 @@ body.erpan .tbring{display:none}
   body.pane-off .pane-tgl{left:0;padding:0 12px 0 8px;border-left:0}
   body.pane-off .pane-tgl span,body.pane-off .pane-tgl .i-open{display:inline-flex}
   body.pane-off .pane-tgl .i-close{display:none}
+  body.pane-off .pane-tgl{width:176px;justify-content:flex-start}
+  body.pane-off #abk{display:block}
+  body.measuring #abk,body.drawing #abk,body.erasing #abk{display:none}
 }
 @media (max-width:1023px){
   .pane{display:contents}
@@ -3321,6 +3341,7 @@ document.addEventListener("change", e => {
     const z = await sb.from("zones").select("*").order("name"); zones = z.error ? [] : z.data;
     return {};
   }
+  window.pbAbonLoad = loadAll; window.pbAbonZone = zLabel;
   function draw(){
     const ms = mapped(), byZ = {};
     list.forEach(a => { const k = a.zone_id || 0; byZ[k] = byZ[k] || {n: 0, m: 0, name: zLabel(a)}; byZ[k].n++; if (ms.has(ckey(a.contract_no))) byZ[k].m++; });
@@ -5153,6 +5174,96 @@ window.addEventListener("DOMContentLoaded", function(){
   const od = openDetail;
   openDetail = function(id){ od(id); if (!allRows.find(x => String(x.id) === String(id))) return; D().dataset.t = "info"; draw(); };
   window.addEventListener("pbprofile", () => setTimeout(() => { if (!D().classList.contains("hide")) draw(); }, 0));
+})();
+</script>
+<script>
+/* Kërko abonentin: buton poshtë "Lista e pikave" kur lista është e mbyllur (kompjuter).
+   Kërkon te pikat, te abonentët brenda pikave dhe te regjistri; pa pikë në hartë del me shënim. */
+(function(){
+  const box = document.createElement("div"); box.id = "abk";
+  box.innerHTML = '<button type="button" id="abkO" aria-expanded="false" aria-controls="abkW"><i data-lucide="search"></i><span>Kërko abonentin</span></button>' +
+    '<div id="abkW" class="hide"><div class="abkin"><i data-lucide="search"></i><input id="abkQ" type="text" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Emër ose nr. kontrate" aria-label="Kërko abonentin me emër ose nr. kontrate" aria-controls="abkR">' +
+    '<button type="button" id="abkX" aria-label="Mbyll kërkimin" title="Mbyll kërkimin"><i data-lucide="x"></i></button></div><div id="abkR" aria-live="polite"></div></div>';
+  $("paneTgl").after(box); lucide.createIcons();
+  const MAX = 8;
+  const norm = s => String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+  const ckey = c => String(c == null ? "" : c).replace(/\s+/g, "").replace(/^0+/, "").toLowerCase();
+  let hits = [], cur = -1, reg = null, wait = 0;
+
+  function find(text){
+    const t = norm(text), ws = t.split(" ").filter(Boolean), tc = ckey(text), out = [], seen = new Set(), where = new Map();
+    if (t.length < 2) return null;
+    const ok = (name, ...nr) => { const n = norm(name); return ws.every(w => n.includes(w)) || !!(tc && nr.some(x => ckey(x).includes(tc))); };
+    const add = (name, contract, place, pid, tab) => {
+      const k = ckey(contract); if (k && seen.has(k)) return; if (k) seen.add(k);
+      const n = norm(name), r = k && k === tc ? 0 : n.startsWith(t) ? 1 : n.includes(" " + t) ? 2 : 3;
+      out.push({name: name || "Pa emër", contract, place, pid, tab, r});
+    };
+    allRows.forEach(b => {
+      const k = ckey(b.contract_no); if (k && !where.has(k)) where.set(k, [b, null]);
+      (b._subArr || []).forEach(s => {
+        const ks = ckey(s.contract_no); if (ks && !where.has(ks)) where.set(ks, [b, "subs"]);
+        if (ok(s.full_name, s.contract_no, s.meter_no)) add(s.full_name, s.contract_no, b.name + (s.apartment ? ", " + s.apartment : ""), b.id, "subs");
+      });
+    });
+    (window.pbAbon || []).forEach(a => {
+      if (!ok(a.full_name, a.contract_no)) return;
+      const w = where.get(ckey(a.contract_no));
+      add(a.full_name, a.contract_no, w ? w[0].name : (window.pbAbonZone ? window.pbAbonZone(a) : a.zone_name || ""), w ? w[0].id : null, w && w[1]);
+    });
+    allRows.forEach(b => { if (ok(b.name, b.contract_no, b.meter_no)) add(b.name, b.contract_no, "", b.id, null); });
+    return out.sort((x, y) => x.r - y.r || (x.pid == null) - (y.pid == null) || String(x.name).localeCompare(String(y.name), "sq"));
+  }
+  function draw(){
+    const l = find($("abkQ").value); cur = -1;
+    if (!l) { hits = []; $("abkR").innerHTML = ""; return; }
+    hits = l.slice(0, MAX);
+    $("abkR").innerHTML = hits.map((h, i) => {
+      const sub = [h.contract ? "Kontrata " + h.contract : "Pa nr. kontrate", h.place].filter(Boolean).map(esc).join(" · ");
+      return h.pid != null ? '<button type="button" class="abkr" data-abk="' + i + '"><b>' + esc(h.name) + "</b><span>" + sub + "</span></button>"
+        : '<div class="abkr no"><b>' + esc(h.name) + "</b><span>" + sub + '</span><span class="badge">Pa pikë në hartë</span></div>';
+    }).join("") + (l.length > MAX ? '<p class="abkm">Edhe ' + (l.length - MAX) + " të tjerë. Shkruani më shumë shkronja.</p>" : "") +
+      (l.length ? "" : '<p class="abkm">' + (reg === "po" ? "Duke kërkuar…" : "Nuk u gjet asnjë abonent.") + "</p>");
+  }
+  function open(){
+    $("abkO").classList.add("hide"); $("abkW").classList.remove("hide"); $("abkO").setAttribute("aria-expanded", "true"); box.classList.add("on");
+    $("abkQ").focus(); draw();
+    if (reg || !window.pbAbonLoad) return;
+    if ((window.pbAbon || []).length) { reg = "ok"; return; }
+    reg = "po";
+    window.pbAbonLoad().then(r => { reg = r && r.error ? null : "ok"; }, () => { reg = null; }).then(draw);
+  }
+  function close(){
+    clearTimeout(wait); $("abkQ").value = ""; draw(); box.classList.remove("on");
+    $("abkW").classList.add("hide"); $("abkO").classList.remove("hide"); $("abkO").setAttribute("aria-expanded", "false");
+  }
+  function pick(h){
+    const b = h && allRows.find(x => String(x.id) === String(h.pid)); if (!b) return;
+    $("abkQ").value = h.name; hits = []; $("abkR").innerHTML = "";
+    if (!rows.includes(b)) { filter = "all"; subFilter = null; $("q").value = ""; limit = 5; drawChips(); filterRows(); }
+    openDetail(b.id);
+    if (h.tab && window.pbDetailTab) window.pbDetailTab(h.tab);
+    /* Karta mbulon anën e djathtë, prandaj pika vendoset në mes të pjesës së lirë */
+    const d = $("detail"), z = Math.max(map.getZoom(), 18), mr = map.getContainer().getBoundingClientRect();
+    const cov = d.classList.contains("hide") ? 0 : Math.max(0, mr.right - d.getBoundingClientRect().left);
+    map.setView(map.unproject(map.project([b.lat, b.lng], z).add([cov < mr.width ? cov / 2 : 0, 0]), z), z, {animate: false});
+  }
+  $("abkO").onclick = open;
+  $("abkX").onclick = () => { close(); $("abkO").focus(); };
+  $("abkQ").addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(draw, 120); });
+  $("abkQ").addEventListener("focus", () => { if (!hits.length && $("abkQ").value) draw(); });
+  $("abkR").addEventListener("click", e => { const b = e.target.closest("[data-abk]"); if (b) pick(hits[+b.getAttribute("data-abk")]); });
+  $("abkQ").addEventListener("keydown", e => {
+    if (e.key === "Escape") { close(); $("abkO").focus(); return; }
+    if (e.key !== "Enter" && e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    if (e.key === "Enter") { clearTimeout(wait); const c = cur; if (c < 0) draw(); pick(c >= 0 ? hits[c] : hits.find(h => h.pid != null)); return; }
+    const bs = [...$("abkR").querySelectorAll("[data-abk]")]; if (!bs.length) return;
+    let i = bs.findIndex(b => b.classList.contains("cur")); i = e.key === "ArrowDown" ? (i + 1) % bs.length : (i <= 0 ? bs.length : i) - 1;
+    bs.forEach((b, j) => b.classList.toggle("cur", j === i)); cur = +bs[i].getAttribute("data-abk"); bs[i].scrollIntoView({block: "nearest"});
+  });
+  ["click", "dblclick", "mousedown", "wheel"].forEach(t => box.addEventListener(t, e => e.stopPropagation()));
+  sb.auth.onAuthStateChange((_e, s) => { if (!s) { reg = null; close(); } });
 })();
 </script>
 </body>
