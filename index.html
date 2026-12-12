@@ -618,25 +618,14 @@ body.erpan .tbring{display:none}
 .fab.on{background:#0B1B2E;color:#fff;border-color:#0B1B2E}
 .cadg{margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue-d)}
 #cadpanel{width:310px;max-width:calc(100vw - 80px);white-space:normal;top:auto;bottom:0;max-height:min(70vh,calc(100dvh - var(--top) - 90px))}
-#abk{display:none;position:absolute;z-index:1002;top:12px;left:150px;width:172px;background:#fff;border:1px solid var(--line);border-left:0;box-shadow:2px 1px 4px rgba(11,27,46,.15);font-size:13px}
-#abk::before{content:"";position:absolute;left:0;top:8px;height:22px;width:1px;background:#9AA7B6}
-#abk.on{width:340px}
-#abk.on::before{display:none}
-#abkO{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-height:38px;padding:0 12px;background:#fff;color:var(--ink);border:0;font-size:13px;white-space:nowrap}
-#abkO.hide{display:none}
-#abkO:hover{background:var(--foam)}
-#abkO svg,.abkin>svg{color:var(--blue);flex:none;width:18px;height:18px}
-.abkin{display:flex;align-items:center;gap:8px;padding-left:8px;border:2px solid var(--blue)}
-.abkin input{flex:1;min-width:0;width:auto;min-height:34px;height:34px;margin:0;padding:0;border:0;outline:0;box-shadow:none;background:#fff;font-size:14px}
-.abkin button{flex:none;width:38px;min-height:34px;height:34px;padding:0;background:#fff;color:var(--ink);border:0}
-.abkin button:hover{background:var(--foam)}
-#abkR{max-height:min(420px,calc(100dvh - var(--top) - 130px));overflow-y:auto}
-.abkr{display:block;width:100%;text-align:left;padding:8px 12px;min-height:0;background:#fff;color:var(--ink);border:0;border-top:1px solid var(--line-2);font-size:14px;font-weight:400;line-height:1.35}
+.panehd,#abk{display:none}
+.abkh{margin:10px 0 2px;font-size:13px;font-weight:600;color:var(--mut)}
+.abkr{display:block;width:100%;text-align:left;padding:8px 10px;min-height:0;background:#fff;color:var(--ink);border:0;border-bottom:1px solid var(--line-2);font-size:14px;font-weight:400;line-height:1.35}
 .abkr b{display:block;font-weight:600}
 .abkr>span{display:block;color:var(--mut);font-size:12px}
 .abkr>.badge{display:inline-block;margin-top:4px}
-button.abkr:hover,button.abkr.cur{background:var(--blue-t)}
-.abkm{margin:0;padding:10px 12px;border-top:1px solid var(--line-2);color:var(--mut);font-size:13px}
+button.abkr:hover{background:var(--blue-t)}
+.abkm{margin:0;padding:8px 10px;color:var(--mut);font-size:13px}
 .panhd{display:none}
 /* Nën 1024 px paneli del poshtë me gjerësi të plotë, që të mos pritet anash dhe të mos mbulohet nga butonat */
 @media (max-width:1023px){
@@ -737,16 +726,15 @@ button.abkr:hover,button.abkr.cur{background:var(--blue-t)}
   /* Points panel: hide completely, reopen from the map edge */
   body.pane-off{--panew:0px}
   body.pane-off .pane{display:none}
-  .pane-tgl{display:inline-flex;position:absolute;z-index:1002;top:12px;left:var(--panew);min-height:40px;padding:0 8px;gap:6px;background:#fff;color:var(--ink);border:1px solid var(--line);border-left:0;box-shadow:2px 1px 4px rgba(11,27,46,.15);font-size:13px}
-  .pane-tgl:hover{background:var(--foam)}
-  .pane-tgl span,.pane-tgl .i-open{display:none}
-  body.pane-off .pane-tgl{left:0;padding:0 12px 0 8px;border-left:0}
-  body.pane-off .pane-tgl span,body.pane-off .pane-tgl .i-open{display:inline-flex}
-  body.pane-off .pane-tgl .i-close{display:none}
-  body.pane-off .pane-tgl{width:150px;height:40px;justify-content:flex-start;border-right:0}
-  body.measuring.pane-off .pane-tgl,body.drawing.pane-off .pane-tgl,body.erasing.pane-off .pane-tgl{border-right:1px solid var(--line)}
-  body.pane-off #abk{display:block}
-  body.measuring #abk,body.drawing #abk,body.erasing #abk{display:none}
+  .pane-tgl{display:none}
+  body.pane-off .pane-tgl{display:inline-flex;align-items:center;justify-content:flex-start;position:absolute;z-index:1002;top:12px;left:0;min-height:50px;padding:6px 16px 6px 12px;gap:10px;background:#fff;color:var(--ink);border:1px solid var(--line);border-left:0;box-shadow:2px 1px 4px rgba(11,27,46,.15);font-size:14px;line-height:1.3;text-align:left}
+  body.pane-off .pane-tgl:hover{background:var(--foam)}
+  .pane-tgl svg{color:var(--blue);width:20px;height:20px;flex:none}
+  .pane-tgl small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+  .panehd{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px;border-bottom:1px solid var(--line-2);font-size:15px}
+  .panehd button{width:40px;min-height:40px;padding:0;background:#fff;color:var(--ink);border:0}
+  .panehd button:hover{background:var(--foam)}
+  #abk{display:block}
 }
 @media (max-width:1023px){
   .pane{display:contents}
@@ -805,6 +793,7 @@ button.abkr:hover,button.abkr.cur{background:var(--blue-t)}
 <div id="app" class="hide">
   <div id="map" role="application" aria-label="Harta e pikave"></div>
   <aside class="pane" aria-label="Lista e pikave">
+    <div class="panehd"><b>Pikat dhe abonentët</b><button type="button" id="paneX" aria-label="Mbyll listën" title="Mbyll listën"><i data-lucide="x"></i></button></div>
     <div class="top">
       <div class="search"><i data-lucide="search"></i>
         <input id="q" type="search" placeholder="Kërko emër, kategori ose nr. kontrate" aria-label="Kërko pikat">
@@ -822,8 +811,8 @@ button.abkr:hover,button.abkr.cur{background:var(--blue-t)}
       <div id="scroll"><div id="list"></div><div id="more"></div><div class="foot" id="mapCredit">Harta: Esri, OpenStreetMap</div></div>
     </div>
   </aside>
-  <button type="button" class="pane-tgl" id="paneTgl" aria-expanded="true" title="Fshih listën e pikave">
-    <i data-lucide="chevron-left" class="i-close"></i><i data-lucide="chevron-right" class="i-open"></i><span>Lista e pikave</span>
+  <button type="button" class="pane-tgl" id="paneTgl" aria-expanded="true" title="Hap listën dhe kërko abonentin">
+    <i data-lucide="search"></i><span>Lista e pikave<small>Kërko abonentin</small></span>
   </button>
   <div class="fabs">
     <button id="layers" class="fab" type="button" aria-label="Satelit ose hartë normale" title="Satelit ose hartë normale"><i data-lucide="layers"></i></button>
@@ -1212,11 +1201,12 @@ $("sheetTgl").onclick = () => setSheet(stateIdx === 0 ? 1 : 0);
   function pane(off){
     document.body.classList.toggle("pane-off", off); put("pbPaneOff", off);
     const b = $("paneTgl");
-    b.setAttribute("aria-expanded", off ? "false" : "true"); b.title = off ? "Shfaq listën e pikave" : "Fshih listën e pikave";
+    b.setAttribute("aria-expanded", off ? "false" : "true");
     setTimeout(() => map.invalidateSize(), 50);
   }
   $("navMini").onclick = () => mini(!document.body.classList.contains("nav-mini"));
-  $("paneTgl").onclick = () => pane(!document.body.classList.contains("pane-off"));
+  $("paneTgl").onclick = () => { pane(false); $("q").focus(); };
+  $("paneX").onclick = () => { pane(true); $("paneTgl").focus(); };
   document.querySelectorAll(".nav .ni").forEach(b => { const s = b.querySelector("span"); if (s) b.title = s.textContent; });
   if (get("pbNavMini")) mini(true);
   if (get("pbPaneOff")) pane(true);
@@ -2388,7 +2378,7 @@ icons();
     clearTimeout(qt);
     qt = setTimeout(() => {
       const t = $("q").value.trim().toLowerCase();
-      if (t.length < 3) return;
+      if (t.length < 3 || window.matchMedia("(min-width:1024px)").matches) return; /* në kompjuter abonentët dalin vetë te lista */
       const hits = [];
       allRows.forEach(b => (b._subArr || []).forEach(s => { if (((s.full_name || "") + " " + (s.contract_no || "") + " " + (s.meter_no || "") + " " + (s.seal_no || "")).toLowerCase().includes(t)) hits.push([s, b]); }));
       if (hits.length) toast(hits[0][0].full_name + " gjendet brenda: " + hits[0][1].name + (hits.length > 1 ? " (+" + (hits.length - 1) + " të tjerë)" : ""));
@@ -5180,18 +5170,14 @@ window.addEventListener("DOMContentLoaded", function(){
 })();
 </script>
 <script>
-/* Kërko abonentin: në një kuti me "Lista e pikave" kur lista është e mbyllur (kompjuter).
-   Kërkon te pikat, te abonentët brenda pikave dhe te regjistri; pa pikë në hartë del me shënim. */
+/* Kërkimi i abonentëve brenda listës së pikave (kompjuter): mbi pikat dalin abonentët
+   brenda pallateve dhe ata të regjistrit; kush nuk ka pikë në hartë del me shënim. */
 (function(){
-  const box = document.createElement("div"); box.id = "abk";
-  box.innerHTML = '<button type="button" id="abkO" aria-expanded="false" aria-controls="abkW"><i data-lucide="search"></i><span>Kërko abonentin</span></button>' +
-    '<div id="abkW" class="hide"><div class="abkin"><i data-lucide="search"></i><input id="abkQ" type="text" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Emër ose nr. kontrate" aria-label="Kërko abonentin me emër ose nr. kontrate" aria-controls="abkR">' +
-    '<button type="button" id="abkX" aria-label="Mbyll kërkimin" title="Mbyll kërkimin"><i data-lucide="x"></i></button></div><div id="abkR" aria-live="polite"></div></div>';
-  $("paneTgl").after(box); lucide.createIcons();
-  const MAX = 8;
+  const box = document.createElement("div"); box.id = "abk"; box.setAttribute("aria-live", "polite"); $("list").before(box);
+  const MAX = 8, wide = window.matchMedia("(min-width:1024px)");
   const norm = s => String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
   const ckey = c => String(c == null ? "" : c).replace(/\s+/g, "").replace(/^0+/, "").toLowerCase();
-  let hits = [], cur = -1, reg = null, wait = 0;
+  let hits = [], reg = null, wait = 0;
 
   function find(text){
     const t = norm(text), ws = t.split(" ").filter(Boolean), tc = ckey(text), out = [], seen = new Set(), where = new Map();
@@ -5214,59 +5200,45 @@ window.addEventListener("DOMContentLoaded", function(){
       const w = where.get(ckey(a.contract_no));
       add(a.full_name, a.contract_no, w ? w[0].name : (window.pbAbonZone ? window.pbAbonZone(a) : a.zone_name || ""), w ? w[0].id : null, w && w[1]);
     });
-    allRows.forEach(b => { if (ok(b.name, b.contract_no, b.meter_no)) add(b.name, b.contract_no, "", b.id, null); });
     return out.sort((x, y) => x.r - y.r || (x.pid == null) - (y.pid == null) || String(x.name).localeCompare(String(y.name), "sq"));
   }
   function draw(){
-    const l = find($("abkQ").value); cur = -1;
-    if (!l) { hits = []; $("abkR").innerHTML = ""; return; }
+    const l = wide.matches ? find($("q").value) : null;
+    document.querySelector(".sheethead .sh-t").textContent = l ? "Rezultatet" : "Pikat në hartë";
+    if (!l) { hits = []; box.innerHTML = ""; return; }
     hits = l.slice(0, MAX);
-    $("abkR").innerHTML = hits.map((h, i) => {
+    box.innerHTML = '<h3 class="abkh">Abonentët (' + l.length + ")</h3>" + hits.map((h, i) => {
       const sub = [h.contract ? "Kontrata " + h.contract : "Pa nr. kontrate", h.place].filter(Boolean).map(esc).join(" · ");
       return h.pid != null ? '<button type="button" class="abkr" data-abk="' + i + '"><b>' + esc(h.name) + "</b><span>" + sub + "</span></button>"
-        : '<div class="abkr no"><b>' + esc(h.name) + "</b><span>" + sub + '</span><span class="badge">Pa pikë në hartë</span></div>';
+        : '<div class="abkr"><b>' + esc(h.name) + "</b><span>" + sub + '</span><span class="badge">Pa pikë në hartë</span></div>';
     }).join("") + (l.length > MAX ? '<p class="abkm">Edhe ' + (l.length - MAX) + " të tjerë. Shkruani më shumë shkronja.</p>" : "") +
-      (l.length ? "" : '<p class="abkm">' + (reg === "po" ? "Duke kërkuar…" : "Nuk u gjet asnjë abonent.") + "</p>");
+      (l.length ? "" : '<p class="abkm">' + (reg === "po" ? "Duke kërkuar…" : "Asnjë abonent nuk u gjet.") + "</p>") + '<h3 class="abkh">Pikat</h3>';
   }
-  function open(){
-    $("abkO").classList.add("hide"); $("abkW").classList.remove("hide"); $("abkO").setAttribute("aria-expanded", "true"); box.classList.add("on");
-    $("abkQ").focus(); draw();
-    if (reg || !window.pbAbonLoad) return;
+  function readReg(){
+    if (reg || !wide.matches || !window.pbAbonLoad) return;
     if ((window.pbAbon || []).length) { reg = "ok"; return; }
     reg = "po";
     window.pbAbonLoad().then(r => { reg = r && r.error ? null : "ok"; }, () => { reg = null; }).then(draw);
   }
-  function close(){
-    clearTimeout(wait); $("abkQ").value = ""; draw(); box.classList.remove("on");
-    $("abkW").classList.add("hide"); $("abkO").classList.remove("hide"); $("abkO").setAttribute("aria-expanded", "false");
-  }
   function pick(h){
     const b = h && allRows.find(x => String(x.id) === String(h.pid)); if (!b) return;
-    $("abkQ").value = h.name; hits = []; $("abkR").innerHTML = "";
-    if (!rows.includes(b)) { filter = "all"; subFilter = null; $("q").value = ""; limit = 5; drawChips(); filterRows(); }
-    openDetail(b.id);
+    clearTimeout(timer);
+    if (!rows.includes(b) && filter !== "all") { filter = "all"; subFilter = null; drawChips(); filterRows(); }
+    if (!rows.includes(b)) { $("q").value = ""; hadSearch = false; limit = 5; filterRows(); draw(); }
+    map.stop(); openDetail(b.id);
     if (h.tab && window.pbDetailTab) window.pbDetailTab(h.tab);
     /* Karta mbulon anën e djathtë, prandaj pika vendoset në mes të pjesës së lirë */
-    const d = $("detail"), z = Math.max(map.getZoom(), 18), mr = map.getContainer().getBoundingClientRect();
-    const cov = d.classList.contains("hide") ? 0 : Math.max(0, mr.right - d.getBoundingClientRect().left);
-    map.setView(map.unproject(map.project([b.lat, b.lng], z).add([cov < mr.width ? cov / 2 : 0, 0]), z), z, {animate: false});
+    const z = Math.max(map.getZoom(), 18), mr = map.getContainer().getBoundingClientRect();
+    const cov = Math.max(0, mr.right - $("detail").getBoundingClientRect().left), dx = cov < mr.width ? cov / 2 : 0;
+    const c = map.unproject(map.project([b.lat, b.lng], z).add([dx, 0]), z);
+    map.setView(c, z, {animate: false});
   }
-  $("abkO").onclick = open;
-  $("abkX").onclick = () => { close(); $("abkO").focus(); };
-  $("abkQ").addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(draw, 120); });
-  $("abkQ").addEventListener("focus", () => { if (!hits.length && $("abkQ").value) draw(); });
-  $("abkR").addEventListener("click", e => { const b = e.target.closest("[data-abk]"); if (b) pick(hits[+b.getAttribute("data-abk")]); });
-  $("abkQ").addEventListener("keydown", e => {
-    if (e.key === "Escape") { close(); $("abkO").focus(); return; }
-    if (e.key !== "Enter" && e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    e.preventDefault();
-    if (e.key === "Enter") { clearTimeout(wait); const c = cur; if (c < 0) draw(); pick(c >= 0 ? hits[c] : hits.find(h => h.pid != null)); return; }
-    const bs = [...$("abkR").querySelectorAll("[data-abk]")]; if (!bs.length) return;
-    let i = bs.findIndex(b => b.classList.contains("cur")); i = e.key === "ArrowDown" ? (i + 1) % bs.length : (i <= 0 ? bs.length : i) - 1;
-    bs.forEach((b, j) => b.classList.toggle("cur", j === i)); cur = +bs[i].getAttribute("data-abk"); bs[i].scrollIntoView({block: "nearest"});
-  });
-  ["click", "dblclick", "mousedown", "wheel"].forEach(t => box.addEventListener(t, e => e.stopPropagation()));
-  sb.auth.onAuthStateChange((_e, s) => { if (!s) { reg = null; close(); } });
+  $("q").addEventListener("focus", readReg);
+  $("q").addEventListener("input", () => { readReg(); clearTimeout(wait); wait = setTimeout(draw, 120); });
+  $("q").addEventListener("keydown", e => { if (e.key !== "Enter" || !wide.matches) return; clearTimeout(wait); draw(); const h = hits.find(x => x.pid != null); if (h) { e.preventDefault(); pick(h); } });
+  box.addEventListener("click", e => { const b = e.target.closest("[data-abk]"); if (b) pick(hits[+b.getAttribute("data-abk")]); });
+  wide.addEventListener("change", draw);
+  sb.auth.onAuthStateChange((_e, s) => { if (!s) { reg = null; $("q").value = ""; draw(); } });
 })();
 </script>
 </body>
