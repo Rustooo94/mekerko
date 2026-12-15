@@ -974,7 +974,9 @@ let watchId = null, meMarker = null, firstFix = true, sat = true, timer = null, 
 
 function icons(){ if (window.lucide) lucide.createIcons(); }
 function ic(n){ return '<i data-lucide="' + n + '"></i>'; }
-const map = L.map("map", {zoomControl: false, attributionControl: false, maxZoom: 21}).setView([41.15, 20.05], 7);
+/* Projekti është për Përmetin: harta hapet gjithmonë te qyteti */
+const HOME = [40.2336, 20.3517], HOME_Z = 15;
+const map = L.map("map", {zoomControl: false, attributionControl: false, maxZoom: 21}).setView(HOME, HOME_Z);
 L.control.zoom({position: "topright"}).addTo(map);
 const satellite = L.layerGroup([
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 21, maxNativeZoom: 17}),
@@ -1093,9 +1095,10 @@ async function load(){
     data.forEach(b => { if (b.photo_path) b.photoUrl = m[b.photo_path]; if (b.meter_photo_path) b.casUrl = m[b.meter_photo_path]; });
   }
   allRows = data; filterRows();
-  if (!fitted && data.length) { fitted = true; map.fitBounds(L.latLngBounds(data.map(b => [b.lat, b.lng])), {maxZoom: 15, padding: [40, 40]}); }
+  if (!fitted) { fitted = true; centerOn(HOME, HOME_Z); }
 }
 let fitted = false;
+map.on("dragstart", () => { fitted = true; });
 
 function openDetail(id){
   const b = allRows.find(x => String(x.id) === String(id));
