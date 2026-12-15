@@ -779,7 +779,7 @@ button.ndl:hover{background:none;text-decoration:underline}
 body.ndsel .leaflet-marker-pane .pt.red span,body.ndsel .leaflet-marker-pane .pt.cut span{background:var(--blue)!important}
 .ndpin{width:18px;height:18px;background:#fff;border:3px solid #0558FC;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab}
 .ndlab span{position:absolute;transform:translate(-50%,-50%);padding:5px 9px;background:#B42318;color:#fff;font:600 12px/1.25 "IBM Plex Sans",sans-serif;white-space:nowrap;border:1px solid #fff;cursor:pointer}
-.ndlab.plan span{background:#0B1B2E}
+.ndlab.plan span{background:#0558FC}
 body.nddraw .leaflet-overlay-pane *,body.nddraw .leaflet-marker-pane *{pointer-events:none!important}
 body.nddraw #map{cursor:crosshair}
 body.nddraw .fabs,body.nddraw .top,body.nddraw .sheet,body.nddraw .pane-tgl{visibility:hidden}
@@ -5314,10 +5314,12 @@ window.addEventListener("DOMContentLoaded", function(){
   const btn = document.createElement("button"); btn.type = "button"; btn.id = "ndBtn"; btn.className = "hide"; btn.setAttribute("aria-label", "Ndërprerja e ujit");
   btn.innerHTML = '<i data-lucide="droplet"></i>'; $("infoBtn").before(btn); icons();
   map.createPane("ndPane").style.zIndex = 620; map.createPane("ndPins").style.zIndex = 645;
+  map.createPane("ndDim").style.zIndex = 450; map.createPane("ndZone").style.zIndex = 455;
+  const dimR = L.svg({pane: "ndDim", padding: 1});
   const wide = window.matchMedia("(min-width:1024px)"), all = L.layerGroup().addTo(map), pre = L.layerGroup().addTo(map);
   const WHY = {"Riparim tubi": "për riparim tubi", "Mirëmbajtje": "për mirëmbajtje të rrjetit", "Defekt": "për shkak të një defekti në rrjet"};
   const FIRST = ["Shkollë", "Qendër shëndetësore"];
-  let list = [], err = "", can = false, seen = false, drawing = false, view = "list", f = null, hit = null, full = false, busy = false, asked = null;
+  let list = [], err = "", can = false, seen = false, drawing = false, view = "list", f = null, hit = null, full = false, busy = false, asked = null, focus = null;
   const two = n => String(n).padStart(2, "0");
   const dS = d => d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()), tS = d => two(d.getHours()) + ":" + two(d.getMinutes());
   const dF = d => two(d.getDate()) + "." + two(d.getMonth() + 1) + "." + d.getFullYear();
@@ -5361,12 +5363,23 @@ window.addEventListener("DOMContentLoaded", function(){
   }
   function changed(){ calc(); preview(); if (drawing) bar(); else if (view === "form") who(); }
   const phase = x => { const n = Date.now(); return x.closed_at ? "done" : n < +new Date(x.starts_at) ? "plan" : n < +new Date(x.ends_at) ? "now" : "late"; };
+  /* Vijë me anë të bardhë; zona e zgjedhur te "Shfaq në hartë" ndriçohet dhe pjesa tjetër errësohet */
+  function outline(x, c, dash, into){
+    L.polygon(x.zone, {pane: "ndZone", color: "#fff", weight: 7, fill: false, interactive: false}).addTo(into);
+    return L.polygon(x.zone, {pane: "ndZone", color: c, weight: 4, dashArray: dash ? "14 9" : null, fillOpacity: focus === x.id ? 0.08 : 0.2, interactive: false}).addTo(into);
+  }
+  function unfocus(){ if (focus === null) return; focus = null; shapes(); }
   function shapes(){
     all.clearLayers(); if (!seen || f) return;
+    const good = x => Array.isArray(x.zone) && x.zone.length > 2, sel = list.find(x => x.id === focus);
+    if (sel && good(sel)) {
+      L.polygon([[[85, -179], [85, 179], [-85, 179], [-85, -179]], sel.zone], {pane: "ndDim", renderer: dimR, stroke: false, fillColor: "#0B1B2E", fillOpacity: 0.6, interactive: false}).addTo(all);
+      if (phase(sel) === "done") outline(sel, "#5A6B7D", true, all);
+    }
     list.forEach(x => {
-      const p = phase(x); if (p === "done" || !Array.isArray(x.zone) || x.zone.length < 3) return;
+      const p = phase(x); if (p === "done" || !good(x)) return;
       const s = new Date(x.starts_at), e = new Date(x.ends_at), pl = p === "plan";
-      const g = L.polygon(x.zone, {color: pl ? "#0B1B2E" : "#B42318", weight: 2, dashArray: pl ? "6 6" : null, fillOpacity: pl ? 0.1 : 0.2, interactive: false}).addTo(all);
+      const g = outline(x, pl ? "#0558FC" : "#D92D20", pl, all);
       L.marker(g.getBounds().getCenter(), {zIndexOffset: 10000, icon: L.divIcon({className: "ndlab" + (pl ? " plan" : ""), iconSize: [0, 0], html: "<span>" + (pl ? "Pa ujë më " + dF(s).slice(0, 5) + ", " + tS(s) : p === "late" ? "Pa ujë, afati kaloi" : "Pa ujë deri " + (dF(e) === dF(new Date()) ? "në " : "më " + dF(e).slice(0, 5) + ", ") + tS(e)) + "</span>"})}).addTo(all).on("click", () => open());
     });
   }
@@ -5376,6 +5389,7 @@ window.addEventListener("DOMContentLoaded", function(){
     if (pickMode && $("pickdone")) $("pickdone").click();
     if ($("msX")) $("msX").click();
     if (!f) f = {z: [], why: "Riparim tubi", own: false};
+    focus = null;
     drawing = true; ov.classList.add("hide"); document.body.classList.add("nddraw");
     if (!$("ndbar")) { const b = document.createElement("div"); b.id = "ndbar"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Vizatimi i zonës"); $("app").appendChild(b); }
     shapes(); changed();
@@ -5387,7 +5401,7 @@ window.addEventListener("DOMContentLoaded", function(){
       "<p>" + (n < 3 ? "Prekni hartën rreth zonës ku mbyllet uji. Duhen të paktën 3 pika." : "Shtoni pika të tjera ose tërhiqni katrorët për t’i ndrequr.") + "</p>" +
       '<div class="ndbt"><button type="button" class="alt" data-nd="stop">Anulo</button><button type="button" class="alt" data-nd="undo"' + (n ? "" : " disabled") + '>Zhbëj</button><button type="button" data-nd="next"' + (n < 3 ? " disabled" : "") + ">Vazhdo</button></div>";
   }
-  map.on("click", e => { if (!drawing) return; f.z.push(e.latlng); changed(); });
+  map.on("click", e => { if (!drawing) return unfocus(); f.z.push(e.latlng); changed(); });
 
   /* ---- Formulari ---- */
   function newForm(){
@@ -5503,8 +5517,7 @@ window.addEventListener("DOMContentLoaded", function(){
     const x = list.find(v => v.id === id); if (!x) return;
     if (!wide.matches) { ov.classList.add("hide"); if (stateIdx === 2) setSheet(1); }
     setTimeout(() => { map.invalidateSize(); map.fitBounds(L.latLngBounds(x.zone), {paddingTopLeft: [40, wide.matches ? 40 : 110], paddingBottomRight: [40, wide.matches ? 40 : Math.round(map.getSize().y * 0.45)], maxZoom: 17}); }, 80);
-    pre.clearLayers();
-    if (x.closed_at) { L.polygon(x.zone, {pane: "ndPane", color: "#5A6B7D", weight: 2, dashArray: "4 5", fillOpacity: 0.12, interactive: false}).addTo(pre); setTimeout(() => { if (!f) pre.clearLayers(); }, 8000); }
+    focus = id; shapes();
   }
   $("app").addEventListener("click", e => {
     const b = e.target.closest("#ndPan button,#ndbar button"); if (!b) return;
@@ -5536,16 +5549,17 @@ window.addEventListener("DOMContentLoaded", function(){
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && drawing) { drop(); drawList(); } });
   /* Kalimi te një faqe tjetër e mbyll vizatimin */
-  document.addEventListener("click", e => { if (f && e.target.closest("[data-nav]")) { drop(); ov.classList.add("hide"); } }, true);
+  document.addEventListener("click", e => { if (!e.target.closest("[data-nav]")) return; unfocus(); if (f) { drop(); ov.classList.add("hide"); } }, true);
   new MutationObserver(() => {
     const on = !ov.classList.contains("hide");
     if (document.body.classList.contains("ndon") !== on) { document.body.classList.toggle("ndon", on); setTimeout(() => map.invalidateSize(), 60); }
     if (!on && f && !drawing) drop();
+    if (!on && wide.matches) unfocus();
   }).observe(ov, {attributes: true, attributeFilter: ["class"]});
   function role(r){
     seen = !!r && r.role !== "arketare"; can = !!r && !window.pbObserver && (!!r.adm || r.role === "klient");
     btn.classList.toggle("hide", !seen);
-    if (!seen) { list = []; if (f) drop(); ov.classList.add("hide"); shapes(); } else load();
+    if (!seen) { list = []; focus = null; if (f) drop(); ov.classList.add("hide"); shapes(); } else load();
   }
   window.addEventListener("pbprofile", e => role(e.detail));
   if (window.pbRole) role(window.pbRole);
