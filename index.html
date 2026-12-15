@@ -743,6 +743,54 @@ button.abkr:hover{background:var(--blue-t)}
   .pane{display:contents}
   .leaflet-control-zoom{display:none}
 }
+/* Ndërprerja e ujit */
+#ndPan{position:fixed;top:var(--top);left:0;right:0;bottom:0;z-index:2100;background:#fff;overflow-y:auto}
+#ndPan .ndb{padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+#ndPan h3{font-size:15px;margin:20px 0 8px}
+.ndbig{display:flex;border:1px solid var(--blue-t2);background:var(--blue-t);margin-top:4px}
+.ndbig div{flex:1;padding:10px 14px;font-size:14px}
+.ndbig div+div{border-left:1px solid var(--blue-t2)}
+.ndbig b{display:block;font-size:26px;line-height:1.15}
+.ndr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-2);font-size:14px}
+.ndr b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.ndr>span{flex:none;color:var(--mut);font-size:13px}
+.ndr>span.badge{color:var(--warn);font-size:12px;margin:0}
+.ndch{display:flex;flex-wrap:wrap;gap:6px}
+.ndch button{min-height:40px;padding:0 12px;background:#fff;color:var(--ink);border:1px solid #9AA7B6;font-weight:500}
+.ndch button:hover{background:var(--foam)}
+.ndch button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.ndn{margin:10px 0 0;padding:8px 12px;font-size:13px;background:var(--amber-t);border:1px solid var(--amber-l);color:#4A3500}
+button.ndl{padding:0;min-height:36px;background:none;color:var(--blue-d);border:0}
+button.ndl:hover{background:none;text-decoration:underline}
+.ndbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ndbt>*{flex:1;min-height:44px;white-space:nowrap}
+.ndc{border:1px solid var(--line);border-left:4px solid #9AA7B6;padding:12px 14px;margin-bottom:10px}
+.ndc.now{border-left-color:var(--warn)}.ndc.late{border-left-color:var(--amber)}.ndc.plan{border-left-color:var(--blue)}
+.ndc>b{display:block;font-size:16px;overflow-wrap:anywhere}
+.ndc p{margin:4px 0 0;font-size:14px}
+#ndmsg{resize:vertical;font-size:15px;line-height:1.5}
+#ndbar{position:absolute;z-index:1150;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:12px 14px;box-shadow:0 6px 20px rgba(11,27,46,.35)}
+#ndbar b{font-size:18px}
+#ndbar p{margin:2px 0 0;font-size:13px;color:#C9D6E6}
+#ndbar .ndbt button{padding:0 8px}
+#ndbar .ndbt .alt{background:transparent;color:#fff;border-color:#4A6080}
+#ndbar .ndbt .alt:hover{background:#16304F}
+.ndpt{width:22px;height:22px;border-radius:50%;background:#B42318;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+body.ndsel .leaflet-marker-pane .pt.red span,body.ndsel .leaflet-marker-pane .pt.cut span{background:var(--blue)!important}
+.ndpin{width:18px;height:18px;background:#fff;border:3px solid #0558FC;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab}
+.ndlab span{position:absolute;transform:translate(-50%,-50%);padding:5px 9px;background:#B42318;color:#fff;font:600 12px/1.25 "IBM Plex Sans",sans-serif;white-space:nowrap;border:1px solid #fff;cursor:pointer}
+.ndlab.plan span{background:#0B1B2E}
+body.nddraw .leaflet-overlay-pane *,body.nddraw .leaflet-marker-pane *{pointer-events:none!important}
+body.nddraw #map{cursor:crosshair}
+body.nddraw .fabs,body.nddraw .top,body.nddraw .sheet,body.nddraw .pane-tgl{visibility:hidden}
+@media (min-width:1024px){
+  body.ndon.ndon{--panew:420px}
+  body.ndon .pane,body.ndon .pane-tgl{display:none!important}
+  body.nddraw .top,body.nddraw .sheet{visibility:visible}
+  #ndPan{position:absolute;top:0;left:0;right:auto;width:var(--panew);z-index:1003;border-right:1px solid var(--line)}
+  #ndPan .ndb{padding:16px 20px 28px}
+  #ndbar{left:calc(var(--panew) + 16px);right:16px;max-width:620px;margin:0 auto}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -778,6 +826,7 @@ button.abkr:hover{background:var(--blue-t)}
     <button type="button" class="ni" data-nav="staff" data-src="staffBtn"><i data-lucide="clipboard-list"></i><span>Detyrat dhe raporti i ditës</span></button>
     <button type="button" class="ni" data-nav="cash" data-src="cashBtn"><i data-lucide="wallet"></i><span>Arka ime: faturat dhe paratë</span></button>
     <button type="button" class="ni" data-nav="defects" data-src="defBtn"><i data-lucide="wrench"></i><span>Defektet e rrjetit</span></button>
+    <button type="button" class="ni" data-nav="nd" data-src="ndBtn"><i data-lucide="droplet"></i><span>Ndërprerja e ujit</span></button>
   </div>
   <div class="ng"><div class="ngt">Shërbimi i klientit</div>
     <button type="button" class="ni" data-nav="complaints" data-src="cmpBtn"><i data-lucide="message-square-warning"></i><span>Ankesat dhe kërkesat</span></button>
@@ -840,6 +889,7 @@ button.abkr:hover{background:var(--blue-t)}
       <dt>Debitorët</dt><dd>Listat nga sistemi i faturimit (Excel), sipas zonës, me shumën e borxhit për çdo kontratë.</dd>
       <dt>Detyrat dhe raporti</dt><dd>Detyrat e rolit, rregullat e sigurisë dhe raporti ditor i ndërhyrjeve (kontroll, paralajmërim, prerje, rilidhje).</dd>
       <dt>Defektet e rrjetit</dt><dd>Raportet e stafit dhe të qytetarëve për ujin dhe kanalizimet, me foto dhe status.</dd>
+      <dt>Ndërprerja e ujit</dt><dd>Zona pa ujë vizatohet në hartë. Nxjerr abonentët që preken dhe njoftimin për ta, dhe ruan historinë.</dd>
       <dt>Ankesat dhe kërkesat</dt><dd>Formulari zyrtar i shërbimit të klientit, me PDF për printim dhe ngarkim të formularit të firmosur.</dd>
       <dt>Planimetritë</dt><dd>Dokumente PDF të organizuara në dosje.</dd>
     </dl>
@@ -3659,8 +3709,8 @@ document.addEventListener("change", e => {
 /* Menyja kryesore: lidh butonat e moduleve me navigimin anësor */
 window.addEventListener("DOMContentLoaded", function(){
   const nav = $("nav"), scrim = $("navScrim"), openB = $("navOpen");
-  const PAGES = ["detail", "about", "tutPage", "signPage", "pwPage", "abonentet", "debts", "plan2", "zones2", "defects", "complaints", "report", "tasksPage", "welcome", "cashPage"];
-  const OWN = {cash: ["cashPage"], zones: ["zones2"], pw: ["pwPage"], abon: ["abonentet"], debts: ["debts"], staff: ["tasksPage", "report", "welcome"], defects: ["defects"], complaints: ["complaints"], plan: ["plan2"], about: ["about"]};
+  const PAGES = ["detail", "about", "tutPage", "signPage", "pwPage", "abonentet", "debts", "plan2", "zones2", "defects", "complaints", "report", "tasksPage", "welcome", "cashPage", "ndPan"];
+  const OWN = {cash: ["cashPage"], nd: ["ndPan"], zones: ["zones2"], pw: ["pwPage"], abon: ["abonentet"], debts: ["debts"], staff: ["tasksPage", "report", "welcome"], defects: ["defects"], complaints: ["complaints"], plan: ["plan2"], about: ["about"]};
   const items = Array.from(document.querySelectorAll("[data-nav]"));
   function drawer(on){
     nav.classList.toggle("open", on); scrim.classList.toggle("open", on);
@@ -3705,7 +3755,7 @@ window.addEventListener("DOMContentLoaded", function(){
   scrim.addEventListener("click", () => drawer(false));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { drawer(false); openB.focus(); } });
   const mo = new MutationObserver(sync);
-  PAGES.concat(["netpanel3", "pwBtn", "abonBtn", "zoneBtn", "netBtn3", "debtBtn", "staffBtn", "defBtn", "cmpBtn", "planBtn2", "infoBtn", "cashBtn"]).forEach(id => { const e = $(id); if (e) mo.observe(e, {attributes: true, attributeFilter: ["class"]}); });
+  PAGES.concat(["netpanel3", "pwBtn", "abonBtn", "zoneBtn", "netBtn3", "debtBtn", "staffBtn", "defBtn", "cmpBtn", "planBtn2", "infoBtn", "cashBtn", "ndBtn"]).forEach(id => { const e = $(id); if (e) mo.observe(e, {attributes: true, attributeFilter: ["class"]}); });
   mo.observe(document.body, {attributes: true, attributeFilter: ["class"]});
   function who(){
     const p = window.pbProf, r = window.pbRole;
@@ -5251,6 +5301,252 @@ window.addEventListener("DOMContentLoaded", function(){
   box.addEventListener("click", e => { const b = e.target.closest("[data-abk]"); if (b) pick(hits[+b.getAttribute("data-abk")]); });
   wide.addEventListener("change", draw);
   sb.auth.onAuthStateChange((_e, s) => { if (!s) { reg = null; $("q").value = ""; draw(); } });
+})();
+</script>
+<script>
+/* Ndërprerja e ujit: zona vizatohet në hartë, programi nxjerr abonentët që preken dhe shkruan njoftimin.
+   Shënojnë administratori dhe shërbimi i klientit; të tjerët vetëm shohin. Lejet: sql/nderprerjet.sql */
+(function(){
+  const ov = document.createElement("section"); ov.id = "ndPan"; ov.className = "hide"; ov.setAttribute("aria-label", "Ndërprerja e ujit"); $("app").appendChild(ov);
+  const btn = document.createElement("button"); btn.type = "button"; btn.id = "ndBtn"; btn.className = "hide"; btn.setAttribute("aria-label", "Ndërprerja e ujit");
+  btn.innerHTML = '<i data-lucide="droplet"></i>'; $("infoBtn").before(btn); icons();
+  map.createPane("ndPane").style.zIndex = 620; map.createPane("ndPins").style.zIndex = 645;
+  const wide = window.matchMedia("(min-width:1024px)"), all = L.layerGroup().addTo(map), pre = L.layerGroup().addTo(map);
+  const WHY = {"Riparim tubi": "për riparim tubi", "Mirëmbajtje": "për mirëmbajtje të rrjetit", "Defekt": "për shkak të një defekti në rrjet"};
+  const FIRST = ["Shkollë", "Qendër shëndetësore"];
+  let list = [], err = "", can = false, seen = false, drawing = false, view = "list", f = null, hit = null, full = false, busy = false, asked = null;
+  const two = n => String(n).padStart(2, "0");
+  const dS = d => d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()), tS = d => two(d.getHours()) + ":" + two(d.getMinutes());
+  const dF = d => two(d.getDate()) + "." + two(d.getMonth() + 1) + "." + d.getFullYear();
+  const cnt = (n, a, b) => n + " " + (n === 1 ? a : b);
+  const atr = s => esc(s).replace(/"/g, "&quot;");
+  const span = (a, b) => dF(a) === dF(b) ? dF(a) + ", ora " + tS(a) + "–" + tS(b) : dF(a) + " ora " + tS(a) + " – " + dF(b) + " ora " + tS(b);
+
+  /* ---- Kush preket ---- */
+  function inside(p, z){
+    let c = false;
+    for (let i = 0, j = z.length - 1; i < z.length; j = i++)
+      if ((z[i].lng > p.lng) !== (z[j].lng > p.lng) && p.lat < (z[j].lat - z[i].lat) * (p.lng - z[i].lng) / (z[j].lng - z[i].lng) + z[i].lat) c = !c;
+    return c;
+  }
+  const key = c => String(c || "").replace(/\s/g, "").replace(/^0+/, "");
+  function people(b){
+    const s = (b._subArr || []).map(x => ({n: x.full_name || "", a: x.apartment || "", c: x.contract_no || "", t: x.phone || ""}));
+    if (b.contract_no && !s.some(x => key(x.c) === key(b.contract_no))) s.unshift({n: b.name, a: "", c: b.contract_no, t: b.phone || ""});
+    if (!s.length && !isMultiPoint(b) && !cats(b).some(c => MAIN[c] === "Kolektor")) s.push({n: b.name, a: "", c: "", t: b.phone || ""});
+    return s;
+  }
+  function calc(){
+    const pts = f.z.length < 3 ? [] : allRows.filter(b => b.lat != null && inside(b, f.z));
+    const r = pts.map(b => ({b, s: people(b), first: cats(b).some(c => FIRST.indexOf(c) >= 0)}));
+    r.sort((x, y) => (y.first - x.first) || (y.s.length - x.s.length) || String(x.b.name).localeCompare(String(y.b.name), "sq"));
+    hit = {r, pts: r.length, subs: r.reduce((n, x) => n + x.s.length, 0), none: r.filter(x => !x.s.length && isMultiPoint(x.b)).length};
+  }
+
+  /* ---- Harta ---- */
+  const icn = (c, s) => L.divIcon({className: "", html: '<div class="' + c + '"></div>', iconSize: [s, s]});
+  function preview(){
+    pre.clearLayers(); document.body.classList.toggle("ndsel", !!f); if (!f) return;
+    const z = f.z, o = {pane: "ndPane", color: "#0558FC", weight: 3, fillOpacity: 0.22, interactive: false};
+    const poly = z.length > 1 ? (z.length > 2 ? L.polygon(z, o) : L.polyline(z, o)).addTo(pre) : null;
+    hit.r.forEach(x => L.marker([x.b.lat, x.b.lng], {pane: "ndPane", interactive: false, keyboard: false, icon: icn("ndpt", 22)}).addTo(pre));
+    z.forEach((ll, i) => {
+      const m = L.marker(ll, {pane: "ndPins", draggable: true, icon: icn("ndpin", 18)}).addTo(pre);
+      m.on("drag", e => { z[i] = e.target.getLatLng(); if (poly) poly.setLatLngs(z); });
+      m.on("dragend", changed);
+    });
+  }
+  function changed(){ calc(); preview(); if (drawing) bar(); else if (view === "form") who(); }
+  const phase = x => { const n = Date.now(); return x.closed_at ? "done" : n < +new Date(x.starts_at) ? "plan" : n < +new Date(x.ends_at) ? "now" : "late"; };
+  function shapes(){
+    all.clearLayers(); if (!seen || f) return;
+    list.forEach(x => {
+      const p = phase(x); if (p === "done" || !Array.isArray(x.zone) || x.zone.length < 3) return;
+      const s = new Date(x.starts_at), e = new Date(x.ends_at), pl = p === "plan";
+      const g = L.polygon(x.zone, {color: pl ? "#0B1B2E" : "#B42318", weight: 2, dashArray: pl ? "6 6" : null, fillOpacity: pl ? 0.1 : 0.2, interactive: false}).addTo(all);
+      L.marker(g.getBounds().getCenter(), {zIndexOffset: 10000, icon: L.divIcon({className: "ndlab" + (pl ? " plan" : ""), iconSize: [0, 0], html: "<span>" + (pl ? "Pa ujë më " + dF(s).slice(0, 5) + ", " + tS(s) : p === "late" ? "Pa ujë, afati kaloi" : "Pa ujë deri " + (dF(e) === dF(new Date()) ? "në " : "më " + dF(e).slice(0, 5) + ", ") + tS(e)) + "</span>"})}).addTo(all).on("click", () => open());
+    });
+  }
+
+  /* ---- Vizatimi ---- */
+  function startDraw(){
+    if (pickMode && $("pickdone")) $("pickdone").click();
+    if ($("msX")) $("msX").click();
+    if (!f) f = {z: [], why: "Riparim tubi", own: false};
+    drawing = true; ov.classList.add("hide"); document.body.classList.add("nddraw");
+    if (!$("ndbar")) { const b = document.createElement("div"); b.id = "ndbar"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Vizatimi i zonës"); $("app").appendChild(b); }
+    shapes(); changed();
+  }
+  function endDraw(){ drawing = false; document.body.classList.remove("nddraw"); const b = $("ndbar"); if (b) b.remove(); }
+  function bar(){
+    const n = f.z.length;
+    $("ndbar").innerHTML = (n < 3 ? "<b>Vizato zonën pa ujë</b>" : "<b>" + cnt(hit.subs, "abonent", "abonentë") + "</b> në " + cnt(hit.pts, "pikë", "pika")) +
+      "<p>" + (n < 3 ? "Prekni hartën rreth zonës ku mbyllet uji. Duhen të paktën 3 pika." : "Shtoni pika të tjera ose tërhiqni katrorët për t’i ndrequr.") + "</p>" +
+      '<div class="ndbt"><button type="button" class="alt" data-nd="stop">Anulo</button><button type="button" class="alt" data-nd="undo"' + (n ? "" : " disabled") + '>Zhbëj</button><button type="button" data-nd="next"' + (n < 3 ? " disabled" : "") + ">Vazhdo</button></div>";
+  }
+  map.on("click", e => { if (!drawing) return; f.z.push(e.latlng); changed(); });
+
+  /* ---- Formulari ---- */
+  function newForm(){
+    const d = new Date(Date.now() + 864e5), zs = {};
+    hit.r.forEach(x => { const n = window.pbZoneName ? window.pbZoneName(x.b.zone_id) : ""; if (n) zs[n] = (zs[n] || 0) + 1; });
+    const z = Object.keys(zs).sort((a, b) => zs[b] - zs[a])[0] || "";
+    Object.assign(f, {day: dS(d), a: "09:00", b: "13:00", place: z, other: "", msg: "", own: false, ready: true});
+  }
+  function times(){
+    if (!f.day || !f.a || !f.b) return null;
+    const s = new Date(f.day + "T" + f.a), e = new Date(f.day + "T" + f.b);
+    if (isNaN(s) || isNaN(e)) return null;
+    if (e <= s) e.setDate(e.getDate() + 1);
+    return {s, e};
+  }
+  function text(){
+    const t = times(); if (!t) return "";
+    const same = dF(t.s) === dF(t.e), o = f.other.trim();
+    return "Njoftim: më " + dF(t.s) + ", nga ora " + tS(t.s) + " deri " + (same ? "në " : "më " + dF(t.e) + ", ora ") + tS(t.e) + ", do të ndërpritet uji në: " + (f.place.trim() || "…") +
+      (f.why === "Tjetër" ? "." + (o ? " Arsyeja: " + o.replace(/\.$/, "") + "." : "") : ", " + WHY[f.why] + ".") + " Ju kërkojmë mirëkuptim.\n\nUjësjellës Kanalizime sh.a., Njësia Përmet";
+  }
+  function syncMsg(){
+    if (!f.own) { f.msg = text(); $("ndmsg").value = f.msg; }
+    $("ndAuto").classList.toggle("hide", !f.own);
+    const t = times(); $("ndNext").textContent = t && dF(t.s) !== dF(t.e) ? "Mbaron ditën tjetër, më " + dF(t.e) + "." : "";
+  }
+  function who(){
+    const el = $("ndWho"); if (!el) return;
+    const r = full ? hit.r : hit.r.slice(0, 4);
+    el.innerHTML = '<div class="ndbig"><div><b>' + hit.subs + "</b>" + (hit.subs === 1 ? "abonent" : "abonentë") + "</div><div><b>" + hit.pts + "</b>" + (hit.pts === 1 ? "pikë në hartë" : "pika në hartë") + "</div></div>" +
+      r.map(x => '<div class="ndr"><b>' + esc(x.b.name) + "</b>" + (x.first ? '<span class="badge red">Njoftohet e para</span>' : "<span>" + (x.s.length ? cnt(x.s.length, "abonent", "abonentë") : "pa abonentë") + "</span>") + "</div>").join("") +
+      (hit.pts ? '<div class="ndr" style="border:0;padding:4px 0 0">' + (hit.pts > 4 ? '<button type="button" class="ndl" data-nd="full">' + (full ? "Shfaq më pak" : "Shiko të gjithë listën") + "</button>" : "<span></span>") + '<button type="button" class="ndl" data-nd="xls">Shkarko në Excel</button></div>' : "") +
+      '<p class="ndn">Në hartë, të kuqe janë pikat që mbeten pa ujë. Numërohen vetëm abonentët që kanë pikë në hartë.' + (hit.none ? " " + (hit.none === 1 ? "1 pikë e përbashkët brenda zonës nuk ka" : hit.none + " pika të përbashkëta brenda zonës nuk kanë") + " abonentë të regjistruar." : "") + "</p>";
+  }
+  function head(t, b){ return '<div class="dhead"><button type="button" data-nd="' + b + '"><i data-lucide="' + (b === "close" ? "x" : "arrow-left") + '"></i> ' + (b === "close" ? "Mbyll" : "Mbrapa") + "</button><b>" + t + "</b></div>"; }
+  function form(){
+    view = "form"; full = false; if (!f.ready) newForm();
+    const L0 = ' style="margin-top:0"';
+    ov.innerHTML = head("Ndërprerje e re", "redraw") + '<div class="ndb">' +
+      '<h3 style="margin-top:0">Koha</h3><div class="row3"><div><label for="ndDay"' + L0 + '>Data</label><input type="date" id="ndDay" value="' + atr(f.day) + '"></div><div><label for="ndA"' + L0 + '>Nga ora</label><input type="time" id="ndA" value="' + atr(f.a) + '"></div><div><label for="ndB"' + L0 + '>Deri në</label><input type="time" id="ndB" value="' + atr(f.b) + '"></div></div><p class="meta" id="ndNext" style="margin:4px 0 0"></p>' +
+      '<h3>Arsyeja</h3><div class="ndch" role="group" aria-label="Arsyeja">' + Object.keys(WHY).concat("Tjetër").map(w => '<button type="button" data-ndw="' + w + '" aria-pressed="' + (w === f.why) + '" class="' + (w === f.why ? "on" : "") + '">' + w + "</button>").join("") + "</div>" +
+      '<input id="ndOther" class="' + (f.why === "Tjetër" ? "" : "hide") + '" maxlength="100" placeholder="Shkruani arsyen" aria-label="Arsyeja tjetër" style="margin-top:8px" value="' + atr(f.other) + '">' +
+      '<h3>Vendi</h3><input id="ndPlace" maxlength="120" aria-label="Vendi" placeholder="p.sh. Lagjja Kodër dhe rruga e Urës" value="' + atr(f.place) + '">' +
+      '<h3>Kush preket</h3><div id="ndWho"></div><button type="button" class="ndl" data-nd="redraw">Ndrysho zonën në hartë</button>' +
+      '<h3>Njoftimi</h3><textarea id="ndmsg" rows="7" maxlength="900" aria-label="Teksti i njoftimit"></textarea><button type="button" class="ndl hide" id="ndAuto" data-nd="auto">Rikthe tekstin automatik</button>' +
+      '<div class="ndbt"><button type="button" class="alt" data-nd="copy">Kopjo</button><button type="button" class="alt" data-nd="wa">WhatsApp</button></div>' +
+      '<p class="msg" id="ndNote" role="status"></p><div class="ndbt"><button type="button" data-nd="save"><i data-lucide="check"></i> Ruaj ndërprerjen</button></div></div>';
+    $("ndmsg").value = f.msg; who(); syncMsg(); show(); ov.scrollTop = 0;
+  }
+  function card(x){
+    const p = phase(x), s = new Date(x.starts_at), e = new Date(x.ends_at), c = x.closed_at && new Date(x.closed_at);
+    const T = {now: ["Pa ujë tani", "red"], late: ["Afati kaloi", "pay-ne_pritje"], plan: ["E planifikuar", "st-ne_pune"], done: x.cancelled ? ["E anuluar", ""] : ["Uji u kthye", "st-rregulluar"]}[p];
+    return '<div class="ndc ' + p + '"><b>' + esc(x.place) + '</b><span class="badge ' + T[1] + '">' + T[0] + "</span><p>" + span(s, e) + '</p><p class="meta">' + esc(x.reason) + " · " + cnt(x.subs, "abonent", "abonentë") + " · shënoi " + esc(x.by_name || "") + "</p>" +
+      (c ? '<p class="meta">' + (x.cancelled ? "U anulua më " : "Uji u kthye më ") + dF(c) + ", ora " + tS(c) + " · " + esc(x.closed_by || "") + "</p>" : "") +
+      '<div class="ndbt"><button type="button" class="alt" data-ndgo="' + x.id + '">Shfaq në hartë</button>' + (p === "done" ? "" : '<button type="button" class="alt" data-ndcp="' + x.id + '">Kopjo njoftimin</button>') + "</div>" +
+      (p !== "done" && can ? '<div class="ndbt">' + (p === "plan" ? '<button type="button" class="red" data-ndend="' + x.id + '" data-c="1">' + (asked === x.id ? "Konfirmo anulimin" : "Anulo ndërprerjen") + "</button>" : '<button type="button" data-ndend="' + x.id + '">' + (asked === x.id ? "Konfirmo: uji u kthye" : "Uji u kthye") + "</button>") + "</div>" : "") + "</div>";
+  }
+  function drawList(){
+    view = "list";
+    const op = list.filter(x => !x.closed_at).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)), dn = list.filter(x => x.closed_at).slice(0, 50);
+    ov.innerHTML = head("Ndërprerja e ujit", "close") + '<div class="ndb">' + (can ? '<div class="ndbt" style="margin-top:0"><button type="button" data-nd="new"><i data-lucide="plus"></i> Shëno ndërprerje</button></div>' : "") +
+      '<p class="msg' + (err ? " err" : "") + '" id="ndNote" role="status">' + esc(err) + "</p>" +
+      '<h3 style="margin-top:8px">Tani dhe në vijim</h3>' + (op.length ? op.map(card).join("") : '<p class="meta">Nuk ka asnjë ndërprerje.</p>') +
+      (dn.length ? "<h3>Historia</h3>" + dn.map(card).join("") : "") + "</div>";
+    show();
+  }
+  function show(){ icons(); ov.classList.remove("hide"); }
+  function drop(){ endDraw(); f = null; hit = null; view = "list"; pre.clearLayers(); document.body.classList.remove("ndsel"); shapes(); }
+  function open(){ if (f) drop(); asked = null; drawList(); load(); }
+  btn.onclick = open;
+
+  /* ---- Të dhënat ---- */
+  async function load(){
+    if (!seen) return;
+    const {data, error} = await sb.from("nderprerjet").select("*").order("starts_at", {ascending: false}).limit(300);
+    if (!seen) return;
+    err = error ? (/does not exist|schema cache|find the table/i.test(error.message || "") ? "Mungon tabela. Ekzekutoni sql/nderprerjet.sql te Supabase." : "Ndërprerjet nuk u lexuan. Kontrolloni internetin.") : "";
+    if (!error) list = data || [];
+    shapes(); if (view === "list" && !f && !ov.classList.contains("hide")) { const y = ov.scrollTop; drawList(); ov.scrollTop = y; }
+  }
+  const note = (t, bad) => { const m = $("ndNote"); if (m) { m.textContent = t; m.className = "msg" + (bad ? " err" : ""); m.scrollIntoView({block: "nearest"}); } };
+  async function copy(t){
+    try { await navigator.clipboard.writeText(t); note("Njoftimi u kopjua."); }
+    catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); const ok = document.execCommand("copy"); a.remove(); note(ok ? "Njoftimi u kopjua." : "Nuk u kopjua. Zgjidhni tekstin me dorë.", !ok); }
+  }
+  async function save(){
+    if (busy) return;
+    const t = times(), why = f.why === "Tjetër" ? f.other.trim() : f.why;
+    if (!t) return note("Plotësoni datën dhe orët.", true);
+    if (!why) { note("Shkruani arsyen.", true); return $("ndOther").focus(); }
+    if (!f.place.trim()) { note("Shkruani vendin.", true); return $("ndPlace").focus(); }
+    if (+t.e < Date.now()) return note("Kjo kohë ka kaluar. Ndryshoni datën ose orën.", true);
+    busy = true; note("Duke ruajtur…");
+    let error; try { ({error} = await sb.rpc("nd_shto", {p_starts: t.s.toISOString(), p_ends: t.e.toISOString(), p_reason: why, p_place: f.place.trim(), p_msg: f.msg, p_zone: f.z.map(l => [+l.lat.toFixed(6), +l.lng.toFixed(6)]), p_points: hit.pts, p_subs: hit.subs})); } catch (e) { error = e; }
+    busy = false;
+    if (error) return note(/schema cache|find the function/i.test(error.message || "") ? "Nuk u ruajt. Ekzekutoni sql/nderprerjet.sql te Supabase." : "Nuk u ruajt: " + (error.message || "kontrolloni internetin"), true);
+    if (f) drop();
+    drawList(); await load(); note("Ndërprerja u ruajt.");
+  }
+  async function end(id, c){
+    if (asked !== id) { asked = id; const y = ov.scrollTop; drawList(); ov.scrollTop = y; return; }
+    if (busy) return; busy = true;
+    let error; try { ({error} = await sb.rpc("nd_mbyll", {p_id: id, p_anulo: c})); } catch (e) { error = e; }
+    busy = false; asked = null; await load(); drawList(); note(error ? "Nuk u krye: " + (error.message || "kontrolloni internetin") : c ? "Ndërprerja u anulua." : "U shënua që uji u kthye.", !!error);
+  }
+  function xls(){
+    const out = [];
+    hit.r.forEach(x => (x.s.length ? x.s : [{n: "", a: "", c: "", t: ""}]).forEach(s => out.push({"Pika": x.b.name, "Abonenti": s.n, "Apartamenti": s.a, "Kontrata": s.c, "Telefoni": s.t, "Njoftohet e para": x.first ? "Po" : ""})));
+    const ws = XLSX.utils.json_to_sheet(out), wb = XLSX.utils.book_new(); ws["!cols"] = [30, 28, 18, 14, 16, 16].map(w => ({wch: w}));
+    XLSX.utils.book_append_sheet(wb, ws, "Preken"); XLSX.writeFile(wb, "nderprerja_" + f.day + ".xlsx");
+  }
+  function go(id){
+    const x = list.find(v => v.id === id); if (!x) return;
+    if (!wide.matches) { ov.classList.add("hide"); if (stateIdx === 2) setSheet(1); }
+    setTimeout(() => { map.invalidateSize(); map.fitBounds(L.latLngBounds(x.zone), {paddingTopLeft: [40, wide.matches ? 40 : 110], paddingBottomRight: [40, wide.matches ? 40 : Math.round(map.getSize().y * 0.45)], maxZoom: 17}); }, 80);
+    pre.clearLayers();
+    if (x.closed_at) { L.polygon(x.zone, {pane: "ndPane", color: "#5A6B7D", weight: 2, dashArray: "4 5", fillOpacity: 0.12, interactive: false}).addTo(pre); setTimeout(() => { if (!f) pre.clearLayers(); }, 8000); }
+  }
+  $("app").addEventListener("click", e => {
+    const b = e.target.closest("#ndPan button,#ndbar button"); if (!b) return;
+    const k = b.getAttribute("data-nd"), n = a => +b.getAttribute(a);
+    if (b.hasAttribute("data-ndw")) {
+      f.why = b.getAttribute("data-ndw");
+      ov.querySelectorAll("[data-ndw]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      $("ndOther").classList.toggle("hide", f.why !== "Tjetër"); syncMsg(); if (f.why === "Tjetër") $("ndOther").focus();
+    }
+    else if (b.hasAttribute("data-ndgo")) go(n("data-ndgo"));
+    else if (b.hasAttribute("data-ndcp")) { const x = list.find(v => v.id === n("data-ndcp")); if (x) copy(x.msg || ""); }
+    else if (b.hasAttribute("data-ndend")) end(n("data-ndend"), b.hasAttribute("data-c"));
+    else if (k === "new" || k === "redraw") startDraw();
+    else if (k === "undo") { f.z.pop(); changed(); }
+    else if (k === "next") { endDraw(); form(); }
+    else if (k === "stop") { drop(); drawList(); }
+    else if (k === "close") ov.classList.add("hide");
+    else if (k === "full") { full = !full; who(); }
+    else if (k === "xls") xls();
+    else if (k === "auto") { f.own = false; syncMsg(); }
+    else if (k === "copy") copy(f.msg);
+    else if (k === "wa") window.open("https://wa.me/?text=" + encodeURIComponent(f.msg), "_blank", "noopener");
+    else if (k === "save") save();
+  });
+  ov.addEventListener("input", e => {
+    const m = {ndDay: "day", ndA: "a", ndB: "b", ndPlace: "place", ndOther: "other"}[e.target.id];
+    if (m) { f[m] = e.target.value; syncMsg(); }
+    else if (e.target.id === "ndmsg") { f.msg = e.target.value; f.own = true; syncMsg(); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && drawing) { drop(); drawList(); } });
+  /* Kalimi te një faqe tjetër e mbyll vizatimin */
+  document.addEventListener("click", e => { if (f && e.target.closest("[data-nav]")) { drop(); ov.classList.add("hide"); } }, true);
+  new MutationObserver(() => {
+    const on = !ov.classList.contains("hide");
+    if (document.body.classList.contains("ndon") !== on) { document.body.classList.toggle("ndon", on); setTimeout(() => map.invalidateSize(), 60); }
+    if (!on && f && !drawing) drop();
+  }).observe(ov, {attributes: true, attributeFilter: ["class"]});
+  function role(r){
+    seen = !!r && r.role !== "arketare"; can = !!r && !window.pbObserver && (!!r.adm || r.role === "klient");
+    btn.classList.toggle("hide", !seen);
+    if (!seen) { list = []; if (f) drop(); ov.classList.add("hide"); shapes(); } else load();
+  }
+  window.addEventListener("pbprofile", e => role(e.detail));
+  if (window.pbRole) role(window.pbRole);
+  setInterval(() => { if (seen && !document.hidden && !busy && !f && asked === null) load(); }, 180000);
 })();
 </script>
 </body>
