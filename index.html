@@ -231,6 +231,29 @@ body:not(.in) .appbar,body:not(.in) .nav,body:not(.in) .nav-scrim{display:none}
 .rd{width:20px;height:20px;border-radius:50%;border:2px solid #8794A3;flex:none}
 .zr.on{border-color:var(--blue);background:var(--blue-t)}
 .zr.on .rd{border:6px solid var(--blue)}
+/* Zonat majtas, lexuesit djathtas; në telefon kalohet me dy butona */
+#zones2 .dp{max-width:1180px}
+.lxtabs{margin:0 0 16px}
+.lxh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;margin-bottom:8px}
+.lxh b{font-size:16px}
+.lxc{border:1px solid var(--line);background:#fff;padding:12px;margin-bottom:8px}
+.lxt{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.lxt b{display:block;overflow-wrap:anywhere}
+.lxt .pfa{flex:none}
+.lxt button{min-height:36px;padding:0 10px;font-size:13px}
+.lxtel{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-weight:600}
+.lxtel svg{width:16px;height:16px}
+.lxz{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.lxz span{background:var(--blue-t);border:1px solid var(--blue-t2);padding:2px 8px;font-size:13px}
+.lxg{margin:10px 0 4px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.lxk{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px}
+.lxk label{display:flex;align-items:center;gap:8px;min-height:42px;margin:0;padding:6px 10px;border:1px solid var(--line);background:#fff;font-weight:400;cursor:pointer}
+.lxk label:has(input:checked){border-color:var(--blue);background:var(--blue-t)}
+.lxk small{display:block;color:var(--ink-2);font-size:12px}
+#lxFill{min-height:42px;padding:8px 10px;border:1px solid var(--line);background:var(--foam);color:var(--ink-2);font-size:15px;overflow-wrap:anywhere}
+#lxFill.ok{border-color:var(--blue);background:var(--blue-t);color:var(--ink)}
+@media (max-width:899px){.lxcols[data-v="z"] .lxr,.lxcols[data-v="l"] .lxl{display:none}}
+@media (min-width:900px){.lxtabs{display:none}.lxcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}}
 
 /* Welcome */
 #welcome{z-index:2600!important;top:var(--top)!important;left:var(--navw)!important;background:rgba(11,27,46,.5)!important}
@@ -815,7 +838,7 @@ body.nddraw .fabs,body.nddraw .top,body.nddraw .sheet,body.nddraw .pane-tgl{visi
   </div>
   <div class="ng"><div class="ngt">Harta</div>
     <button type="button" class="ni" data-nav="map"><i data-lucide="map"></i><span>Harta e pikave</span></button>
-    <button type="button" class="ni" data-nav="zones" data-src="zoneBtn"><i data-lucide="map-pinned"></i><span>Zonat: qyteti dhe fshatrat</span></button>
+    <button type="button" class="ni" data-nav="zones" data-src="zoneBtn"><i data-lucide="map-pinned"></i><span>Zonat - Lexuesit</span></button>
     <button type="button" class="ni" data-nav="net" data-src="netBtn3"><i data-lucide="route"></i><span>Rrjeti i tubave</span></button>
   </div>
   <div class="ng"><div class="ngt">Abonentët</div>
@@ -884,7 +907,7 @@ body.nddraw .fabs,body.nddraw .top,body.nddraw .sheet,body.nddraw .pane-tgl{visi
     <h3>Modulet</h3>
     <dl class="dl">
       <dt>Harta e pikave</dt><dd>Kërkim sipas emrit, kontratës ose abonentit. Filtër sipas kategorisë, debitorëve dhe të prerëve. Udhëzim rruge deri te pika.</dd>
-      <dt>Zonat</dt><dd>Qyteti dhe fshatrat. Filtron hartën dhe listën sipas zonës.</dd>
+      <dt>Zonat - Lexuesit</dt><dd>Qyteti dhe fshatrat, me lexuesin e secilës zonë dhe telefonin e tij. Filtron hartën dhe listën sipas zonës; te pika lexuesi plotësohet vetë.</dd>
       <dt>Rrjeti i tubave</dt><dd>Shfaq tubat në hartë me legjendë.</dd>
       <dt>Debitorët</dt><dd>Listat nga sistemi i faturimit (Excel), sipas zonës, me shumën e borxhit për çdo kontratë.</dd>
       <dt>Detyrat dhe raporti</dt><dd>Detyrat e rolit, rregullat e sigurisë dhe raporti ditor i ndërhyrjeve (kontroll, paralajmërim, prerje, rilidhje).</dd>
@@ -2549,11 +2572,11 @@ icons();
 </script>
 <script>
 (function(){
-  let zones = [], activeZone = null, staff = false, kind = "qytet";
+  let zones = [], activeZone = null, staff = false, kind = "qytet", lex = [], lxOk = false, lxEd = null;
   const zname = id => { const z = zones.find(x => x.id === id); return z ? z.name : ""; };
   window.pbZoneName = zname;
   const btn = document.createElement("button");
-  btn.type = "button"; btn.id = "zoneBtn"; btn.setAttribute("aria-label", "Zonat");
+  btn.type = "button"; btn.id = "zoneBtn"; btn.setAttribute("aria-label", "Zonat - Lexuesit");
   btn.innerHTML = '<i data-lucide="map-pinned"></i>';
   $("infoBtn").before(btn);
   const bar = document.createElement("div");
@@ -2563,8 +2586,10 @@ icons();
   const ov = document.createElement("div");
   ov.id = "zones2"; ov.className = "hide";
   ov.innerHTML =
-    '<div class="dhead"><button id="zBack" type="button"><i data-lucide="arrow-left"></i> Mbrapa</button><b>Zonat</b></div>' +
-    '<div class="dp"><b>Zgjidh zonën</b>' +
+    '<div class="dhead"><button id="zBack" type="button"><i data-lucide="arrow-left"></i> Mbrapa</button><b>Zonat - Lexuesit</b></div>' +
+    '<div class="dp"><div class="zk lxtabs"><button type="button" class="zkb" data-lxv="z"><i data-lucide="map-pinned"></i>Zonat</button>' +
+    '<button type="button" class="zkb" data-lxv="l"><i data-lucide="users"></i>Lexuesit</button></div>' +
+    '<div class="lxcols" id="lxCols" data-v="z"><div class="lxl"><div class="lxh"><b>Zonat</b></div>' +
     '<div class="zk"><button type="button" class="zkb" data-zk="qytet"><i data-lucide="building-2"></i>Qyteti</button>' +
     '<button type="button" class="zkb" data-zk="fshat"><i data-lucide="house"></i>Fshatrat</button></div>' +
     '<b id="zPickT">Zgjidh fshatin</b><div id="zPick" style="margin-top:8px"></div>' +
@@ -2572,14 +2597,17 @@ icons();
     '<input id="zName" maxlength="60" placeholder="Emri (p.sh. Qilarisht)" style="flex:1;min-width:140px">' +
     '<select id="zKind" style="width:auto"><option value="fshat">Fshat</option><option value="qytet">Qytet</option></select>' +
     '<button id="zNew" type="button">Krijo</button></div></div>' +
-    '<p class="msg" id="zMsg"></p></div>';
+    '<p class="msg" id="zMsg"></p></div>' +
+    '<div class="lxr"><div class="lxh"><b>Lexuesit</b><button type="button" class="hide" id="lxNew"><i data-lucide="user-plus"></i> Shto lexues</button></div>' +
+    '<div id="lxForm"></div><p class="msg" id="lxMsg"></p><div id="lxList"></div></div></div></div>';
   document.body.appendChild(ov);
   /* Zona zgjidhet e para; kodi i pikës (PB-Zona-0001) plotësohet vetë me numrin e lirë më të afërt */
   $("ftitle").insertAdjacentHTML("afterend", '<div class="row"><div><div class="zlbl"><label for="zSel">Zona</label><button type="button" class="zadd" id="zAddBtn" aria-expanded="false"><i data-lucide="plus"></i> Zonë e re</button></div><select id="zSel"></select></div>' +
     '<div><label for="pcode">Kodi i pikës</label><input id="pcode" maxlength="40" autocomplete="off" spellcheck="false"></div></div>' +
     '<div class="zinl hide" id="zInl"><b>Zonë e re</b><div class="zrow"><input id="zInlName" maxlength="60" placeholder="Emri i lagjes ose fshatit"><select id="zInlKind"><option value="qytet">Qytet / lagje</option><option value="fshat">Fshat</option></select></div>' +
     '<div class="zrow"><button type="button" id="zInlGo"><i data-lucide="check"></i> Krijo dhe zgjidh</button><button type="button" class="alt" id="zInlX">Anulo</button></div><p class="msg" id="zInlMsg"></p></div>' +
-    '<p class="meta" id="pcodeHint" style="margin:4px 0 0"></p>');
+    '<p class="meta" id="pcodeHint" style="margin:4px 0 0"></p>' +
+    '<div class="hide" id="lxRow"><label>Lexuesi i zonës (plotësohet vetë)</label><div id="lxFill" aria-live="polite"></div></div>');
   /* Zonë e re pa dalë nga forma e pikës: krijohet, zgjidhet dhe kodi plotësohet; pjesa tjetër e formës mbetet siç është */
   function zInl(on){ $("zInl").classList.toggle("hide", !on); $("zAddBtn").setAttribute("aria-expanded", on ? "true" : "false"); say("zInlMsg", ""); if (on) { $("zInlName").value = ""; $("zInlName").focus(); } }
   $("zAddBtn").onclick = () => zInl($("zInl").classList.contains("hide"));
@@ -2624,6 +2652,7 @@ icons();
     return {ok: true, code};
   }
   function cauto(){ if (!codeAuto) return; $("pcode").value = cnearest(cprefix(), 0); ccheck(); }
+  $("zSel").addEventListener("change", () => lxFillForm());
   $("zSel").addEventListener("change", () => { const cur = $("pcode").value.trim(); if (!cur || codeAuto || !cur.toUpperCase().startsWith(cprefix().toUpperCase())) { codeAuto = true; cauto(); } else ccheck(); });
   $("pcode").addEventListener("input", () => { codeAuto = false; ccheck(); });
   $("pcodeHint").addEventListener("click", e => { const b = e.target.closest("[data-usecode]"); if (b) { $("pcode").value = b.getAttribute("data-usecode"); ccheck(); } });
@@ -2635,9 +2664,64 @@ icons();
     $("zSel").innerHTML = '<option value="">Pa zonë</option><optgroup label="Qyteti">' + o("qytet") + '</optgroup><optgroup label="Fshatrat">' + o("fshat") + "</optgroup>";
   }
   async function loadZones(){
-    const [z, u] = await Promise.all([sb.from("zones").select("*").order("name"), pbAccess(me.id)]);
-    zones = z.error ? [] : z.data; staff = !!(u.data && u.data.length); fillSel();
+    const [z, u, l] = await Promise.all([sb.from("zones").select("*").order("name"), pbAccess(me.id), sb.from("lexuesit").select("id,emri,telefoni").order("emri")]);
+    zones = z.error ? [] : z.data; staff = !!(u.data && u.data.length);
+    lxOk = !l.error; lex = l.error ? [] : (l.data || []);
+    fillSel(); lxFillForm();
   }
+  /* Lexuesit: lidhen me zonën (zones.lexues_id), jo me pikën. Kur ndërrohet lexuesi, ndryshon te të gjitha pikat e zonës. */
+  const lxCan = () => staff && !window.pbObserver;
+  const lxOfZone = id => { const z = zones.find(x => x.id === id); return z && z.lexues_id ? lex.find(x => x.id === z.lexues_id) || null : null; };
+  window.pbLexues = lxOfZone;
+  const lxTel = t => t ? '<a class="lxtel" href="tel:' + esc(t.replace(/[^\d+]/g, "")) + '"><i data-lucide="phone"></i> ' + esc(t) + "</a>" : "";
+  function lxFillForm(){
+    $("lxRow").classList.toggle("hide", !lxOk);
+    const v = $("zSel").value, l = v ? lxOfZone(+v) : null, f = $("lxFill");
+    f.classList.toggle("ok", !!l);
+    f.textContent = !v ? "Zgjidhni zonën" : l ? l.emri + (l.telefoni ? " · " + l.telefoni : "") : "Kjo zonë nuk ka lexues";
+  }
+  function lxDraw(){
+    $("lxNew").classList.toggle("hide", !lxCan() || !lxOk || !!lxEd);
+    if (!lxOk) { $("lxList").innerHTML = '<p class="meta">' + (lxCan() ? "Mungon tabela e lexuesve. Ekzekutoni sql/lexuesit.sql te Supabase." : "Lexuesit nuk janë aktivizuar ende.") + "</p>"; return; }
+    $("lxList").innerHTML = lex.length ? lex.map(l => {
+      const zs = zones.filter(z => z.lexues_id === l.id), n = allRows.reduce((s, b) => s + (zs.some(z => z.id === b.zone_id) ? (b._n || 0) : 0), 0);
+      return '<div class="lxc"><div class="lxt"><div><b>' + esc(l.emri) + "</b>" + (lxTel(l.telefoni) || '<span class="meta">Pa telefon</span>') + "</div>" +
+        (lxCan() ? '<div class="pfa"><button type="button" class="alt" data-lxed="' + l.id + '">Ndrysho</button><button type="button" class="red" data-lxdel="' + l.id + '">Hiq</button></div>' : "") + "</div>" +
+        (zs.length ? '<div class="meta">' + zs.length + (zs.length === 1 ? " zonë" : " zona") + " · " + n + ' abonentë</div><div class="lxz">' + zs.map(z => "<span>" + esc(z.name) + "</span>").join("") + "</div>" : '<div class="meta">Pa zona</div>') + "</div>";
+    }).join("") : '<p class="meta">Asnjë lexues ende.' + (lxCan() ? " Shtypni Shto lexues." : "") + "</p>";
+    icons();
+  }
+  function lxEdit(l){
+    lxEd = l || {id: null, emri: "", telefoni: ""}; say("lxMsg", "");
+    const grp = (k, t) => { const zs = zones.filter(z => z.kind === k); return zs.length ? '<div class="lxg">' + t + '</div><div class="lxk">' + zs.map(z => {
+      const o = lxOfZone(z.id), mine = !!(o && o.id === lxEd.id);
+      return '<label><input type="checkbox" data-lxz="' + z.id + '"' + (mine ? " checked" : "") + "><span>" + esc(z.name) + (o && !mine ? "<small>Tani: " + esc(o.emri) + "</small>" : "") + "</span></label>"; }).join("") + "</div>" : ""; };
+    $("lxForm").innerHTML = '<div class="upbox"><b>' + (lxEd.id ? "Ndrysho lexuesin" : "Lexues i ri") + '</b><label for="lxN">Emri dhe mbiemri</label><input id="lxN" maxlength="80" autocomplete="off">' +
+      '<label for="lxT">Numri i telefonit</label><input id="lxT" type="tel" maxlength="30" autocomplete="off" placeholder="06X XXX XXXX">' +
+      '<div class="lxg" style="color:var(--ink)">Zonat që mbulon</div>' + (grp("qytet", "Qyteti") + grp("fshat", "Fshatrat") || '<p class="meta">Asnjë zonë ende.</p>') +
+      '<div class="bar" style="margin-top:12px"><button type="button" id="lxGo"><i data-lucide="check"></i> Ruaj</button><button type="button" class="alt" id="lxX">Anulo</button></div></div>';
+    $("lxN").value = lxEd.emri; $("lxT").value = lxEd.telefoni || "";
+    lxDraw(); icons(); $("lxN").focus();
+  }
+  function lxClose(){ lxEd = null; $("lxForm").innerHTML = ""; lxDraw(); }
+  async function lxSave(){
+    const emri = $("lxN").value.trim().replace(/\s+/g, " "), tel = $("lxT").value.trim();
+    if (!emri) { say("lxMsg", "Shkruani emrin e lexuesit.", true); $("lxN").focus(); return; }
+    if (tel && (!/^\+?[\d\s\/().-]+$/.test(tel) || tel.replace(/\D/g, "").length < 6)) { say("lxMsg", "Numri i telefonit nuk është i saktë.", true); $("lxT").focus(); return; }
+    const zs = [...document.querySelectorAll("#lxForm [data-lxz]:checked")].map(x => +x.getAttribute("data-lxz"));
+    $("lxGo").disabled = true; say("lxMsg", "Duke ruajtur…");
+    const {error} = await sb.rpc("lx_ruaj", {p_id: lxEd.id, p_emri: emri, p_telefoni: tel || null, p_zonat: zs});
+    if (error) { if ($("lxGo")) $("lxGo").disabled = false; return say("lxMsg", "S’u ruajt: " + error.message, true); }
+    await loadZones(); lxEd = null; $("lxForm").innerHTML = ""; draw(); say("lxMsg", "Lexuesi u ruajt.");
+  }
+  async function lxDel(id){
+    const l = lex.find(x => x.id === id); if (!l) return;
+    if (!confirm("Ta heq lexuesin " + l.emri + "? Zonat e tij mbeten pa lexues.")) return;
+    const {error} = await sb.rpc("lx_hiq", {p_id: id});
+    if (error) return say("lxMsg", "S’u hoq: " + error.message, true);
+    await loadZones(); lxEd = null; $("lxForm").innerHTML = ""; draw(); say("lxMsg", "Lexuesi u hoq.");
+  }
+  function lxView(v){ $("lxCols").dataset.v = v; document.querySelectorAll("#zones2 [data-lxv]").forEach(b => b.classList.toggle("on", b.getAttribute("data-lxv") === v)); }
   function updateBar(){
     if (activeZone === null) { bar.classList.add("hide"); return; }
     bar.classList.remove("hide");
@@ -2652,18 +2736,19 @@ icons();
   }
   function draw(){
     const full = allRows;
-    document.querySelectorAll("#zones2 .zkb").forEach(b => b.classList.toggle("on", b.getAttribute("data-zk") === kind));
+    document.querySelectorAll("#zones2 [data-zk]").forEach(b => b.classList.toggle("on", b.getAttribute("data-zk") === kind));
     $("zPickT").textContent = kind === "qytet" ? "Zgjidh qytetin" : "Zgjidh fshatin";
     const stat = f => { const l = full.filter(f); return l.length + " pika · " + l.reduce((s, b) => s + (b._n || 0), 0) + " abonentë"; };
     const list = zones.filter(z => z.kind === kind);
     let h = list.length ? list.map(z =>
-      '<div class="zr' + (activeZone === z.id ? " on" : "") + '" data-zset="' + z.id + '"><span class="rd"></span><div class="pft"><b>' + esc(z.name) + '</b><div class="meta">' + stat(b => b.zone_id === z.id) + "</div></div>" +
+      '<div class="zr' + (activeZone === z.id ? " on" : "") + '" data-zset="' + z.id + '"><span class="rd"></span><div class="pft"><b>' + esc(z.name) + '</b><div class="meta">' + stat(b => b.zone_id === z.id) + "</div>" +
+      (lxOk ? '<div class="meta">' + (lxOfZone(z.id) ? "Lexuesi: <b style=\"display:inline\">" + esc(lxOfZone(z.id).emri) + "</b>" : "Pa lexues") + "</div>" : "") + "</div>" +
       (staff ? '<button class="red" type="button" data-zdel="' + z.id + '">Hiq</button>' : "") + "</div>").join("")
       : '<p class="meta">Asnjë zonë ende. ' + (staff ? "Shto një më poshtë." : "") + "</p>";
     const nz = full.filter(b => !b.zone_id).length;
     h += '<div class="bar" style="margin-top:12px"><button type="button" class="alt" data-zset="all">Të gjitha zonat (' + full.length + ')</button>' +
       (nz ? '<button type="button" class="alt" data-zset="none">Pa zonë (' + nz + ")</button>" : "") + "</div>";
-    $("zPick").innerHTML = h; $("zUp").classList.toggle("hide", !staff);
+    $("zPick").innerHTML = h; $("zUp").classList.toggle("hide", !staff); lxDraw();
   }
 
   const ol = load;
@@ -2681,6 +2766,16 @@ icons();
     oo(b); $("zSel").value = b ? (b.zone_id || "") : (typeof activeZone === "number" ? activeZone : "");
     codeFor = b ? b.id : null; $("pcode").value = b && b.code ? b.code : ""; codeAuto = !(b && b.code); zInl(false);
     if (codeAuto) cauto(); else ccheck();
+    lxFillForm();
+  };
+  const odl = openDetail;
+  openDetail = function(id){
+    odl(id);
+    const b = allRows.find(x => String(x.id) === String(id)), dl = document.querySelector("#detail .dpad > .dl");
+    if (!lxOk || !b || !dl) return;
+    const l = b.zone_id ? lxOfZone(b.zone_id) : null;
+    dl.insertAdjacentHTML("afterbegin", "<dt>Lexuesi i zonës</dt><dd>" + (l ? esc(l.emri) + (l.telefoni ? "<br>" + lxTel(l.telefoni) : "") : b.zone_id ? "Pa lexues" : "Pa zonë") + "</dd>");
+    icons();
   };
   const of = sb.from.bind(sb);
   sb.from = function(t){
@@ -2692,12 +2787,19 @@ icons();
     return q;
   };
 
-  btn.onclick = () => { say("zMsg", ""); if (typeof activeZone === "number") { const z = zones.find(x => x.id === activeZone); if (z) kind = z.kind; } draw(); $("zones2").classList.remove("hide"); };
+  btn.onclick = () => { say("zMsg", ""); if (typeof activeZone === "number") { const z = zones.find(x => x.id === activeZone); if (z) kind = z.kind; } lxEd = null; $("lxForm").innerHTML = ""; say("lxMsg", ""); lxView("z"); draw(); $("zones2").classList.remove("hide"); };
   $("zBack").onclick = () => $("zones2").classList.add("hide");
   bar.addEventListener("click", e => { if (e.target.id === "zClear") setZone(null); });
   $("zones2").addEventListener("click", async e => {
     const k = e.target.closest("[data-zk]"), d = e.target.closest("[data-zdel]"), s = e.target.closest("[data-zset]");
     if (k) { kind = k.getAttribute("data-zk"); draw(); return; }
+    const lv = e.target.closest("[data-lxv]"), le = e.target.closest("[data-lxed]"), lh = e.target.closest("[data-lxdel]");
+    if (lv) return lxView(lv.getAttribute("data-lxv"));
+    if (e.target.closest("#lxNew")) return lxEdit(null);
+    if (e.target.closest("#lxX")) { say("lxMsg", ""); return lxClose(); }
+    if (e.target.closest("#lxGo")) return lxSave();
+    if (le) { lxEdit(lex.find(x => x.id === +le.getAttribute("data-lxed"))); $("lxForm").scrollIntoView({block: "nearest"}); return; }
+    if (lh) return lxDel(+lh.getAttribute("data-lxdel"));
     if (d) {
       const id = +d.getAttribute("data-zdel");
       if (allRows.some(b => b.zone_id === id)) return say("zMsg", "Zona ka ende pika. Zhvendosi ose hiqi më parë.", true);
