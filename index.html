@@ -941,6 +941,8 @@ body.nddraw .fabs,body.nddraw .top,body.nddraw .sheet,body.nddraw .pane-tgl{visi
     <div><label>Debitor (opsionale)</label><label class="chk" style="margin-top:8px"><input type="checkbox" id="d"> Po, është debitor</label></div></div>
     <div id="dAmtBox" class="hide"><label for="dAmt">Shuma e debisë së vjetër (lekë, opsionale)</label><input id="dAmt" inputmode="decimal" maxlength="20" placeholder="p.sh. 25000"></div>
     <div class="row"><div><label for="k">Nr. i kontratës</label><input id="k" maxlength="40"></div><div><label for="p">Telefoni</label><input id="p" type="tel" maxlength="30"></div></div>
+    <label for="cn">Emri në kontratë (abonenti)</label><input id="cn" maxlength="120" autocomplete="off" placeholder="Personi, institucioni ose biznesi">
+    <p class="meta" id="cnHint" style="margin:4px 0 0" aria-live="polite"></p>
     <div class="row"><div><label for="meterNo">Nr. i matësit</label><input id="meterNo" maxlength="40"></div><div><label for="sealNo">Nr. i vulës</label><input id="sealNo" maxlength="40"></div></div>
     </div>
     <label for="t">Shënim</label><input id="t" maxlength="120">
@@ -1074,7 +1076,7 @@ function render(pulse){
   $("title").textContent = rows.length + " pika" + (rows.length > lim ? " · po shfaqen " + lim : "");
   $("list").innerHTML = shown.length ? shown.map(b =>
     '<div class="item" data-id="' + b.id + '">' + (b.photoUrl ? '<img alt="" src="' + esc(b.photoUrl) + '">' : '<div class="ph"></div>') +
-    '<div class="b"><b>' + esc(b.name) + "</b>" + badges(b) +
+    '<div class="b"><b>' + esc(ptTitle(b)) + "</b>" + badges(b) +
     '<div class="meta">' + (b.phone ? esc(b.phone) + " · " : "") + "nga " + esc(b.owner_name || "përdorues") + "</div>" +
     '<div class="acts"><a class="sbtn pri" target="_blank" rel="noopener" href="' + dirUrl(b) + '">' + SVG_NAV + 'Më ço atje</a><button type="button" class="sbtn" data-go="' + b.id + '">' + SVG_PIN + 'Shfaq në hartë</button></div></div></div>'
   ).join("") : '<p class="meta">Asnjë pikë nuk u gjet.</p>';
@@ -1085,7 +1087,7 @@ function filterRows(){
   rows = allRows.filter(b => {
     if (!matchFilter(b)) return false;
     if (!t) return true;
-    return [b.code, b.name, cats(b).join(" "), b.note, b.owner_name, b.contract_no, b.phone, b.meter_no, b.seal_no].join(" ").toLowerCase().includes(t);
+    return [b.code, b.name, b.contract_name, cats(b).join(" "), b.note, b.owner_name, b.contract_no, b.phone, b.meter_no, b.seal_no].join(" ").toLowerCase().includes(t);
   });
   render(!!t);
 }
@@ -1127,13 +1129,13 @@ function openDetail(id){
   const b = allRows.find(x => String(x.id) === String(id));
   if (!b) return;
   const own = me && b.owner === me.id;
-  const hideOwn = isMultiPoint(b) && !(b.contract_no || b.phone || b.meter_no || b.seal_no || b.debtor || b.is_cut || b.contract_status);
+  const hideOwn = isMultiPoint(b) && !(b.contract_no || b.contract_name || b.phone || b.meter_no || b.seal_no || b.debtor || b.is_cut || b.contract_status);
   const tel = b.phone ? '<a href="tel:' + esc(b.phone.replace(/[^\d+]/g, "")) + '">' + esc(b.phone) + "</a>" : "–";
   $("detail").innerHTML =
     '<div class="dhead"><button id="dback" type="button">' + ic("arrow-left") + ' Mbrapa</button><b>Detajet e pikës</b></div><div class="dbody">' +
     (b.photoUrl ? '<a href="' + esc(b.photoUrl) + '" target="_blank" rel="noopener"><img class="big" alt="Foto" src="' + esc(b.photoUrl) + '"></a>' : '<div class="nophoto">Pa foto</div>') +
-    '<div class="dpad"><h2>' + esc(b.name) + "</h2>" + badges(b) +
-    '<dl class="dl">' + (hideOwn ? "" : '<dt>Nr. i kontratës</dt><dd>' + (b.contract_no ? esc(b.contract_no) : "–") + "</dd><dt>Statusi i kontratës</dt><dd>" + (ST_LBL[stOf(b)] || "–") + "</dd><dt>Debitor</dt><dd>" + debtTxt(b) + "</dd>" +
+    '<div class="dpad"><h2>' + esc(ptTitle(b)) + "</h2>" + badges(b) +
+    '<dl class="dl">' + (hideOwn ? "" : '<dt>Emri në kontratë</dt><dd>' + (b.contract_name ? esc(b.contract_name) : "–") + '</dd><dt>Nr. i kontratës</dt><dd>' + (b.contract_no ? esc(b.contract_no) : "–") + "</dd><dt>Statusi i kontratës</dt><dd>" + (ST_LBL[stOf(b)] || "–") + "</dd><dt>Debitor</dt><dd>" + debtTxt(b) + "</dd>" +
     "<dt>Nr. i matësit</dt><dd>" + (b.meter_no ? esc(b.meter_no) : "–") + "</dd><dt>Nr. i vulës</dt><dd>" + (b.seal_no ? esc(b.seal_no) : "–") + "</dd><dt>Telefoni</dt><dd>" + tel + "</dd>") + "<dt>Shënim</dt><dd>" + (b.note ? esc(b.note) : "–") + "</dd><dt>Shtuar nga</dt><dd>" + esc(b.owner_name || "–") + "</dd>" +
     "<dt>Koordinatat</dt><dd>" + b.lat.toFixed(5) + ", " + b.lng.toFixed(5) + "</dd></dl>" +
     (b.casUrl ? '<h3>' + (cats(b).indexOf("Pallat me kasetë të përbashkët") >= 0 ? "Foto e kasetës së përbashkët" : "Foto e sahatit") + '</h3><a href="' + esc(b.casUrl) + '" target="_blank" rel="noopener"><img alt="Foto e sahatit ose e kasetës" src="' + esc(b.casUrl) + '" style="width:100%;border-radius:0;max-height:50vh;object-fit:cover;margin-bottom:8px"></a>' : "") +
@@ -1157,6 +1159,8 @@ function buildCats(sel){
   $("catMain").value = main; fillSub(main, sub);
 }
 const MULTI = ["Kolektor", "Pallat", "Pallat me kasetë të përbashkët"];
+/* Emri që shfaqet: abonenti i kontratës; te pallatet dhe kolektorët mbetet emri i pikës */
+const ptTitle = b => (!isMultiPoint(b) && b.contract_name) || b.name || "";
 function isMultiPoint(b){ return cats(b).some(c => MULTI.indexOf(c) >= 0); }
 function isMulti(){ const m = $("catMain").value, sb2 = $("catSub").value; return m === "Kolektor" || (m === "Banesa" && (sb2 === "Pallat" || sb2 === "Pallat me kasetë të përbashkët")); }
 function syncOwn(){
@@ -1183,6 +1187,18 @@ $("flrX").addEventListener("input", () => { const n = parseInt($("flrX").value, 
 $("catMain").addEventListener("change", () => { fillSub($("catMain").value, ""); syncOwn(); });
 $("catSub").addEventListener("change", syncOwn);
 $("ownData").addEventListener("change", syncOwn);
+/* Emri në kontratë plotësohet nga regjistri sipas numrit të kontratës, derisa ta shkruajë vetë përdoruesi */
+let cnAuto = true;
+function cnFill(){
+  const k = $("k").value.trim(), r = k && window.pbAbonName ? window.pbAbonName(k) : null, h = $("cnHint");
+  if (cnAuto) $("cn").value = r && r.name ? r.name : "";
+  else if (r && r.name && $("cn").value.trim() === r.name) cnAuto = true;
+  h.textContent = !k ? "" : r && r.many ? "Kjo kontratë del me dy emra te regjistri. Shkruani emrin e saktë."
+    : r && r.name ? ($("cn").value.trim() === r.name ? "U gjet te regjistri i abonentëve. Mund ta ndryshoni." : "Te regjistri: " + r.name)
+    : $("cn").value.trim() ? "" : "Kontrata nuk u gjet te regjistri. Shkruani emrin.";
+}
+$("k").addEventListener("input", cnFill);
+$("cn").addEventListener("input", () => { cnAuto = !$("cn").value.trim(); if (!cnAuto) cnFill(); });
 function openForm(b){
   editingId = b ? b.id : null;
   $("ftitle").textContent = b ? "Ndrysho pikën" : "Shto pikë";
@@ -1190,10 +1206,11 @@ function openForm(b){
   $("d").checked = !!(b && b.debtor); $("cst").value = stOf(b); $("dAmt").value = b && b.old_debt_amount ? b.old_debt_amount : ""; $("dAmtBox").classList.toggle("hide", !$("d").checked); $("meterNo").value = b ? (b.meter_no || "") : ""; $("sealNo").value = b ? (b.seal_no || "") : ""; $("f").value = "";
   $("fhint").textContent = b && b.photo_path ? "Lëre bosh për të mbajtur foton aktuale." : "";
   buildCats(b ? cats(b) : []);
-  $("ownData").checked = !!(b && (b.contract_no || b.phone || b.meter_no || b.seal_no || b.debtor || b.is_cut || b.contract_status));
+  $("ownData").checked = !!(b && (b.contract_no || b.contract_name || b.phone || b.meter_no || b.seal_no || b.debtor || b.is_cut || b.contract_status));
   $("f2").value = ""; $("fhint2").textContent = b && b.meter_photo_path ? "Lëre bosh për të mbajtur foton aktuale." : ""; setFloors(b ? b.floors : null); syncOwn();
   if (pickMarker) { map.removeLayer(pickMarker); pickMarker = null; }
   picked = b ? {lat: b.lat, lng: b.lng} : null;
+  $("cn").value = b ? (b.contract_name || "") : ""; cnAuto = !$("cn").value; cnFill();
   $("coords").textContent = b ? "Pika aktuale: " + b.lat.toFixed(5) + ", " + b.lng.toFixed(5) : "Pika nuk është zgjedhur.";
   say("msg", ""); $("modal").classList.remove("hide");
 }
@@ -1405,12 +1422,15 @@ $("add").onclick = async () => {
     let noteV = $("t").value.trim();
     if (old && old.name && old.name !== name && noteV.indexOf(old.name) < 0) noteV = ("Emri i mëparshëm: " + old.name + (noteV ? ". " + noteV : "")).slice(0, 300);
     const fields = {name, categories: cs, category: cs[cs.length - 1], contract_no: $("k").value.trim(), debtor: $("d").checked, phone: $("p").value.trim(), note: noteV, lat: picked.lat, lng: picked.lng, photo_path};
+    const cnv = $("cn").value.trim().replace(/\s+/g, " ");
+    if (cnv || (old && old.contract_name)) fields.contract_name = cnv || null;
     const cst = $("cst").value;
     if (cst || (old && (old.contract_status || old.is_cut))) { fields.contract_status = cst || null; fields.is_cut = cst === "prere"; }
     if ($("d").checked || (old && old.old_debt_amount)) fields.old_debt_amount = $("d").checked ? numIn("dAmt") : null;
     if ($("meterNo").value.trim() || $("sealNo").value.trim() || (old && (old.meter_no || old.seal_no))) { fields.meter_no = $("meterNo").value.trim(); fields.seal_no = $("sealNo").value.trim(); }
     if (isMulti() && !$("ownData").checked) {
       fields.contract_no = ""; fields.phone = ""; fields.debtor = false;
+      if (old && old.contract_name) fields.contract_name = null; else delete fields.contract_name;
       if (old && (old.is_cut || old.contract_status)) { fields.is_cut = false; fields.contract_status = null; } else { delete fields.is_cut; delete fields.contract_status; }
       if (old && old.old_debt_amount) fields.old_debt_amount = null; else delete fields.old_debt_amount;
       if (old && (old.meter_no || old.seal_no)) { fields.meter_no = ""; fields.seal_no = ""; } else { delete fields.meter_no; delete fields.seal_no; }
@@ -1418,17 +1438,18 @@ $("add").onclick = async () => {
     if (newCas) fields.meter_photo_path = cas_path;
     if (isPallat() ? floors : (old && old.floors)) fields.floors = isPallat() ? floors : null;
     if (pc.code || (old && old.code)) fields.code = pc.code || null;
-    let flWarn = "";
+    let flWarn = "", cnWarn = false;
     const noFloors = err => {
       if (!err) return false;
       if (/duplicate|unique|23505/i.test((err.message || "") + (err.code || "")) && fields.code) throw new Error(fields.code + " sapo u zu nga dikush tjetër. Provo " + (window.pbCodeSuggest ? window.pbCodeSuggest() : "një kod tjetër") + ".");
       if (/\bcode\b/.test(err.message || "") && "code" in fields) { delete fields.code; flWarn = "1"; return true; }
+      if (/contract_name/.test(err.message || "") && "contract_name" in fields) { delete fields.contract_name; cnWarn = true; return true; }
       if (/floors/.test(err.message || "") && "floors" in fields) { delete fields.floors; flWarn = "1"; return true; }
       return false;
     };
     if (editingId) {
       let {data, error} = await sb.from("businesses").update(fields).eq("id", editingId).select();
-      for (let k = 0; k < 2 && noFloors(error); k++) ({data, error} = await sb.from("businesses").update(fields).eq("id", editingId).select());
+      for (let k = 0; k < 3 && noFloors(error); k++) ({data, error} = await sb.from("businesses").update(fields).eq("id", editingId).select());
       if (error) throw new Error(error.message);
       if (!data || !data.length) throw new Error("Nuk ke leje ta ndryshosh këtë pikë.");
       if (newPhoto && old && old.photo_path) await sb.storage.from("photos").remove([old.photo_path]);
@@ -1436,7 +1457,7 @@ $("add").onclick = async () => {
     } else {
       fields.owner = me.id; fields.owner_name = (me.user_metadata && me.user_metadata.username) || me.email;
       let {error} = await sb.from("businesses").insert(fields);
-      for (let k = 0; k < 2 && noFloors(error); k++) ({error} = await sb.from("businesses").insert(fields));
+      for (let k = 0; k < 3 && noFloors(error); k++) ({error} = await sb.from("businesses").insert(fields));
       if (error) throw new Error(error.message);
     }
     const id = editingId;
@@ -1444,6 +1465,7 @@ $("add").onclick = async () => {
     if (pickMarker) { map.removeLayer(pickMarker); pickMarker = null; }
     await load();
     if (id) openDetail(id);
+    if (cnWarn) alert("Pika u ruajt, por emri në kontratë jo: administratori duhet të ekzekutojë sql/emri-kontrates.sql te Supabase.");
     if (flWarn) alert("Pika u ruajt, por kodi i pikës ose numri i kateve jo: administratori duhet të ekzekutojë sql/katet.sql dhe sql/kodet.sql te Supabase.");
   } catch (e) { say("msg", "S’u ruajt: " + e.message, true); }
   $("add").disabled = false;
@@ -2436,7 +2458,7 @@ icons();
     rows = allRows.filter(b => {
       if (!matchFilter(b)) return false;
       if (!t) return true;
-      return [b.name, cats(b).join(" "), b.note, b.owner_name, b.contract_no, b.phone, b.meter_no, b.seal_no, b._subs || ""].join(" ").toLowerCase().includes(t);
+      return [b.name, b.contract_name, cats(b).join(" "), b.note, b.owner_name, b.contract_no, b.phone, b.meter_no, b.seal_no, b._subs || ""].join(" ").toLowerCase().includes(t);
     });
     render(!!t);
   };
@@ -2760,7 +2782,7 @@ icons();
     try { pf(); } finally { allRows = full; }
   };
   const ob = badges;
-  badges = function(b){ return (b.code && b.code !== b.name ? '<span class="badge code">' + esc(b.code) + "</span>" : "") + ob(b) + (b.zone_id && zname(b.zone_id) ? '<span class="badge">Zona: ' + esc(zname(b.zone_id)) + "</span>" : ""); };
+  badges = function(b){ const tt = ptTitle(b); return [...new Set([b.code, tt !== b.name ? b.name : ""])].filter(x => x && x !== tt).map(x => '<span class="badge code">' + esc(x) + "</span>").join("") + ob(b) + (b.zone_id && zname(b.zone_id) ? '<span class="badge">Zona: ' + esc(zname(b.zone_id)) + "</span>" : ""); };
   const oo = openForm;
   openForm = function(b){
     oo(b); $("zSel").value = b ? (b.zone_id || "") : (typeof activeZone === "number" ? activeZone : "");
@@ -2965,6 +2987,7 @@ icons();
   const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
   const lekR = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " lekë";
   const ptName = id => { const b = allRows.find(x => String(x.id) === String(id)); return b ? b.name : ""; };
+  const ptSub = id => { const b = allRows.find(x => String(x.id) === String(id)); return b ? ptTitle(b) : ""; };
   const payBadge = r => r.payment_status ? '<span class="badge pay-' + r.payment_status + '">Pagesa: ' + (PAY[r.payment_status] || r.payment_status) + (paidPart(r) ? " · " + paidPart(r) : "") + "</span>" : "";
   /* Pagoi / Nuk pagoi i shënon arka. Nga harta i shënon vetëm administratori. */
   const payAdm = () => isAdm && !window.pbObserver;
@@ -3007,7 +3030,7 @@ icons();
       '<div class="wgrid g4">' + ACTIONS.map(a => stat(cnt[a], a)).join("") + "</div>" +
       '<div class="wgrid g4">' + stat(pc("pagoi") + (pc("pjeserisht") ? " + " + pc("pjeserisht") : ""), pc("pjeserisht") ? "Pagoi + pjesërisht" : "Pagoi", "c-ok") + stat(pc("ne_pritje"), "Në pritje të pagesës", "c-am") + stat(pc("nuk_pagoi"), "Nuk pagoi", "c-err") + stat(debtSum ? lekR(debtSum) : "0", "Borxhi i kontrolluar") + "</div>" +
       (cutSum ? '<p class="meta" style="margin:-4px 0 10px">Borxhi i abonentëve të prerë: <b>' + lekR(cutSum) + "</b></p>" : "") +
-      (repRows.length ? repRows.map(r => '<div class="drow"><b>' + esc(r.action) + " · " + esc(r.subscriber_name || ptName(r.point_id) || "–") + "</b> " + payBadge(r) +
+      (repRows.length ? repRows.map(r => '<div class="drow"><b>' + esc(r.action) + " · " + esc(r.subscriber_name || ptSub(r.point_id) || "–") + "</b> " + payBadge(r) +
         '<div class="meta">' + esc(ptName(r.point_id) || "–") + (r.contract_no ? " · Kontratë: " + esc(r.contract_no) : "") + (r.staff_name ? " · " + esc(r.staff_name) : "") + (r.created_name ? " · regjistroi " + esc(r.created_name) : "") + "</div>" +
         (r.debt_amount ? '<div style="color:#B42318;font-weight:600">Debi: ' + lekR(Number(r.debt_amount)) + "</div>" : "") + (r.note ? "<div>" + esc(r.note) + "</div>" : "") +
         (r.payment_status && r.payment_date ? '<div class="meta">Pagesa u konfirmua më ' + esc(fmtD(r.payment_date)) + (r.payment_by ? " nga " + esc(r.payment_by) : "") + "</div>" : "") +
@@ -3015,7 +3038,7 @@ icons();
         : '<p class="meta">Asnjë ndërhyrje e regjistruar për këtë ditë.</p>');
     const pend = repPend.filter(r => r.check_date !== day);
     h += '<h3 class="rh">Pagesat në pritje nga ditët e mëparshme (' + pend.length + ")</h3>" +
-      (pend.length ? pend.slice(0, 50).map(r => '<div class="drow"><b>' + esc(r.subscriber_name || ptName(r.point_id) || "–") + "</b> " + payBadge(r) +
+      (pend.length ? pend.slice(0, 50).map(r => '<div class="drow"><b>' + esc(r.subscriber_name || ptSub(r.point_id) || "–") + "</b> " + payBadge(r) +
         '<div class="meta">' + esc(r.action) + " më " + esc(fmtD(r.check_date)) + (r.contract_no ? " · Kontratë: " + esc(r.contract_no) : "") + (r.debt_amount ? " · Debi: " + lekR(Number(r.debt_amount)) : "") + "</div>" +
         '<div class="ivacts">' + payBtns(r) + "</div></div>").join("") : '<p class="meta">Asnjë pagesë në pritje.</p>');
     if (isAdm) {
@@ -3136,7 +3159,7 @@ icons();
     const list = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean), sp = list(cp.sp), hi = list(cp.hi), out = [];
     (sp.length ? sp : [""]).forEach((n, i) => out.push({key: "sp" + i, role: "Specialisti i prerjes së debisë", name: n}));
     (hi.length ? hi : [""]).forEach((n, i) => out.push({key: "hi" + i, role: "Hidrauliku", name: n}));
-    out.push({key: "ab", role: "Abonenti ose përfaqësuesi", name: r.subscriber_name || (b ? b.name : "")});
+    out.push({key: "ab", role: "Abonenti ose përfaqësuesi", name: r.subscriber_name || (b ? ptTitle(b) : "")});
     return out;
   }
   const sigMap = r => { const m = {}; (Array.isArray(r.signatures) ? r.signatures : []).forEach(s => { if (s && s.key) m[s.key] = s; }); return m; };
@@ -3176,7 +3199,7 @@ icons();
     if (canLog()) {
       const s0 = sealOf(null, b);
       h += '<div class="upbox" style="margin-top:10px"><b>Regjistro ndërhyrje (procesverbal)</b>' +
-        (subsCache.length ? '<label for="ivSub">Abonenti</label><select id="ivSub"><option value="">E gjithë pika</option>' + subsCache.map(x => '<option value="' + x.id + '">' + esc(x.full_name + (x.apartment ? " (" + x.apartment + ")" : "")) + "</option>").join("") + "</select>" : "") +
+        (subsCache.length ? '<label for="ivSub">Abonenti</label><select id="ivSub"><option value="">' + esc(b && !isMultiPoint(b) && b.contract_name ? b.contract_name + " (kontrata e pikës)" : "E gjithë pika") + '</option>' + subsCache.map(x => '<option value="' + x.id + '">' + esc(x.full_name + (x.apartment ? " (" + x.apartment + ")" : "")) + "</option>").join("") + "</select>" : "") +
         '<div class="row"><div><label for="ivDate">Data</label><input id="ivDate" type="date" value="' + today() + '"></div>' +
         '<div><label for="ivAct">Veprimi</label><select id="ivAct">' + ACTIONS.map(a => "<option>" + a + "</option>").join("") + "</select></div></div>" +
         '<div id="ivDebtBox"><label for="ivDebt">Detyrimi (debia, lekë)</label><input id="ivDebt" inputmode="decimal" maxlength="20" placeholder="p.sh. 25000"><p class="meta" id="ivDebtHint" style="margin:4px 0 0"></p></div>' +
@@ -3256,7 +3279,7 @@ icons();
       const photo_path = f1 ? await upPhoto(f1, "i") : null, photo_path2 = f2 ? await upPhoto(f2, "i2_") : null;
       const ss = [1, 2].map(i => $("ivS" + i).value.trim()).filter(Boolean), hs = [1, 2, 3].map(i => $("ivH" + i).value.trim()).filter(Boolean);
       const crew = {kind: hs.length || ss.length ? "Stafi shoqërues" : null, names: [ss.length ? "Specialistë: " + ss.join(", ") : "", hs.length ? "Hidraulikë: " + hs.join(", ") : ""].filter(Boolean).join(" · ") || null};
-      const row = {point_id: pid, subscriber_id: s ? s.id : null, subscriber_name: s ? s.full_name : null, contract_no: s ? (s.contract_no || null) : (b ? b.contract_no || null : null),
+      const row = {point_id: pid, subscriber_id: s ? s.id : null, subscriber_name: s ? s.full_name : (b && b.contract_name) || null, contract_no: s ? (s.contract_no || null) : (b ? b.contract_no || null : null),
         check_date: $("ivDate").value, action: act, staff_kind: crew.kind, staff_name: crew.names, note: $("ivNote").value.trim(), photo_path,
         created_name: prof ? prof.full_name : ((me.user_metadata && me.user_metadata.username) || me.email)};
       if (photo_path2) row.photo_path2 = photo_path2;
@@ -3301,7 +3324,7 @@ icons();
     const ps = [r.photo_path, r.photo_path2].filter(Boolean).concat(sigPaths), um = {};
     if (ps.length) { try { const {data: us} = await sb.storage.from("photos").createSignedUrls(ps, 3600); (us || []).forEach(u => { if (u.signedUrl) um[u.path] = u.signedUrl; }); } catch (x) {} }
     const cp = crewParts(r.staff_name), lek = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " lekë";
-    const rows = [["Abonenti", r.subscriber_name || (b ? b.name : "")], ["Kontrata", r.contract_no], ["Pika / adresa", [b ? b.name : "", zn].filter(Boolean).join(", ")],
+    const rows = [["Abonenti", r.subscriber_name || (b ? ptTitle(b) : "")], ["Kontrata", r.contract_no], ["Pika / adresa", [b ? b.name : "", zn].filter(Boolean).join(", ")],
       ["Koordinatat", b ? b.lat.toFixed(5) + ", " + b.lng.toFixed(5) : ""], ["Veprimi", r.action], ["Detyrimi (debia)", r.debt_amount != null ? lek(Number(r.debt_amount)) : ""]];
     if (SEAL_ACTS.indexOf(r.action) >= 0 || r.old_seal || r.new_seal) rows.push(["Vula e vjetër", r.old_seal || (r.action === "Prerje" ? "Nuk kishte" : "")], ["Vula e re", r.new_seal]);
     const fund = r.payment_status === "pagoi" ? "Abonenti e shlyeu detyrimin" + (r.payment_date ? " më " + fmtD(r.payment_date) : "") + "." : r.payment_status === "nuk_pagoi" ? "Abonenti nuk e shlyeu detyrimin." : "";
@@ -3501,6 +3524,12 @@ document.addEventListener("change", e => {
     const z = await sb.from("zones").select("*").order("name"); zones = z.error ? [] : z.data;
     return {};
   }
+  /* Emri sipas kontratës: {name} kur është i vetëm, {many: true} kur kontrata del me emra të ndryshëm */
+  window.pbAbonName = c => {
+    const k = ckey(c); if (!k) return null;
+    const m = new Map(); list.forEach(a => { if (a.full_name && ckey(a.contract_no) === k) m.set(norm(a.full_name), a.full_name.replace(/\s+/g, " ").trim()); });
+    return !m.size ? null : m.size > 1 ? {many: true} : {name: [...m.values()][0]};
+  };
   window.pbAbonLoad = loadAll; window.pbAbonZone = zLabel;
   function draw(){
     const ms = mapped(), byZ = {};
@@ -3636,8 +3665,15 @@ document.addEventListener("change", e => {
   /* Plotësimi automatik te "Shto pikë", "Shto abonent" dhe formulari i ankesave */
   const dd = document.createElement("div"); dd.id = "abDD"; dd.className = "abdd hide"; dd.setAttribute("role", "listbox"); document.body.appendChild(dd);
   let inp = null, hits = [], cur = -1;
+  function pickPoint(a){
+    if (a.contract_no) $("k").value = a.contract_no;
+    cnAuto = false; $("cn").value = a.full_name; cnFill();
+    const z = $("zSel");
+    if (z && a.zone_id && z.value !== String(a.zone_id) && z.querySelector('option[value="' + a.zone_id + '"]')) { z.value = String(a.zone_id); z.dispatchEvent(new Event("change")); }
+  }
   const FILL = {
-    k: a => { $("k").value = a.contract_no || ""; if ($("t") && !$("t").value) $("t").value = a.full_name; if ($("zSel") && a.zone_id && $("zSel").querySelector('option[value="' + a.zone_id + '"]')) $("zSel").value = String(a.zone_id); },
+    k: a => { pickPoint(a); },
+    cn: a => { pickPoint(a); },
     sName: a => { $("sName").value = a.full_name; if ($("sK")) $("sK").value = a.contract_no || ""; },
     cmFn: a => { const p = a.full_name.split(" "); $("cmFn").value = p[0] || ""; if ($("cmLn")) $("cmLn").value = p.slice(1).join(" "); if ($("cmCon") && a.contract_no) $("cmCon").value = a.contract_no; }
   };
@@ -4098,7 +4134,7 @@ window.addEventListener("DOMContentLoaded", function(){
   function selTxt(){
     if (!sel) return "";
     return (sel.sub ? "Abonenti: <b>" + esc(sel.sub.full_name) + "</b>" + (sel.sub.contract_no ? " · Kontratë " + esc(sel.sub.contract_no) : "") + (sel.sub.apartment ? " · " + esc(sel.sub.apartment) : "") + "<br>Brenda pikës: " + esc(sel.b.name)
-      : "Pika: <b>" + esc(sel.b.name) + "</b>" + (sel.b.contract_no ? " · Kontratë " + esc(sel.b.contract_no) : ""));
+      : "Pika: <b>" + esc(sel.b.name) + "</b>" + (sel.b.contract_name ? " · " + esc(sel.b.contract_name) : "") + (sel.b.contract_no ? " · Kontratë " + esc(sel.b.contract_no) : ""));
   }
   function nextNo(){ return list.reduce((m, c) => Math.max(m, c.form_no || 0), 0) + 1; }
   function formHtml(c){
@@ -4235,7 +4271,7 @@ window.addEventListener("DOMContentLoaded", function(){
     t = t.trim().toLowerCase(); if (t.length < 2) return [];
     const out = [];
     for (const b of allRows) {
-      if ((b.name || "").toLowerCase().includes(t) || String(b.contract_no || "").toLowerCase().includes(t)) out.push({b, sub: null});
+      if (((b.name || "") + " " + (b.contract_name || "")).toLowerCase().includes(t) || String(b.contract_no || "").toLowerCase().includes(t)) out.push({b, sub: null});
       (b._subArr || []).forEach(s => { if ((s.full_name || "").toLowerCase().includes(t) || String(s.contract_no || "").toLowerCase().includes(t)) out.push({b, sub: s}); });
       if (out.length > 25) break;
     }
@@ -4245,7 +4281,7 @@ window.addEventListener("DOMContentLoaded", function(){
   ov.addEventListener("input", e => {
     if (e.target.id === "cmQ") {
       res = results(e.target.value);
-      $("cmRes").innerHTML = res.length ? res.map((r, i) => '<button type="button" data-cmpick="' + i + '"><b>' + esc(r.sub ? r.sub.full_name : r.b.name) + "</b><span>" +
+      $("cmRes").innerHTML = res.length ? res.map((r, i) => '<button type="button" data-cmpick="' + i + '"><b>' + esc(r.sub ? r.sub.full_name : ptTitle(r.b)) + "</b><span>" +
         (r.sub ? "Abonent brenda: " + esc(r.b.name) : "Pikë · " + esc((r.b.categories || [r.b.category]).filter(Boolean).join(", "))) + ((r.sub ? r.sub.contract_no : r.b.contract_no) ? " · Kontratë " + esc(r.sub ? r.sub.contract_no : r.b.contract_no) : "") + "</span></button>").join("")
         : (e.target.value.trim().length >= 2 ? '<p class="meta" style="margin:6px 0">Nuk u gjet asnjë pikë ose abonent.</p>' : "");
     }
@@ -4301,7 +4337,7 @@ window.addEventListener("DOMContentLoaded", function(){
     if (pk) {
       sel = res[+pk.getAttribute("data-cmpick")];
       $("cmSelT").innerHTML = selTxt(); $("cmSel").hidden = false; $("cmFind").hidden = true;
-      const nm = (sel.sub ? sel.sub.full_name : ((sel.b.categories || []).some(c => /Pallat|Kolektor/.test(c)) ? "" : sel.b.name)) || "";
+      const nm = (sel.sub ? sel.sub.full_name : sel.b.contract_name ? sel.b.contract_name : sel.b.name === sel.b.code ? "" : ((sel.b.categories || []).some(c => /Pallat|Kolektor/.test(c)) ? "" : sel.b.name)) || "";
       const parts = nm.replace(/\s+/g, " ").trim().split(" ");
       if (nm && !$("cmFn").value && !$("cmLn").value) { $("cmFn").value = parts[0] || ""; $("cmLn").value = parts.slice(1).join(" "); }
       const con = sel.sub ? sel.sub.contract_no : sel.b.contract_no; if (con && !$("cmCon").value) $("cmCon").value = con;
@@ -4340,7 +4376,7 @@ window.addEventListener("DOMContentLoaded", function(){
         complainant_name: [fn, ln].filter(Boolean).join(" ") || null, complainant_phone: $("cmTel").value.trim() || null,
         object_type: $("cmObj").value || null, address: $("cmAdr").value.trim() || null, items,
         kind: items.length ? items.join(", ") : "Kërkesë / Ankesë", urgent: $("cmUrg").checked, description: desc || null,
-        point_id: sel ? sel.b.id : null, point_name: sel ? sel.b.name : null, subscriber_id: sel && sel.sub ? sel.sub.id : null, subscriber_name: sel && sel.sub ? sel.sub.full_name : null,
+        point_id: sel ? sel.b.id : null, point_name: sel ? sel.b.name : null, subscriber_id: sel && sel.sub ? sel.sub.id : null, subscriber_name: sel && sel.sub ? sel.sub.full_name : (sel && sel.b.contract_name) || null,
         staff: staff || null, deadline: $("cmDl").value || null, updated_at: new Date().toISOString()};
       const b2 = $("cmGo"); b2.disabled = true;
       let r;
@@ -5093,7 +5129,7 @@ window.addEventListener("DOMContentLoaded", function(){
   window.pbFk = {arka, counts: () => fetchAll().then(() => {}, () => {})};
 
   /* Butonat te detajet e pikës (skeda Ndërhyrjet) */
-  window.pbFkBar = (pid, b) => field() ? '<div class="fkbar"><button type="button" class="sbtn pri" data-fkreq data-pid="' + esc(pid) + '" data-nm="' + esc(b && !/Pallat/i.test(b.category || "") ? b.name || "" : "") + '" data-con="' + esc((b && b.contract_no) || "") + '"><i data-lucide="file-plus"></i> Kërko faturë për pagesë në dorë</button><span class="meta">Arka jua dërgon në PDF te Arka ime.</span></div>' : "";
+  window.pbFkBar = (pid, b) => field() ? '<div class="fkbar"><button type="button" class="sbtn pri" data-fkreq data-pid="' + esc(pid) + '" data-nm="' + esc(b && !/Pallat/i.test(b.category || "") ? ptTitle(b) : "") + '" data-con="' + esc((b && b.contract_no) || "") + '"><i data-lucide="file-plus"></i> Kërko faturë për pagesë në dorë</button><span class="meta">Arka jua dërgon në PDF te Arka ime.</span></div>' : "";
   window.pbFkBtn = r => field() && r.payment_status && r.payment_status !== "pagoi" ? '<button type="button" class="sbtn" data-fkreq data-iv="' + esc(r.id) + '" data-pid="' + esc(r.point_id || "") + '" data-nm="' + esc(r.subscriber_name || "") + '" data-con="' + esc(r.contract_no || "") + '" data-debt="' + esc(r.debt_amount == null ? "" : r.debt_amount) + '"><i data-lucide="file-plus"></i> Kërko faturë</button>' : "";
 
   document.addEventListener("click", async e => {
@@ -5251,7 +5287,7 @@ window.addEventListener("DOMContentLoaded", function(){
       mk: L.marker(orig, {draggable: true, autoPan: true, zIndexOffset: 2000, icon: L.divIcon({className: "", html: '<div class="mvpin"></div>', iconSize: [30, 30]})}).addTo(map)};
     mv.mk.on("drag", upd);
     const bar = document.createElement("div"); bar.id = "movebar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Zhvendosja e pikës");
-    bar.innerHTML = '<div class="mt"><b>Zhvendos: ' + esc(b.name || "pika") + "</b><span>Tërhiqni pikën portokalli ose prekni hartën te vendi i saktë.</span></div>" +
+    bar.innerHTML = '<div class="mt"><b>Zhvendos: ' + esc(ptTitle(b) || "pika") + "</b><span>Tërhiqni pikën portokalli ose prekni hartën te vendi i saktë.</span></div>" +
       '<div class="md" id="mvD" aria-live="polite">0 m<small>zhvendosur</small></div>' +
       '<div class="mb"><button type="button" class="alt" id="mvCancel">Anulo</button><button type="button" id="mvSave" disabled><i data-lucide="check"></i> Ruaj vendndodhjen</button></div>';
     $("app").appendChild(bar); lucide.createIcons();
@@ -5280,7 +5316,7 @@ window.addEventListener("DOMContentLoaded", function(){
     if (error) { btn.disabled = false; btn.innerHTML = '<i data-lucide="check"></i> Ruaj vendndodhjen'; lucide.createIcons(); alert("Pika nuk u zhvendos: " + error.message); return; }
     b.lat = lat; b.lng = lng;
     endMove(); filterRows(); openDetail(b.id);
-    if (window.pbToast) window.pbToast({kind: "pagoi", title: "Pika u zhvendos " + mtxt(d), body: (b.name || "") + " · " + lat.toFixed(5) + ", " + lng.toFixed(5)});
+    if (window.pbToast) window.pbToast({kind: "pagoi", title: "Pika u zhvendos " + mtxt(d), body: ptTitle(b) + " · " + lat.toFixed(5) + ", " + lng.toFixed(5)});
   }
   window.addEventListener("pbprofile", () => { if (mv && !canMove()) endMove(); });
 })();
@@ -5361,6 +5397,7 @@ window.addEventListener("DOMContentLoaded", function(){
         const ks = ckey(s.contract_no); if (ks && !where.has(ks)) where.set(ks, [b, "subs"]);
         if (ok(s.full_name, s.contract_no, s.meter_no)) add(s.full_name, s.contract_no, b.name + (s.apartment ? ", " + s.apartment : ""), b.id, "subs");
       });
+      if (b.contract_name && ok(b.contract_name, b.contract_no, b.meter_no)) add(b.contract_name, b.contract_no, b.name, b.id, null);
     });
     (window.pbAbon || []).forEach(a => {
       if (!ok(a.full_name, a.contract_no)) return;
@@ -5439,8 +5476,8 @@ window.addEventListener("DOMContentLoaded", function(){
   const key = c => String(c || "").replace(/\s/g, "").replace(/^0+/, "");
   function people(b){
     const s = (b._subArr || []).map(x => ({n: x.full_name || "", a: x.apartment || "", c: x.contract_no || "", t: x.phone || ""}));
-    if (b.contract_no && !s.some(x => key(x.c) === key(b.contract_no))) s.unshift({n: b.name, a: "", c: b.contract_no, t: b.phone || ""});
-    if (!s.length && !isMultiPoint(b) && !cats(b).some(c => MAIN[c] === "Kolektor")) s.push({n: b.name, a: "", c: "", t: b.phone || ""});
+    if (b.contract_no && !s.some(x => key(x.c) === key(b.contract_no))) s.unshift({n: b.contract_name || b.name, a: "", c: b.contract_no, t: b.phone || ""});
+    if (!s.length && !isMultiPoint(b) && !cats(b).some(c => MAIN[c] === "Kolektor")) s.push({n: ptTitle(b), a: "", c: "", t: b.phone || ""});
     return s;
   }
   function calc(){
@@ -5534,7 +5571,7 @@ window.addEventListener("DOMContentLoaded", function(){
     const el = $("ndWho"); if (!el) return;
     const r = full ? hit.r : hit.r.slice(0, 4);
     el.innerHTML = '<div class="ndbig"><div><b>' + hit.subs + "</b>" + (hit.subs === 1 ? "abonent" : "abonentë") + "</div><div><b>" + hit.pts + "</b>" + (hit.pts === 1 ? "pikë në hartë" : "pika në hartë") + "</div></div>" +
-      r.map(x => '<div class="ndr"><b>' + esc(x.b.name) + "</b>" + (x.first ? '<span class="badge red">Njoftohet e para</span>' : "<span>" + (x.s.length ? cnt(x.s.length, "abonent", "abonentë") : "pa abonentë") + "</span>") + "</div>").join("") +
+      r.map(x => '<div class="ndr"><b>' + esc(ptTitle(x.b)) + "</b>" + (x.first ? '<span class="badge red">Njoftohet e para</span>' : "<span>" + (x.s.length ? cnt(x.s.length, "abonent", "abonentë") : "pa abonentë") + "</span>") + "</div>").join("") +
       (hit.pts ? '<div class="ndr" style="border:0;padding:4px 0 0">' + (hit.pts > 4 ? '<button type="button" class="ndl" data-nd="full">' + (full ? "Shfaq më pak" : "Shiko të gjithë listën") + "</button>" : "<span></span>") + '<button type="button" class="ndl" data-nd="xls">Shkarko në Excel</button></div>' : "") +
       '<p class="ndn">Në hartë, të kuqe janë pikat që mbeten pa ujë. Numërohen vetëm abonentët që kanë pikë në hartë.' + (hit.none ? " " + (hit.none === 1 ? "1 pikë e përbashkët brenda zonës nuk ka" : hit.none + " pika të përbashkëta brenda zonës nuk kanë") + " abonentë të regjistruar." : "") + "</p>";
   }
