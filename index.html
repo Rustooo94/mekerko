@@ -220,6 +220,14 @@ body:not(.in) .appbar,body:not(.in) .nav,body:not(.in) .nav-scrim{display:none}
 .dtabs .on .n{background:#fff;border-color:#fff}
 #detail[data-t] .dpad [data-sec]:not(.sec-on){display:none!important}
 #detail[data-t] #subBox h3,#detail[data-t] #ivBox h3,#detail[data-t] #pvBox h3{border-top:0;padding-top:0;margin-top:14px}
+.dtabs button:last-child:nth-child(3n+1){grid-column:1/-1;flex-direction:row;gap:8px;min-height:54px}
+.phc{border:1px solid var(--line);background:#fff;padding:12px;margin:0 0 10px}
+.phc b{display:block;overflow-wrap:anywhere}
+.phc img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#E9EDF2;margin:8px 0}
+.phn{display:flex;align-items:center;justify-content:center;min-height:90px;margin:8px 0;background:var(--foam);border:1px solid var(--line);color:var(--ink-2)}
+.phc .pfa button{min-height:42px}
+#phBox{padding-top:10px}
+.phc .msg:empty{display:none}
 @media (min-width:1024px){.dtabs{position:sticky;top:56px;z-index:4}}
 .zk{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:8px 0 16px;border:1px solid var(--line)}
 .zkb{flex-direction:row;min-height:48px;background:#fff;color:var(--ink-2);border:0;font-weight:600}
@@ -1138,7 +1146,6 @@ function openDetail(id){
     '<dl class="dl">' + (hideOwn ? "" : '<dt>Emri në kontratë</dt><dd>' + (b.contract_name ? esc(b.contract_name) : "–") + '</dd><dt>Nr. i kontratës</dt><dd>' + (b.contract_no ? esc(b.contract_no) : "–") + "</dd><dt>Statusi i kontratës</dt><dd>" + (ST_LBL[stOf(b)] || "–") + "</dd><dt>Debitor</dt><dd>" + debtTxt(b) + "</dd>" +
     "<dt>Nr. i matësit</dt><dd>" + (b.meter_no ? esc(b.meter_no) : "–") + "</dd><dt>Nr. i vulës</dt><dd>" + (b.seal_no ? esc(b.seal_no) : "–") + "</dd><dt>Telefoni</dt><dd>" + tel + "</dd>") + "<dt>Shënim</dt><dd>" + (b.note ? esc(b.note) : "–") + "</dd><dt>Shtuar nga</dt><dd>" + esc(b.owner_name || "–") + "</dd>" +
     "<dt>Koordinatat</dt><dd>" + b.lat.toFixed(5) + ", " + b.lng.toFixed(5) + "</dd></dl>" +
-    (b.casUrl ? '<h3>' + (cats(b).indexOf("Pallat me kasetë të përbashkët") >= 0 ? "Foto e kasetës së përbashkët" : "Foto e sahatit") + '</h3><a href="' + esc(b.casUrl) + '" target="_blank" rel="noopener"><img alt="Foto e sahatit ose e kasetës" src="' + esc(b.casUrl) + '" style="width:100%;border-radius:0;max-height:50vh;object-fit:cover;margin-bottom:8px"></a>' : "") +
     '<div class="dbar"><a class="dbtn" target="_blank" rel="noopener" href="' + dirUrl(b) + '">' + ic("navigation") + ' Më ço atje</a>' +
     '<button class="alt" type="button" data-dgo="' + b.id + '">' + ic("map-pin") + " Shfaq në hartë</button>" +
     (own ? '<button type="button" data-edit="' + b.id + '">' + ic("pencil") + ' Ndrysho</button><button class="red" type="button" data-ddel="' + b.id + '">' + ic("trash-2") + " Fshij</button>" : "") +
@@ -2526,8 +2533,65 @@ icons();
       '<div class="row"><div><label for="sM">Nr. i matësit</label><input id="sM" maxlength="40"></div><div><label for="sS">Nr. i vulës</label><input id="sS" maxlength="40"></div></div>' +
       '<label for="sF">Foto e sahatit (opsionale)</label><input id="sF" type="file" accept="image/*"><p class="meta" id="sFh" style="margin:4px 0 0"></p>' +
       '<div class="bar"><button id="sGo" type="button">Shto</button><button id="sCancel" type="button" class="alt hide">Anulo</button></div><p class="msg" id="sMsg"></p></div>';
+    drawPh(pid, data);
     if (window.pbDetailDraw) window.pbDetailDraw();
   }
+
+  /* Foto e sahatit: kolonë më vete, me sahatin e pikës (ose kasetën e përbashkët) dhe sahatet e abonentëve */
+  const touchCam = window.matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 0;
+  const isCasB = b => cats(b).indexOf("Pallat me kasetë të përbashkët") >= 0;
+  function drawPh(pid, subs){
+    const b = ptOf(pid), pad = document.querySelector("#detail .dpad"); if (!b || !pad) return;
+    const ck = c => String(c == null ? "" : c).replace(/\s+/g, "").replace(/^0+/, ""), obs = !!window.pbObserver, l = [];
+    if (!isMultiPoint(b) || isCasB(b) || b.casUrl) l.push({k: "p", id: b.id, t: isCasB(b) ? "Kaseta e përbashkët" : ptTitle(b), m: b.meter_no, v: b.seal_no, cas: isCasB(b), u: b.casUrl, has: !!b.meter_photo_path, can: !obs && b.owner === me.id});
+    (subs || []).forEach(s => {
+      if (!s.meter_photo_path && !isMultiPoint(b) && ck(s.contract_no) && ck(s.contract_no) === ck(b.contract_no)) return;
+      l.push({k: "s", id: s.id, t: s.full_name + (s.apartment ? " · " + s.apartment : ""), m: s.meter_no, v: s.seal_no, u: s.meterUrl, has: !!s.meter_photo_path, can: !obs && !document.body.classList.contains("lim") && (isAdm || s.created_by === me.id)});
+    });
+    let box = $("phBox");
+    if (!l.length) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement("div"); box.id = "phBox"; pad.appendChild(box); }
+    box.dataset.pid = pid; box.dataset.lbl = isCasB(b) ? "Foto e kasetës" : "Foto e sahatit"; box.dataset.n = l.filter(x => x.has).length;
+    box.innerHTML = l.map(x => '<div class="phc" data-phk="' + x.k + '" data-phid="' + x.id + '"><b>' + esc(x.t || "Pa emër") + "</b>" +
+      (x.cas ? "" : '<div class="meta">' + (x.m ? "Matësi " + esc(x.m) : "Pa numër matësi") + " · " + (x.v ? "Vula " + esc(x.v) : "Pa vulë") + "</div>") +
+      (x.u ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener"><img alt="' + (x.cas ? "Foto e kasetës" : "Foto e sahatit") + '" src="' + esc(x.u) + '"></a>' : '<div class="phn">' + (x.has ? "Foto nuk u hap. Rifreskoni faqen." : "Pa foto") + "</div>") +
+      (x.can ? '<div class="pfa"><input type="file" accept="image/*" capture="environment" hidden data-phf="cam"><input type="file" accept="image/*" hidden data-phf="gal">' +
+        (touchCam ? '<button type="button" data-phb="cam"><i data-lucide="camera"></i> ' + (x.has ? "Bëj foto të re" : "Bëj foto") + '</button><button type="button" class="alt" data-phb="gal"><i data-lucide="image"></i> Nga galeria</button>'
+          : '<button type="button" class="alt" data-phb="gal"><i data-lucide="camera"></i> ' + (x.has ? "Ndërro foton" : "Shto foto") + "</button>") + "</div>" : "") +
+      '<p class="msg" role="status"></p></div>').join("");
+    icons();
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest ? e.target.closest("#phBox [data-phb]") : null; if (!b) return;
+    b.closest(".phc").querySelector('[data-phf="' + b.getAttribute("data-phb") + '"]').click();
+  });
+  document.addEventListener("change", async e => {
+    const inp = e.target.closest ? e.target.closest("#phBox [data-phf]") : null; if (!inp || !inp.files[0]) return;
+    const card = inp.closest(".phc"), pid = $("phBox").dataset.pid, isP = card.dataset.phk === "p", file = inp.files[0];
+    const o = isP ? ptOf(pid) : cache.find(x => String(x.id) === card.dataset.phid), msg = card.querySelector(".msg"), old = o && o.meter_photo_path;
+    const tell = (t, bad) => { msg.textContent = t; msg.className = "msg" + (bad ? " err" : ""); };
+    inp.value = ""; if (!o) return;
+    if (old && !confirm("Ta zëvendësoj foton e vjetër? Ajo fshihet dhe nuk kthehet më.")) return;
+    const bs = card.querySelectorAll("button"); bs.forEach(x => { x.disabled = true; }); tell("Duke ngarkuar foton…");
+    const path = me.id + "/" + (isP ? "k" : "s") + Date.now() + ".jpg"; let up = false;
+    try {
+      const blob = await shrink(file), r = await sb.storage.from("photos").upload(path, blob, {contentType: "image/jpeg"});
+      if (r.error) throw r.error;
+      up = true;
+      const {data, error} = await sb.from(isP ? "businesses" : "subscribers").update({meter_photo_path: path}).eq("id", o.id).select();
+      if (error) throw error;
+      if (!data || !data.length) throw new Error("nuk keni leje ta ndryshoni");
+      up = false; o.meter_photo_path = path;
+      if (old) await sb.storage.from("photos").remove([old]);
+      const {data: us} = await sb.storage.from("photos").createSignedUrls([path], 3600), u = us && us[0] && us[0].signedUrl;
+      if (isP) o.casUrl = u; else o.meterUrl = u;
+      const box = $("phBox"); if (!box || box.dataset.pid !== String(pid)) return;
+      if (isP) { drawPh(pid, cache); if (window.pbDetailDraw) window.pbDetailDraw(); } else await drawSubs(pid);
+    } catch (err) {
+      if (up) { try { await sb.storage.from("photos").remove([path]); } catch (x) {} }
+      tell("Foto nuk u ruajt: " + (err.message || err), true); bs.forEach(x => { x.disabled = false; });
+    }
+  });
   window.pbSubReset = () => { if (editing !== null && $("sGo")) resetForm(); };
   function resetForm(){
     editing = null;
@@ -2587,6 +2651,7 @@ icons();
     if (!ptOf(id)) return;
     const d = document.querySelector("#detail .dpad"); if (!d) return;
     const box = document.createElement("div"); box.id = "subBox"; d.appendChild(box);
+    drawPh(id, null);
     drawSubs(id);
   };
 })();
@@ -2804,8 +2869,10 @@ icons();
     const q = of(t);
     if (t !== "businesses") return q;
     const oi = q.insert.bind(q), ou = q.update.bind(q), zv = () => { const v = $("zSel").value; return v ? +v : null; };
-    q.insert = r => oi(Object.assign({}, r, {zone_id: zv()}));
-    q.update = r => ou(Object.assign({}, r, {zone_id: zv()}));
+    /* Zona merret nga forma vetëm kur ruhet forma e pikës; ndryshimet e tjera (prerja, vula, foto) nuk e prekin */
+    const wz = r => r && "categories" in r ? Object.assign({}, r, {zone_id: zv()}) : r;
+    q.insert = r => oi(wz(r));
+    q.update = r => ou(wz(r));
     return q;
   };
 
@@ -5325,12 +5392,13 @@ window.addEventListener("DOMContentLoaded", function(){
 /* Kolonat te detajet e pikës: Të dhënat, Abonentët, Shto abonent, Ndërhyrjet, Regjistro ndërhyrje, Procesverbalet.
    Çdo kolonë hapet më vete; kolonat që nuk i takojnë rolit nuk shfaqen. Ngarkohet pas çdo shtese tjetër te openDetail. */
 (function(){
-  const T = [["info", "file-text", "Të dhënat"], ["subs", "users", "Abonentët"], ["add", "user-plus", "Shto abonent"], ["iv", "wrench", "Ndërhyrjet"], ["reg", "clipboard-plus", "Regjistro ndërhyrje"], ["pv", "file-pen-line", "Procesverbalet"]];
+  const T = [["info", "file-text", "Të dhënat"], ["subs", "users", "Abonentët"], ["add", "user-plus", "Shto abonent"], ["iv", "wrench", "Ndërhyrjet"], ["reg", "clipboard-plus", "Regjistro ndërhyrje"], ["pv", "file-pen-line", "Procesverbalet"], ["ph", "camera", "Foto e sahatit"]];
   const D = () => $("detail"), has = c => document.body.classList.contains(c);
   function can(k){
     const s = $("subBox"), i = $("ivBox");
     if (k === "info") return true;
     if (k === "subs") return !!s;
+    if (k === "ph") return !!$("phBox");
     if (k === "add") return !!(s && s.querySelector(":scope > .upbox")) && !has("lim") && !has("obs");
     if (has("klient")) return false;
     if (k === "reg") return !!(i && i.querySelector(":scope > .upbox")) && !has("obs");
@@ -5343,6 +5411,7 @@ window.addEventListener("DOMContentLoaded", function(){
     if (s) { s.dataset.sec = "subs add"; [...s.children].forEach(e => { e.dataset.sec = e.classList.contains("upbox") ? "add" : "subs"; }); }
     if (i) { i.dataset.sec = "iv reg"; [...i.children].forEach(e => { e.dataset.sec = e.classList.contains("upbox") ? "reg" : "iv"; }); }
     if (p) p.dataset.sec = "pv";
+    const f = $("phBox"); if (f) f.dataset.sec = "ph";
     if (!can(d.dataset.t)) d.dataset.t = "info";
     const cur = d.dataset.t;
     pad.querySelectorAll("[data-sec]").forEach(e => e.classList.toggle("sec-on", e.dataset.sec.split(" ").indexOf(cur) >= 0));
@@ -5352,8 +5421,8 @@ window.addEventListener("DOMContentLoaded", function(){
       pad.querySelector(":scope > dl").before(nav);
       nav.onclick = e => { const b = e.target.closest("[data-dt]"); if (!b) return; const k = b.getAttribute("data-dt"); if (k === "add" && window.pbSubReset) window.pbSubReset(); go(k); };
     }
-    const cnt = b => b ? b.querySelectorAll(":scope > .sub").length : 0, n = {subs: cnt(s), iv: cnt(i), pv: cnt(p)};
-    nav.innerHTML = T.filter(t => can(t[0])).map(t => '<button type="button" role="tab" aria-selected="' + (t[0] === cur) + '" data-dt="' + t[0] + '" class="' + (t[0] === cur ? "on" : "") + '"><i data-lucide="' + t[1] + '"></i><span>' + t[2] + "</span>" + (n[t[0]] ? '<span class="n">' + n[t[0]] + "</span>" : "") + "</button>").join("");
+    const cnt = b => b ? b.querySelectorAll(":scope > .sub").length : 0, n = {subs: cnt(s), iv: cnt(i), pv: cnt(p), ph: f ? +f.dataset.n : 0};
+    nav.innerHTML = T.filter(t => can(t[0])).map(t => '<button type="button" role="tab" aria-selected="' + (t[0] === cur) + '" data-dt="' + t[0] + '" class="' + (t[0] === cur ? "on" : "") + '"><i data-lucide="' + t[1] + '"></i><span>' + (t[0] === "ph" ? f.dataset.lbl : t[2]) + "</span>" + (n[t[0]] ? '<span class="n">' + n[t[0]] + "</span>" : "") + "</button>").join("");
     lucide.createIcons();
   }
   function go(k){
