@@ -202,7 +202,16 @@ body:not(.in) .appbar,body:not(.in) .nav,body:not(.in) .nav-scrim{display:none}
 #dmBar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dmBar button{min-height:30px;padding:0 12px;background:#fff;color:#0B1B2E;border:0;flex:none}
 .dmpop{font:14px/1.4 "IBM Plex Sans",Arial,sans-serif;color:#0B1B2E;min-width:190px}
-.dmpop .r{padding:5px 0;border-top:1px solid #E1E8F1}.dmpop .r:first-child{border-top:0;padding-top:0}
+.dmpop{max-height:min(62vh,460px);overflow-y:auto;padding-right:2px}
+.dmpop .r{padding:6px 0;border-top:1px solid #E1E8F1}.dmpop .r:first-child{border-top:0;padding-top:0}
+.dmpop summary{cursor:pointer;list-style:none;display:block}
+.dmpop summary::-webkit-details-marker{display:none}
+.dmpop summary em{display:block;font-style:normal;color:#0558FC;font-size:12px;margin-top:2px}
+.dmpop details[open] summary em{display:none}
+.dmpop .t{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:6px 0 4px;font-size:13px}
+.dmpop .t span:nth-child(odd){color:#4A5B70}
+.dmpop .t span:nth-child(even){text-align:right;white-space:nowrap}
+.dmpop .tot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #E1E8F1;padding-top:4px;color:#B42318;font-weight:600}
 .dmpop .a{color:#B42318;font-weight:600}
 .dmpop small{display:block;color:#4A5B70;font-size:12px}
 .dmpop button{margin-top:8px;width:100%;min-height:36px}
@@ -1734,9 +1743,16 @@ icons();
   let dm = null;
   function dmFar(){ if (dm) map.getContainer().classList.toggle("dmfar", map.getZoom() < 14); }
   function dmPop(p){
-    const r = p.ds.slice(0, 6).map(d => '<div class="r"><b>' + esc(d.full_name || "Pa emër") + "</b><small>Kontrata " + esc(d.contract_no || "–") + (d.invoices ? " · " + d.invoices + " fatura" : "") + '</small><span class="a">Debi: ' + lek(d.amount) + "</span></div>").join("");
+    /* Ndarja e borxhit nga Excel-i: dalin vetëm zërat që kanë vlerë; i pari hapur, të tjerët me "Shfaq ndarjen" */
+    const r = p.ds.slice(0, 6).map((d, i) => {
+      const parts = PARTS.filter(x => d[x[0]]).map(x => "<span>" + x[1] + "</span><span>" + lek(d[x[0]]) + "</span>").join("");
+      const sub = "<small>Kontrata " + esc(d.contract_no || "–") + (d.category ? " · " + esc(d.category) : "") + (d.invoices ? " · " + d.invoices + " fatura" : "") + "</small>";
+      const body = (parts ? '<div class="t">' + parts + "</div>" : "") + '<div class="tot"><span>' + (p.ds.length > 1 ? "Debi" : "Debi gjithsej") + "</span><span>" + lek(d.amount) + "</span></div>";
+      return '<details class="r"' + (i === 0 ? " open" : "") + "><summary><b>" + esc(d.full_name || "Pa emër") + "</b>" + sub +
+        (i === 0 ? "" : '<span class="a">' + lek(d.amount) + "</span>" + (parts ? "<em>Shfaq ndarjen</em>" : "")) + "</summary>" + body + "</details>";
+    }).join("");
     return '<div class="dmpop">' + r + (p.ds.length > 6 ? "<small>Edhe " + (p.ds.length - 6) + " të tjerë te faqja Debitorët.</small>" : "") +
-      (p.ds.length > 1 ? '<div class="r"><b>Gjithsej: <span class="a">' + lek(p.sum) + "</span></b></div>" : "") +
+      (p.ds.length > 1 ? '<div class="r tot"><span>Gjithsej' + (isMultiPoint(p.b) ? " pallati" : "") + "</span><span>" + lek(p.sum) + "</span></div>" : "") +
       '<button type="button" data-dmopen="' + esc(p.b.id) + '">Hap pikën</button></div>';
   }
   function dmClose(){
@@ -1753,7 +1769,7 @@ icons();
     g.pts.forEach(p => {
       const lbl = p.ds.length > 1 ? p.ds.length + " debitorë · " + lekS(p.sum) : lekS(p.sum);
       L.marker([p.b.lat, p.b.lng], {icon: L.divIcon({className: "", iconSize: [26, 26], html: '<div class="dmk"><i></i><b>' + esc(lbl) + "</b></div>"}), zIndexOffset: 1000, title: (p.ds[0].full_name || "") + (p.ds.length > 1 ? " dhe të tjerë" : "")})
-        .bindPopup(dmPop(p), {maxWidth: 280}).addTo(lay);
+        .bindPopup(dmPop(p), {maxWidth: 300, minWidth: 240, autoPanPaddingTopLeft: [10, 60]}).addTo(lay);
     });
     map.removeLayer(layer); lay.addTo(map);
     const bar = document.createElement("div"); bar.id = "dmBar"; bar.setAttribute("role", "status");
@@ -1767,6 +1783,7 @@ icons();
     setTimeout(() => { map.invalidateSize(); dmFar(); }, 80);
   }
   $("dmGo").onclick = dmOpen;
+  map.getContainer().addEventListener("toggle", e => { if (!dm || !e.target.closest || !e.target.closest(".dmpop")) return; dm.lay.eachLayer(m => { const p = m.getPopup && m.getPopup(); if (p && p.isOpen()) { p._updateLayout(); p._updatePosition(); p._adjustPan(); } }); }, true);
   map.getContainer().addEventListener("click", e => { const b = e.target.closest("[data-dmopen]"); if (b) { map.closePopup(); openDetail(b.getAttribute("data-dmopen")); } });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && dm && !document.querySelector(".leaflet-popup") && $("detail").classList.contains("hide")) dmClose(); });
   window.addEventListener("pbprofile", e => { if (!e.detail) dmClose(); });
