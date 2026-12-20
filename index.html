@@ -193,6 +193,23 @@ body:not(.in) .appbar,body:not(.in) .nav,body:not(.in) .nav-scrim{display:none}
 .pt span{position:absolute;inset:4px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 .pt.red span{background:#D92D20}
 .pt.cut span{background:#4B5A6A}
+/* Harta vetëm me debitorët (nga faqja Debitorët) */
+.dmk{position:relative;width:26px;height:26px}
+.dmk i{position:absolute;inset:2px;border-radius:50%;background:#D92D20;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.dmk b{position:absolute;left:28px;top:3px;white-space:nowrap;background:#fff;color:#B42318;border:1px solid #D92D20;padding:0 6px;font:600 12px/18px "IBM Plex Sans",Arial,sans-serif}
+.dmfar .dmk b{display:none}
+#dmBar{position:absolute;z-index:1000;top:10px;left:50%;transform:translateX(-50%);max-width:calc(100% - 120px);display:flex;align-items:center;gap:10px;background:#D92D20;color:#fff;padding:5px 5px 5px 12px;font-size:13px;font-weight:600;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+#dmBar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dmBar button{min-height:30px;padding:0 12px;background:#fff;color:#0B1B2E;border:0;flex:none}
+.dmpop{font:14px/1.4 "IBM Plex Sans",Arial,sans-serif;color:#0B1B2E;min-width:190px}
+.dmpop .r{padding:5px 0;border-top:1px solid #E1E8F1}.dmpop .r:first-child{border-top:0;padding-top:0}
+.dmpop .a{color:#B42318;font-weight:600}
+.dmpop small{display:block;color:#4A5B70;font-size:12px}
+.dmpop button{margin-top:8px;width:100%;min-height:36px}
+.dmgo{width:100%;margin:0 0 12px;min-height:46px}
+body.dmon{--panew:0px}
+body.dmon .pane,body.dmon .pane-tgl{display:none!important}
+@media (max-width:600px){#dmBar{left:10px;right:64px;transform:none;max-width:none}}
 .pt.pulse::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(5,88,252,.55);animation:pulse 1.3s ease-out infinite}
 .pt.red.pulse::before{background:rgba(217,45,32,.55)}
 @keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.8);opacity:0}}
@@ -1505,13 +1522,14 @@ icons();
     '<div class="bar"><button id="dbGo" type="button" disabled>Ngarko listat</button></div>' +
     '<p class="msg" id="dbMsg"></p></div>' +
     '<div id="dbSum" class="dsum"></div>' +
+    '<button type="button" class="dmgo hide" id="dmGo"><i data-lucide="map-pin"></i> <span></span></button><p class="meta hide" id="dmNo" style="margin:-6px 0 12px"></p>' +
     '<div id="dbBatches" style="margin-bottom:12px"></div>' +
     '<input id="dbQ" type="search" placeholder="Kërko emër ose nr. kontrate" style="margin-bottom:8px">' +
     '<div class="row" style="margin-bottom:8px"><div><label for="dbSort">Rendit sipas</label><select id="dbSort"><option value="amt">Shuma (më e madhja)</option><option value="name">Emri</option><option value="inv">Nr. i faturave</option></select></div>' +
     '<div><label for="dbMin">Shuma minimale (lekë)</label><input id="dbMin" type="number" min="0" step="1000" placeholder="0"></div></div>' +
     '<p class="meta" id="dbCount"></p><div id="dbList"></div></div>';
   document.body.appendChild(ov);
-  let debs = [], files = [], batches = [], zone = "qytet", staff = false, open = {};
+  let debs = [], files = [], batches = [], zone = "qytet", staff = false, open = {}, dmList = [];
   const ZN = {qytet: "Qyteti", fshat: "Fshatrat", all: "Të gjitha zonat"};
   const btn = document.createElement("button");
   btn.type = "button"; btn.id = "debtBtn"; btn.setAttribute("aria-label", "Lista e debitorëve");
@@ -1555,6 +1573,9 @@ icons();
     const sum = l.reduce((s, d) => s + (d.amount || 0), 0);
     $("dbSum").innerHTML = '<div><div class="meta">Debitorë</div><b>' + l.length + '</b></div><div><div class="meta">Totali i borxhit</div><b class="red">' + lek(sum) + "</b></div>";
     $("dbCount").textContent = ZN[zone] + (mn ? " · mbi " + lek(mn) : "");
+    dmList = l; const g = dmGroups(l);
+    $("dmGo").classList.toggle("hide", !g.pts.length); $("dmGo").querySelector("span").textContent = "Shfaq në hartë (" + g.pts.length + (g.pts.length === 1 ? " pikë)" : " pika)");
+    $("dmNo").classList.toggle("hide", !g.none); $("dmNo").textContent = g.none + (g.none === 1 ? " debitor nuk ka" : " debitorë nuk kanë") + " ende pikë në hartë.";
     $("dbList").innerHTML = (l.length ? l.slice(0, 150).map(d => {
       const pt = pointForContract(d.contract_no), day = d.list_date || (d.created_at || "").slice(0, 10);
       const parts = PARTS.filter(p => d[p[0]]).map(p => "<dt>" + p[1] + "</dt><dd>" + lek(d[p[0]]) + "</dd>").join("");
@@ -1702,6 +1723,54 @@ icons();
       $("dbGo").disabled = false; loadDebs(false);
     }
   };
+
+  /* Harta vetëm me debitorët e listës që shihet: pikat e tjera fshihen, debitorët dalin me të kuqe dhe shumën */
+  function dmGroups(l){
+    const m = new Map(); let none = 0;
+    l.forEach(d => { const p = pointForContract(d.contract_no); if (!p) { none++; return; } const b = allRows.find(x => String(x.id) === String(p.id)); if (!b) { none++; return; } if (!m.has(b)) m.set(b, []); m.get(b).push(d); });
+    return {pts: [...m.entries()].map(([b, ds]) => ({b, ds: ds.sort((x, y) => (y.amount || 0) - (x.amount || 0)), sum: ds.reduce((t, d) => t + (d.amount || 0), 0)})), none};
+  }
+  const lekS = v => String(Math.round(v || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " L";
+  let dm = null;
+  function dmFar(){ if (dm) map.getContainer().classList.toggle("dmfar", map.getZoom() < 14); }
+  function dmPop(p){
+    const r = p.ds.slice(0, 6).map(d => '<div class="r"><b>' + esc(d.full_name || "Pa emër") + "</b><small>Kontrata " + esc(d.contract_no || "–") + (d.invoices ? " · " + d.invoices + " fatura" : "") + '</small><span class="a">Debi: ' + lek(d.amount) + "</span></div>").join("");
+    return '<div class="dmpop">' + r + (p.ds.length > 6 ? "<small>Edhe " + (p.ds.length - 6) + " të tjerë te faqja Debitorët.</small>" : "") +
+      (p.ds.length > 1 ? '<div class="r"><b>Gjithsej: <span class="a">' + lek(p.sum) + "</span></b></div>" : "") +
+      '<button type="button" data-dmopen="' + esc(p.b.id) + '">Hap pikën</button></div>';
+  }
+  function dmClose(){
+    if (!dm) return;
+    map.removeLayer(dm.lay); map.off("zoomend", dmFar); dm.bar.remove();
+    map.getContainer().classList.remove("dmfar"); if (!map.hasLayer(layer)) layer.addTo(map);
+    document.body.classList.remove("dmon"); setTimeout(() => map.invalidateSize(), 60);
+    dm = null;
+  }
+  function dmOpen(){
+    const g = dmGroups(dmList); if (!g.pts.length) return;
+    dmClose();
+    const lay = L.layerGroup(), days = [...new Set(dmList.map(d => d.list_date).filter(Boolean))].sort();
+    g.pts.forEach(p => {
+      const lbl = p.ds.length > 1 ? p.ds.length + " debitorë · " + lekS(p.sum) : lekS(p.sum);
+      L.marker([p.b.lat, p.b.lng], {icon: L.divIcon({className: "", iconSize: [26, 26], html: '<div class="dmk"><i></i><b>' + esc(lbl) + "</b></div>"}), zIndexOffset: 1000, title: (p.ds[0].full_name || "") + (p.ds.length > 1 ? " dhe të tjerë" : "")})
+        .bindPopup(dmPop(p), {maxWidth: 280}).addTo(lay);
+    });
+    map.removeLayer(layer); lay.addTo(map);
+    const bar = document.createElement("div"); bar.id = "dmBar"; bar.setAttribute("role", "status");
+    bar.innerHTML = "<span>Vetëm debitorët · " + esc(ZN[zone]) + (days.length ? " · lista e " + esc(days[days.length - 1].split("-").reverse().join(".")) : "") + " · " + g.pts.length + (g.pts.length === 1 ? " pikë" : " pika") + '</span><button type="button" id="dmX">Mbyll</button>';
+    map.getContainer().appendChild(bar); L.DomEvent.disableClickPropagation(bar);
+    bar.querySelector("#dmX").onclick = dmClose;
+    dm = {lay, bar}; map.on("zoomend", dmFar);
+    $("debts").classList.add("hide"); document.body.classList.add("dmon"); map.invalidateSize();
+    const bb = L.latLngBounds(g.pts.map(p => [p.b.lat, p.b.lng]));
+    if (g.pts.length === 1) map.setView(bb.getCenter(), 18); else map.fitBounds(bb, {maxZoom: 18, padding: [60, 60]});
+    setTimeout(() => { map.invalidateSize(); dmFar(); }, 80);
+  }
+  $("dmGo").onclick = dmOpen;
+  map.getContainer().addEventListener("click", e => { const b = e.target.closest("[data-dmopen]"); if (b) { map.closePopup(); openDetail(b.getAttribute("data-dmopen")); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && dm && !document.querySelector(".leaflet-popup") && $("detail").classList.contains("hide")) dmClose(); });
+  window.addEventListener("pbprofile", e => { if (!e.detail) dmClose(); });
+  window.pbDebtMapClose = dmClose;
 
   function banner(d){ return '<div class="dbanner"><i data-lucide="triangle-alert"></i><span>Debi: <b>' + lek(d.amount) + "</b>" + (d.invoices ? " · " + d.invoices + " fatura" : "") + '</span><span class="meta" style="color:#7a1f1f">' + esc((d.list_date || "").split("-").reverse().join(".")) + "</span></div>"; }
   function decorate(){
