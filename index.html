@@ -877,7 +877,7 @@ body.nddraw .fabs,body.nddraw .top,body.nddraw .sheet,body.nddraw .pane-tgl{visi
   </div>
   <div class="ng"><div class="ngt">Abonentët</div>
     <button type="button" class="ni" data-nav="abon" data-src="abonBtn"><i data-lucide="users"></i><span>Regjistri i abonentëve</span></button>
-    <button type="button" class="ni" data-nav="debts" data-src="debtBtn"><i data-lucide="banknote"></i><span>Debitorët</span></button>
+    <button type="button" class="ni" data-nav="debts" data-src="debtBtn"><i data-lucide="banknote"></i><span>Harta e debitorëve</span></button>
   </div>
   <div class="ng"><div class="ngt">Puna në terren</div>
     <button type="button" class="ni" data-nav="staff" data-src="staffBtn"><i data-lucide="clipboard-list"></i><span>Detyrat dhe raporti i ditës</span></button>
@@ -1519,7 +1519,7 @@ icons();
   const ov = document.createElement("div");
   ov.id = "debts"; ov.className = "hide";
   ov.innerHTML =
-    '<div class="dhead"><button id="dbBack" type="button"><i data-lucide="arrow-left"></i> Mbrapa</button><b>Lista e debitorëve</b></div>' +
+    '<div class="dhead"><button id="dbBack" type="button"><i data-lucide="arrow-left"></i> Mbrapa</button><b>Harta e debitorëve</b></div>' +
     '<div class="dp">' +
     '<div class="zk" id="dbTabs"><button type="button" class="zkb" data-dz="qytet"><i data-lucide="building-2"></i>Qyteti</button>' +
     '<button type="button" class="zkb" data-dz="fshat"><i data-lucide="house"></i>Fshatrat</button></div>' +
@@ -1541,7 +1541,7 @@ icons();
   let debs = [], files = [], batches = [], zone = "qytet", staff = false, open = {}, dmList = [];
   const ZN = {qytet: "Qyteti", fshat: "Fshatrat", all: "Të gjitha zonat"};
   const btn = document.createElement("button");
-  btn.type = "button"; btn.id = "debtBtn"; btn.setAttribute("aria-label", "Lista e debitorëve");
+  btn.type = "button"; btn.id = "debtBtn"; btn.setAttribute("aria-label", "Harta e debitorëve");
   btn.innerHTML = '<i data-lucide="banknote"></i>';
   $("infoBtn").before(btn); lucide.createIcons();
   const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
@@ -1751,7 +1751,7 @@ icons();
       return '<details class="r"' + (i === 0 ? " open" : "") + "><summary><b>" + esc(d.full_name || "Pa emër") + "</b>" + sub +
         (i === 0 ? "" : '<span class="a">' + lek(d.amount) + "</span>" + (parts ? "<em>Shfaq ndarjen</em>" : "")) + "</summary>" + body + "</details>";
     }).join("");
-    return '<div class="dmpop">' + r + (p.ds.length > 6 ? "<small>Edhe " + (p.ds.length - 6) + " të tjerë te faqja Debitorët.</small>" : "") +
+    return '<div class="dmpop">' + r + (p.ds.length > 6 ? "<small>Edhe " + (p.ds.length - 6) + " të tjerë te faqja Harta e debitorëve.</small>" : "") +
       (p.ds.length > 1 ? '<div class="r tot"><span>Gjithsej' + (isMultiPoint(p.b) ? " pallati" : "") + "</span><span>" + lek(p.sum) + "</span></div>" : "") +
       '<button type="button" data-dmopen="' + esc(p.b.id) + '">Hap pikën</button></div>';
   }
@@ -3040,7 +3040,7 @@ icons();
       '<div class="wgrid">' + box(nDeb, "debitorë në listë") + box(lk(sum), "borxhi total", true) + box(nPts, "pika në hartë") + box(nSubs, "abonentë brenda pikave") + "</div>" +
       '<div class="wsub">Ndërhyrjet e sotme nga stafi (' + ivs.length + ")</div>" +
       '<div class="wgrid g4">' + ACTIONS.map(a => box(c(a), a)).join("") + "</div>" +
-      '<div class="wchips">' + chip("banknote", "Lista e debitorëve", "wDebts") + chip("message-square-warning", "Ankesat e klientëve" + (nCmp ? " (" + nCmp + " të hapura)" : ""), "wCmp") + chip("circle-play", "Tutoriali me video", "wTut") + "</div>" +
+      '<div class="wchips">' + chip("banknote", "Harta e debitorëve", "wDebts") + chip("message-square-warning", "Ankesat e klientëve" + (nCmp ? " (" + nCmp + " të hapura)" : ""), "wCmp") + chip("circle-play", "Tutoriali me video", "wTut") + "</div>" +
       '<div class="wbar"><button type="button" class="alt" id="wRep">Raporti i ditës</button><button type="button" id="wGo">Fillo punën <i data-lucide="arrow-right"></i></button></div>';
   }
   const chip = (ic2, t, id) => '<button type="button" class="wchip" id="' + id + '"><i data-lucide="' + ic2 + '"></i><span>' + t + '</span><i data-lucide="chevron-right"></i></button>';
@@ -3114,7 +3114,7 @@ icons();
       '<h2>' + esc((prof.salutation ? prof.salutation + " " : "") + prof.full_name) + '</h2><div style="font-weight:600;color:#0443C4">' + esc(prof.title || "") + '</div><div class="meta">' + esc(prof.sector || "") + "</div>" +
       '<div class="pfc" style="margin-top:14px;flex-direction:column;align-items:stretch"><b><i data-lucide="list-checks"></i> Detyrat</b><ol style="margin:6px 0 0;padding-left:22px;line-height:1.6">' + r.tasks.map(t => "<li>" + esc(t) + "</li>").join("") + "</ol></div>" +
       '<div class="pfc" style="flex-direction:column;align-items:stretch;background:#fff7e6;border-color:#f3d9a4"><b><i data-lucide="hard-hat"></i> Siguria në punë</b><ul style="margin:6px 0 0;padding-left:22px;line-height:1.6">' + (r.safety || []).map(t => "<li>" + esc(t) + "</li>").join("") + "</ul></div>" +
-      '<div class="pfc" style="flex-direction:column;align-items:stretch"><b><i data-lucide="map"></i> Si punohet me hartën</b><ol style="margin:6px 0 0;padding-left:22px;line-height:1.6"><li>Hap <b>Listën e debitorëve</b> (ikona e kartëmonedhës) dhe zgjidh zonën.</li><li>Te debitori shtyp <b>Shfaq në hartë</b> dhe hapet pika e tij.</li><li>Te seksioni <b>Ndërhyrjet</b> zgjidh abonentin, veprimin, stafin shoqërues dhe shto foto e shënime.</li><li>Në fund të ditës hap <b>Raporti i ditës</b> dhe shkarko Excel-in.</li></ol></div>' +
+      '<div class="pfc" style="flex-direction:column;align-items:stretch"><b><i data-lucide="map"></i> Si punohet me hartën</b><ol style="margin:6px 0 0;padding-left:22px;line-height:1.6"><li>Hap <b>Hartën e debitorëve</b> (ikona e kartëmonedhës) dhe zgjidh zonën.</li><li>Te debitori shtyp <b>Shfaq në hartë</b> dhe hapet pika e tij.</li><li>Te seksioni <b>Ndërhyrjet</b> zgjidh abonentin, veprimin, stafin shoqërues dhe shto foto e shënime.</li><li>Në fund të ditës hap <b>Raporti i ditës</b> dhe shkarko Excel-in.</li></ol></div>' +
       '<div class="bar"><button type="button" id="tRep"><i data-lucide="file-text"></i> Raporti i ditës</button></div></div>';
     tk.classList.remove("hide"); lucide.createIcons();
   }
