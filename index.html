@@ -642,6 +642,10 @@ body.moving .pane,body.moving #addBtn{visibility:hidden}
 #measbar .mb,#tbbar .mb{flex-wrap:wrap}
 #measbar .mb button,#tbbar .mb button{min-height:40px}
 #measbar .mb button:disabled,#tbbar .mb button:disabled{opacity:.45}
+#msForm{position:fixed;inset:0;z-index:3000;background:rgba(11,27,46,.55);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+#msForm form{background:#fff;color:var(--ink);width:100%;max-width:440px;padding:18px;margin:auto}
+#msForm h2{margin:0 0 2px;font-size:18px}
+@media (max-width:640px){#measbar .mb #msMe,#measbar .mb #msUndo,#measbar .mb #msClr{flex:1 0 28%}#measbar .mb #msPdf,#measbar .mb #msX{flex:1 0 40%;white-space:nowrap}}
 .mspin{width:18px;height:18px;background:#fff;border:3px solid #0B1B2E;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab}
 .mslab span{position:absolute;transform:translate(-50%,-50%);background:#0B1B2E;color:#fff;font:600 12px/1 "IBM Plex Sans",sans-serif;padding:4px 6px;white-space:nowrap;pointer-events:none}
 body.measuring .leaflet-overlay-pane *,body.measuring .leaflet-marker-pane *{pointer-events:none!important}
@@ -2224,7 +2228,7 @@ icons();
     const p = ms.pts, t = total(), segs = p.length - 1;
     $("msD").innerHTML = mt(t) + "<small>" + (segs > 1 ? segs + " pjesë" : "gjithsej") + "</small>";
     $("msT").textContent = !p.length ? "Prekni hartën te pika e parë." : p.length === 1 ? "Prekni hartën te pika tjetër." : "Shtoni pika të tjera ose tërhiqni pikat për t’i ndrequr.";
-    $("msUndo").disabled = !p.length; $("msClr").disabled = !p.length;
+    $("msUndo").disabled = !p.length; $("msClr").disabled = !p.length; $("msPdf").disabled = p.length < 2;
   }
   function start(){
     if (ms) return stop();
@@ -2236,11 +2240,12 @@ icons();
     b.innerHTML = '<div class="mt"><b>Matja e distancës</b><span id="msT"></span></div><div class="md" id="msD" aria-live="polite"></div>' +
       '<div class="mb"><button type="button" class="alt" id="msMe" title="Shto vendndodhjen time si pikë"><i data-lucide="locate-fixed"></i> Unë</button>' +
       '<button type="button" class="alt" id="msUndo"><i data-lucide="undo-2"></i> Zhbëj</button><button type="button" class="alt" id="msClr">Pastro</button>' +
-      '<button type="button" id="msX">Mbyll</button></div>';
+      '<button type="button" id="msPdf"><i data-lucide="file-down"></i> Ruaj PDF</button><button type="button" class="alt" id="msX">Mbyll</button></div>';
     $("app").appendChild(b); lucide.createIcons();
     $("msUndo").onclick = () => { ms.pts.pop(); draw(); };
     $("msClr").onclick = () => { ms.pts = []; draw(); };
     $("msX").onclick = stop;
+    $("msPdf").onclick = form;
     $("msMe").onclick = () => {
       if (!navigator.geolocation) return alert("Ky shfletues nuk e jep vendndodhjen.");
       const m = $("msMe"); m.disabled = true;
@@ -2253,15 +2258,94 @@ icons();
     };
     draw();
   }
+  /* Matja në fletë A4: harta ndërtohet nga pllakat, me pikat A, B, C dhe tabelën e gjatësive */
+  const ptName = i => String.fromCharCode(65 + i % 26) + (i >= 26 ? Math.floor(i / 26) : "");
+  const mt1 = m => m < 1000 ? m.toFixed(1).replace(".", ",") + " m" : (m / 1000).toFixed(3).replace(".", ",") + " km";
+  function nearZone(){
+    const c = L.latLngBounds(ms.pts).getCenter(); let best = null, bd = 500;
+    allRows.forEach(b => { if (!b.zone_id || !b.lat || !b.lng) return; const d = map.distance(c, [b.lat, b.lng]); if (d < bd) { bd = d; best = b; } });
+    return best && window.pbZoneName ? window.pbZoneName(best.zone_id) || "" : "";
+  }
+  function formX(){ const f = $("msForm"); if (f) f.remove(); }
+  function form(){
+    if (!ms || ms.pts.length < 2) return;
+    formX();
+    const o = document.createElement("div"); o.id = "msForm"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "msFT");
+    const sat = !map.hasLayer(normal);
+    o.innerHTML = '<form autocomplete="off"><h2 id="msFT">Ruaj matjen si PDF</h2><p class="meta" style="margin:0 0 8px">Gjithsej ' + mt(total()) + ", " + ms.pts.length + " pika</p>" +
+      '<label for="msN">Titulli</label><input id="msN" maxlength="90" placeholder="p.sh. Tub i ri, Lagjja e Re">' +
+      '<label for="msZ">Zona</label><input id="msZ" maxlength="80" value="' + esc(nearZone()) + '">' +
+      '<label for="msS">Shënim (opsional)</label><textarea id="msS" rows="2" maxlength="400" placeholder="p.sh. Ø63, gërmim në asfalt"></textarea>' +
+      '<label for="msB">Harta në fletë</label><select id="msB"><option value="s"' + (sat ? " selected" : "") + '>Satelit</option><option value="h"' + (sat ? "" : " selected") + ">Hartë me rrugë</option></select>" +
+      '<div class="bar" style="margin-top:14px"><button type="submit"><i data-lucide="file-down"></i> Krijo PDF</button><button type="button" class="alt" id="msFX">Anulo</button></div></form>';
+    document.body.appendChild(o); lucide.createIcons(); $("msN").focus();
+    $("msFX").onclick = formX;
+    o.addEventListener("pointerdown", e => { if (e.target === o) formX(); });
+    o.querySelector("form").onsubmit = e => {
+      e.preventDefault(); if (!ms) return;
+      const html = sheet({n: $("msN").value.trim() || "Matje distance", z: $("msZ").value.trim(), s: $("msS").value.trim(), sat: $("msB").value === "s"});
+      const w = window.open("", "_blank");
+      if (!w) return alert("Shfletuesi e bllokoi dritaren. Lejoni dritaret (pop-up) për këtë faqe dhe provoni përsëri.");
+      w.document.open(); w.document.write(html); w.document.close(); formX();
+    };
+  }
+  function mapHtml(p, sat){
+    const W = 680, H = 400, PAD = 60, nat = sat ? 17 : 19, B = L.latLngBounds(p), P = (ll, z) => map.project(ll, z);
+    let z = 20;
+    for (; z > 8; z--) { const a = P(B.getNorthWest(), z), b = P(B.getSouthEast(), z); if (b.x - a.x <= W - 2 * PAD && b.y - a.y <= H - 2 * PAD) break; }
+    const a = P(B.getNorthWest(), z), b = P(B.getSouthEast(), z), x0 = (a.x + b.x) / 2 - W / 2, y0 = (a.y + b.y) / 2 - H / 2;
+    const zn = Math.min(z + 1, nat), sz = 256 * Math.pow(2, z - zn), n = Math.pow(2, zn); let t = "";
+    for (let x = Math.floor(x0 / sz); x * sz < x0 + W; x++) for (let y = Math.floor(y0 / sz); y * sz < y0 + H; y++) {
+      if (y < 0 || y >= n) continue; const tx = ((x % n) + n) % n;
+      const u = sat ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/" + zn + "/" + y + "/" + tx : "https://tile.openstreetmap.org/" + zn + "/" + tx + "/" + y + ".png";
+      t += '<img alt="" src="' + u + '" style="left:' + (x * sz - x0).toFixed(2) + "px;top:" + (y * sz - y0).toFixed(2) + "px;width:" + (sz + 0.5) + "px;height:" + (sz + 0.5) + 'px">';
+    }
+    const q = p.map(ll => { const k = P(ll, z); return {x: k.x - x0, y: k.y - y0}; }), pl = q.map(k => k.x.toFixed(1) + "," + k.y.toFixed(1)).join(" ");
+    let g = '<polyline points="' + pl + '" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><polyline points="' + pl + '" fill="none" stroke="#0558FC" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    for (let i = 1; i < q.length; i++) {
+      if (Math.hypot(q[i].x - q[i - 1].x, q[i].y - q[i - 1].y) < 70) continue;
+      const s = mt(map.distance(p[i - 1], p[i])), w = s.length * 7 + 10, mx = (q[i].x + q[i - 1].x) / 2, my = (q[i].y + q[i - 1].y) / 2;
+      g += '<rect x="' + (mx - w / 2).toFixed(1) + '" y="' + (my - 9).toFixed(1) + '" width="' + w + '" height="18" fill="#fff" stroke="#0B1B2E"/><text x="' + mx.toFixed(1) + '" y="' + (my + 4).toFixed(1) + '" font-size="12" fill="#0B1B2E">' + s + "</text>";
+    }
+    q.forEach((k, i) => { g += '<circle cx="' + k.x.toFixed(1) + '" cy="' + k.y.toFixed(1) + '" r="10" fill="#0B1B2E" stroke="#fff" stroke-width="2"/><text x="' + k.x.toFixed(1) + '" y="' + (k.y + 4).toFixed(1) + '" font-size="11" fill="#fff">' + ptName(i) + "</text>"; });
+    /* Shkalla dhe veriu */
+    const mpp = 40075016.686 * Math.cos(B.getCenter().lat * Math.PI / 180) / (256 * Math.pow(2, z));
+    let sm = 1; [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].forEach(v => { if (v / mpp <= 130) sm = v; });
+    const sw = sm / mpp;
+    g += '<rect x="10" y="' + (H - 34) + '" width="' + (sw + 20).toFixed(1) + '" height="26" fill="#fff"/><path d="M20 ' + (H - 20) + "v6h" + sw.toFixed(1) + 'v-6" fill="none" stroke="#0B1B2E" stroke-width="2"/><text x="' + (20 + sw / 2).toFixed(1) + '" y="' + (H - 21) + '" font-size="11" fill="#0B1B2E">' + (sm < 1000 ? sm + " m" : sm / 1000 + " km") + "</text>" +
+      '<rect x="' + (W - 36) + '" y="10" width="26" height="40" fill="#fff"/><text x="' + (W - 23) + '" y="23" font-size="12" fill="#0B1B2E">V</text><path d="M' + (W - 23) + " 45V28m-5 6l5-6l5 6" + '" fill="none" stroke="#0B1B2E" stroke-width="2"/>';
+    return '<div class="mp">' + t + '<svg viewBox="0 0 ' + W + " " + H + '" text-anchor="middle" font-weight="700" font-family="IBM Plex Sans,Arial,sans-serif">' + g + '</svg></div><div class="cr">' + (sat ? "Harta: Esri World Imagery" : "Harta: © OpenStreetMap") + "</div>";
+  }
+  function sheet(o){
+    const p = ms.pts.map(x => L.latLng(x.lat, x.lng)), d = new Date(), z2 = v => ("0" + v).slice(-2), who = (window.pbProf && window.pbProf.full_name) || "";
+    const when = z2(d.getDate()) + "." + z2(d.getMonth() + 1) + "." + d.getFullYear() + ", " + z2(d.getHours()) + ":" + z2(d.getMinutes()), co = ll => ll.lat.toFixed(6) + ", " + ll.lng.toFixed(6);
+    let rows = "";
+    for (let i = 1; i < p.length; i++) rows += "<tr><td>" + ptName(i - 1) + " - " + ptName(i) + '</td><td class="n">' + mt1(map.distance(p[i - 1], p[i])) + "</td><td>" + co(p[i - 1]) + "</td><td>" + co(p[i]) + "</td></tr>";
+    return '<!doctype html><html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=720"><title>' + esc(o.n) + "</title><style>" +
+      '@page{size:A4;margin:13mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0 auto;width:680px;font:14px/1.45 "IBM Plex Sans",Arial,sans-serif;color:#0B1B2E}' +
+      ".hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0558FC;padding-bottom:8px}.hd b{font-size:20px}.hd span{font-size:13px}h1{font-size:22px;line-height:1.25;margin:16px 0 2px;overflow-wrap:anywhere}.me{color:#4A5B70;font-size:13px;margin:0 0 12px}" +
+      ".mp{position:relative;width:680px;height:400px;overflow:hidden;background:#E1E8F1;border:1px solid #0B1B2E}.mp img{position:absolute;max-width:none}.mp svg{position:absolute;inset:0;width:100%;height:100%}.cr{font-size:10.5px;color:#4A5B70;text-align:right;margin-top:2px}" +
+      ".tt{font-size:18px;margin:10px 0 8px}table{width:100%;border-collapse:collapse;font-size:13px}thead{display:table-header-group}tr{break-inside:avoid}th{background:#0B1B2E;color:#fff;text-align:left;padding:6px 8px}td{padding:5px 8px;border-bottom:1px solid #C9D5E4}.n{text-align:right;white-space:nowrap}.sm td{font-weight:700;border-top:2px solid #0B1B2E}" +
+      ".nt{margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}.ft{margin-top:16px;padding-top:8px;border-top:1px solid #C9D5E4;font-size:11.5px;color:#4A5B70}" +
+      "@media screen{body{padding:0 0 30px}.pbar{position:sticky;top:0;z-index:5;background:#0B1B2E;padding:10px;text-align:center;margin-bottom:18px}.pbar button{font:600 15px Arial;padding:10px 16px;border:0;background:#fff;color:#0B1B2E}}@media print{.pbar{display:none}}" +
+      '</style></head><body><div class="pbar"><button onclick="window.print()">Ruaj si PDF / Printo</button></div>' +
+      '<div class="hd"><b>PikaBlu</b><span>Ujësjellës Kanalizime sh.a., Njësia Përmet</span></div>' +
+      "<h1>" + esc(o.n) + '</h1><p class="me">' + [o.z ? esc(o.z) : "", when, who ? "Matur nga: " + esc(who) : ""].filter(Boolean).join(" · ") + "</p>" + mapHtml(p, o.sat) +
+      '<div class="tt">Gjatësia gjithsej: <b>' + mt1(total()) + "</b></div>" +
+      '<table><thead><tr><th>Pjesa</th><th class="n">Gjatësia</th><th>Nga (gjerësi, gjatësi)</th><th>Deri</th></tr></thead><tbody>' + rows + '<tr class="sm"><td>Gjithsej</td><td class="n">' + mt1(total()) + "</td><td></td><td></td></tr></tbody></table>" +
+      (o.s ? '<div class="nt"><b>Shënim:</b> ' + esc(o.s) + "</div>" : "") +
+      '<div class="ft">Matje e përafërt në hartë, në vijë të drejtë mes pikave dhe pa pjerrësinë e terrenit. Nuk zëvendëson matjen në terren.</div>' +
+      "<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>";
+  }
   function stop(){
     if (!ms) return;
-    map.removeLayer(ms.fg); ms = null;
+    map.removeLayer(ms.fg); ms = null; formX();
     const b = $("measbar"); if (b) b.remove();
     document.body.classList.remove("measuring"); btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false");
   }
   btn.onclick = start;
   map.on("click", e => { if (!ms || pickMode) return; ms.pts.push(e.latlng); draw(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && ms) stop(); });
+  document.addEventListener("keydown", e => { if (e.key !== "Escape" || !ms) return; if ($("msForm")) formX(); else stop(); });
   window.addEventListener("pbprofile", e => { if (!e.detail) stop(); });
 })();
 </script>
