@@ -149,7 +149,7 @@ body:not(.in) .appbar,body:not(.in) .nav,body:not(.in) .nav-scrim{display:none}
 #pickbar button{background:#fff;color:var(--ink)}
 
 /* Pages (modules) */
-#detail,#about,#signPage,#pwPage,#abonentet,#debts,#plan2,#zones2,#defects,#complaints,#report,#tasksPage{position:fixed!important;top:var(--top)!important;left:var(--navw)!important;right:0!important;bottom:0!important;z-index:2100;background:var(--foam)!important;overflow-y:auto}
+#detail,#about,#signPage,#pwPage,#abonentet,#dosja,#debts,#plan2,#zones2,#defects,#complaints,#report,#tasksPage{position:fixed!important;top:var(--top)!important;left:var(--navw)!important;right:0!important;bottom:0!important;z-index:2100;background:var(--foam)!important;overflow-y:auto}
 #about{z-index:2300}
 #defects,#complaints{z-index:2200}
 #report{z-index:2550}#tasksPage{z-index:2560}
@@ -168,7 +168,7 @@ body:not(.in) .appbar,body:not(.in) .nav,body:not(.in) .nav-scrim{display:none}
 .dbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;background:var(--blue);color:#fff;border:1px solid var(--blue);padding:0 14px;font-size:14px;font-weight:600;text-decoration:none}
 .dbtn:hover{background:var(--blue-d);color:#fff}
 .dbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-#signPage .dp,#pwPage .dp,#abonentet .dp,#debts .dp,#plan2 .dp,#zones2 .dp,#defects .dp,#complaints .dp{max-width:880px;margin:0 auto;padding:16px}
+#signPage .dp,#pwPage .dp,#abonentet .dp,#dosja .dp,#debts .dp,#plan2 .dp,#zones2 .dp,#defects .dp,#complaints .dp{max-width:880px;margin:0 auto;padding:16px}
 #report > .dpad,#tasksPage > .dpad{max-width:880px!important;margin:0 auto!important;background:#fff;min-height:calc(100% - 56px)}
 
 /* Point form (modal) */
@@ -193,6 +193,19 @@ body:not(.in) .appbar,body:not(.in) .nav,body:not(.in) .nav-scrim{display:none}
 .pt span{position:absolute;inset:4px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 .pt.red span{background:#D92D20}
 .pt.cut span{background:#4B5A6A}
+/* Dosja e abonentit */
+.dsr{border:1px solid var(--line);background:#fff;margin-top:6px}
+.dsr button{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:0;border-bottom:1px solid var(--line-2);padding:9px 12px;min-height:44px;font-weight:400}
+.dsr button:hover,.dsr button:focus-visible{background:var(--foam)}.dsr button b{display:block}.dsr button span{font-size:13px;color:var(--mut)}
+.dsk{background:#fff;border:1px solid var(--line);padding:16px;margin-top:12px}.dsk h3{margin:0 0 8px;font-size:15px;border:0;padding:0}
+.dsd{border-left:3px solid #D92D20}.dsa{font-size:24px;font-weight:700;color:#B42318}.dsk details summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;padding:6px 0}
+.dst{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.dst h2{margin:0;font-size:21px;overflow-wrap:anywhere}.dst .meta{margin:2px 0 6px}.dsb{display:flex;gap:8px;flex-wrap:wrap;align-self:flex-start}.dsb button{min-height:42px}
+.dsw{background:var(--amber-t);border:1px solid var(--amber-l);padding:8px 10px;margin:10px 0 0;font-size:14px}
+.dsf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px;margin:14px 0 0}.dsf dt{font-size:12.5px;color:var(--mut)}.dsf dd{margin:1px 0 0;overflow-wrap:anywhere}
+.dsp{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.dsp figure{margin:0;border:1px solid var(--line)}.dsp img{display:block;width:100%;height:170px;object-fit:cover;background:#E9EDF2}.dsp .phn{height:170px;margin:0;display:flex;align-items:center;justify-content:center}.dsp figcaption{padding:8px 10px;font-size:13px}.dsp figcaption span{display:block;color:var(--mut);overflow-wrap:anywhere}
+.dsh{display:grid;grid-template-columns:84px 1fr auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line-2)}.dsh time{font-size:13px;color:var(--mut);padding-top:1px}.dsx b{display:block}.dsx b.red{color:#B42318}.dsx span{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}.dsv{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.dsv .badge{margin:0}
+#abList [data-dsa]{margin:2px 0 2px 4px}#abList [data-abmap]{margin:2px 0}
+@media (max-width:640px){.dsf{grid-template-columns:1fr 1fr}#abList .tr>span:last-child{grid-column:1/-1}.dsh{grid-template-columns:1fr}.dsv{flex-direction:row;align-items:center;flex-wrap:wrap;margin-top:4px}.dsp{grid-template-columns:1fr 1fr}.dsp img,.dsp .phn{height:130px}.dsb,.dsb button{flex:1}}
 /* Harta vetëm me debitorët (nga faqja Debitorët) */
 .dmk{position:relative;width:26px;height:26px}
 .dmk i{position:absolute;inset:2px;border-radius:50%;background:#D92D20;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
@@ -423,7 +436,7 @@ body.klient #ivBox,body.klient #pvBox,body.klient #debtBtn,body.klient #defBtn,b
 .tbl .tr{display:grid;grid-template-columns:minmax(0,1.6fr) .7fr .9fr .7fr 210px;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line-2);font-size:14px}
 .tbl .tr:first-child{border-top:0}
 .tbl .th{background:var(--foam);font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
-.tbl.abt .tr{grid-template-columns:minmax(0,1.6fr) .9fr .9fr 160px}
+.tbl.abt .tr{grid-template-columns:minmax(0,1.6fr) .9fr .9fr 230px}
 #abParsed .tbl .tr{grid-template-columns:1.2fr .7fr 1.2fr 1fr}
 .tbl .ta{display:flex;gap:6px;justify-content:flex-end}
 .fz{display:flex;flex-direction:column;gap:6px}
@@ -767,7 +780,7 @@ button.abkr:hover{background:var(--blue-t)}
   #detail{left:auto!important;width:520px;border-left:1px solid var(--line);box-shadow:-4px 0 16px rgba(11,27,46,.12);background:#fff!important}
   #detail .dbody{min-height:100%}
   .dpad{padding:20px 24px}
-  #pwPage .dp,#abonentet .dp,#debts .dp,#plan2 .dp,#zones2 .dp,#defects .dp,#complaints .dp{padding:24px}
+  #pwPage .dp,#abonentet .dp,#dosja .dp,#debts .dp,#plan2 .dp,#zones2 .dp,#defects .dp,#complaints .dp{padding:24px}
   #report > .dpad,#tasksPage > .dpad{padding:24px!important;margin:24px auto!important;border:1px solid var(--line);min-height:0}
   .dbody{margin:24px auto;border:1px solid var(--line);min-height:0}
   #detail .dbody{margin:0;border:0}
@@ -881,6 +894,7 @@ body.nddraw .fabs,body.nddraw .top,body.nddraw .sheet,body.nddraw .pane-tgl{visi
   </div>
   <div class="ng"><div class="ngt">Abonentët</div>
     <button type="button" class="ni" data-nav="abon" data-src="abonBtn"><i data-lucide="users"></i><span>Regjistri i abonentëve</span></button>
+    <button type="button" class="ni" data-nav="dos" data-src="dosBtn"><i data-lucide="contact"></i><span>Dosja e abonentit</span></button>
     <button type="button" class="ni" data-nav="debts" data-src="debtBtn"><i data-lucide="banknote"></i><span>Harta e debitorëve</span></button>
   </div>
   <div class="ng"><div class="ngt">Puna në terren</div>
@@ -1546,6 +1560,8 @@ icons();
 
   const DMAP = {};
   window.pbDebtFor = c => { const k = ckey(c); return k ? DMAP[k] || null : null; };
+  window.pbDebts = () => debs;
+  window.pbDebtParts = d => PARTS.filter(p => d[p[0]]).map(p => [p[1], d[p[0]]]);
   function rebuildMap(){
     Object.keys(DMAP).forEach(k => delete DMAP[k]);
     debs.forEach(d => { const k = ckey(d.contract_no); if (!k) return; if (!DMAP[k] || new Date(d.created_at) > new Date(DMAP[k].created_at)) DMAP[k] = d; });
@@ -2681,7 +2697,7 @@ icons();
         return '<div class="sub"><b>' + esc(s.full_name) + "</b> " + (s.debtor ? '<span class="badge red">Debitor' + (s.old_debt_amount ? " · " + lekF(s.old_debt_amount) : "") + '</span>' : "") + (stOf(s) ? '<span class="badge' + (stOf(s) === "aktiv" ? "" : " dark") + '">' + ST_LBL[stOf(s)] + "</span>" : "") +
           '<div class="meta">' + [s.apartment, s.contract_no ? "Kontratë: " + s.contract_no : "", s.meter_no ? "Matës: " + s.meter_no : "", s.seal_no ? "Vulë: " + s.seal_no : "", s.phone].filter(Boolean).map(esc).join(" · ") + "</div>" +
           (s.meterUrl ? '<a href="' + esc(s.meterUrl) + '" target="_blank" rel="noopener"><img alt="Foto e sahatit" src="' + esc(s.meterUrl) + '" style="width:130px;height:96px;object-fit:cover;border-radius:0;margin-top:6px;display:block"></a>' : "") +
-          (mine ? '<div class="acts"><button class="alt" type="button" data-sedit="' + s.id + '">Ndrysho</button><button class="red" type="button" data-sdel="' + s.id + '">Fshij</button></div>' : "") + "</div>";
+          '<div class="acts"><button class="alt" type="button" data-dss="' + s.id + '">Dosja</button>' + (mine ? '<button class="alt" type="button" data-sedit="' + s.id + '">Ndrysho</button><button class="red" type="button" data-sdel="' + s.id + '">Fshij</button>' : "") + "</div></div>";
       }).join("") : '<p class="meta">Asnjë abonent ende.</p>') +
       '<div class="upbox" style="margin-top:10px"><b id="sfT">Shto abonent</b>' +
       '<label for="sName">Emri dhe mbiemri</label><input id="sName" maxlength="80">' +
@@ -3581,6 +3597,7 @@ icons();
       "<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>";
     w.document.open(); w.document.write(html); w.document.close();
   }
+  window.pbOpenPV = openPV; window.pbSigStatus = sigStatus;
   document.addEventListener("click", e => {
     const pv = e.target.closest ? e.target.closest("[data-pv]") : null; if (!pv) return;
     const id = pv.getAttribute("data-pv"), all = ivCache.concat(repRows, repPend), r = all.find(x => String(x.id) === String(id));
@@ -3776,7 +3793,7 @@ document.addEventListener("change", e => {
     $("abList").innerHTML = l.length ? '<div class="tbl abt"><div class="tr th"><span>Emri Mbiemri</span><span>Kontrata</span><span>Fshati</span><span>Në hartë</span></div>' + l.slice(0, lim).map(a => {
       const pid = ms.get(ckey(a.contract_no));
       return '<div class="tr"><span><b>' + esc(a.full_name) + '</b></span><span data-l="Kontrata">' + esc(a.contract_no || "–") + '</span><span data-l="Fshati">' + esc(zLabel(a)) + "</span>" +
-        "<span>" + (pid ? '<button type="button" class="sbtn" data-abmap="' + pid + '">' + SVG_PIN + "Shfaq në hartë</button>" : '<span class="badge">Pa pikë</span>') + "</span></div>";
+        "<span>" + (pid ? '<button type="button" class="sbtn" data-abmap="' + pid + '">' + SVG_PIN + "Shfaq në hartë</button>" : '<span class="badge">Pa pikë</span>') + '<button type="button" class="sbtn" data-dsa="' + a.id + '">Dosja</button></span></div>';
     }).join("") + "</div>" : '<p class="meta">Asnjë abonent për këtë kërkim.</p>';
     $("abMore").innerHTML = l.length > lim ? '<button type="button" class="alt" id="abMoreB" style="width:100%;margin-top:10px">Shfaq edhe 100</button>' : "";
   }
@@ -4074,11 +4091,206 @@ document.addEventListener("change", e => {
 })();
 </script>
 <script>
+/* Dosja e abonentit: gjithçka për një kontratë në një faqe. Lidhja bëhet sipas numrit të kontratës.
+   Çdo rol sheh vetëm atë që sheh edhe te modulet: zyra e klientit pa borxhe dhe pa ndërhyrje. */
+(function(){
+  const ov = document.createElement("div"); ov.id = "dosja"; ov.className = "hide"; document.body.appendChild(ov);
+  const btn = document.createElement("button"); btn.type = "button"; btn.id = "dosBtn"; btn.className = "hide"; btn.setAttribute("aria-label", "Dosja e abonentit");
+  $("infoBtn").before(btn);
+  ov.innerHTML = '<div class="dhead"><button id="dsBack" type="button"><i data-lucide="arrow-left"></i> Mbrapa</button><b>Dosja e abonentit</b></div>' +
+    '<div class="dp"><label for="dsQ" style="margin-top:0">Kërko abonentin</label><input id="dsQ" type="search" autocomplete="off" placeholder="Emër, kontratë, matës, vulë ose kodi i pikës"><div id="dsRes"></div><div id="dsBody"></div></div>';
+  lucide.createIcons();
+  const norm = s => String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+  const ckey = c => String(c == null ? "" : c).replace(/\s+/g, "").replace(/^0+/, "");
+  const fd = d => String(d || "").slice(0, 10).split("-").reverse().join(".");
+  const lek = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " lekë";
+  const klient = () => document.body.classList.contains("klient");
+  const seesCm = () => { const c = $("cmpBtn"); return !!c && !c.classList.contains("hide"); };
+  const ptOf = id => allRows.find(x => String(x.id) === String(id));
+  const isCas = b => cats(b).indexOf("Pallat me kasetë të përbashkët") >= 0;
+  let idx = [], res = [], cur = null, back = null, turn = 0;
+
+  /* Një dosje për çdo kontratë: abonenti brenda pallatit, pika, regjistri dhe lista e debitorëve */
+  function build(){
+    const m = new Map(), out = [];
+    const put = (k, o) => { const e = k && m.get(k); if (e) { Object.keys(o).forEach(x => { if (!e[x]) e[x] = o[x]; }); return e; } out.push(o); if (k) m.set(k, o); return o; };
+    allRows.forEach(b => (b._subArr || []).forEach(s => put(ckey(s.contract_no), {s, b})));
+    allRows.forEach(b => { if (isMultiPoint(b) && !b.contract_no) return; put(ckey(b.contract_no), {b, own: true}).own = true; });
+    (window.pbAbon || []).forEach(a => {
+      const k = ckey(a.contract_no), e = k && m.get(k);
+      if (e && e.a && norm(e.a.full_name) !== norm(a.full_name)) { e.dup = true; out.push({a, dup: true}); return; }
+      put(k, {a});
+    });
+    if (!klient() && window.pbDebts) window.pbDebts().forEach(d => { const k = ckey(d.contract_no); if (k && !m.has(k)) put(k, {d}); });
+    out.forEach(e => {
+      const {s, a, b, d} = e, own = b && !(s && isMultiPoint(b)) ? b : {};
+      e.name = (s && s.full_name) || (b && !s && b.contract_name) || (a && a.full_name) || (b && !s && b.name) || (d && d.full_name) || "Pa emër";
+      e.con = (s && s.contract_no) || (own.contract_no) || (a && a.contract_no) || (d && d.contract_no) || "";
+      e.meter = (s && s.meter_no) || own.meter_no || ""; e.seal = (s && s.seal_no) || own.seal_no || "";
+      e.tel = (s && s.phone) || own.phone || ""; e.st = stOf(s) || stOf(own);
+      e.stx = s && own.contract_no && ckey(own.contract_no) === ckey(s.contract_no) && stOf(s) && stOf(own) && stOf(s) !== stOf(own) ? "Statusi nuk përputhet: te abonenti " + ST_LBL[stOf(s)] + ", te pika " + ST_LBL[stOf(own)] + "." : "";
+      e.zid = (b && b.zone_id) || (a && a.zone_id) || null;
+      e.zone = (e.zid && window.pbZoneName ? window.pbZoneName(e.zid) : "") || (a && a.zone_name) || "";
+      e.cat = d && d.category || "";
+      e.txt = norm([e.name, e.con, ckey(e.con), a && a.full_name, b && b.code, b && b.name, e.meter, e.seal, e.tel, s && s.apartment].join(" "));
+    });
+    idx = out.sort((x, y) => x.name.localeCompare(y.name, "sq"));
+  }
+  const where = e => e.b ? [e.s && e.s.apartment, e.b.code || e.b.name].filter(Boolean).join(", ") : "Pa pikë në hartë";
+  function search(){
+    const t = norm($("dsQ").value), box = $("dsRes"); $("dsBody").classList.toggle("hide", t.length >= 2);
+    if (t.length < 2) { res = []; box.innerHTML = cur ? "" : '<p class="meta">Shkruani të paktën 2 shkronja ose numra. Gjithsej ' + idx.length + " dosje.</p>"; return; }
+    const w = t.split(" "), all = idx.filter(e => w.every(x => e.txt.includes(x)));
+    res = all.slice(0, 20);
+    box.innerHTML = res.length ? '<div class="dsr">' + res.map((e, i) => '<button type="button" data-dsi="' + i + '"><b>' + esc(e.name) + "</b><span>" + [e.con ? "Kontrata " + esc(e.con) : "Pa kontratë", esc(e.zone), esc(where(e))].filter(Boolean).join(" · ") + "</span></button>").join("") + "</div>" +
+      (all.length > 20 ? '<p class="meta">Po shfaqen 20 nga ' + all.length + ". Shkruani më shumë për ta ngushtuar.</p>" : "") : '<p class="meta">Nuk u gjet asnjë abonent.</p>';
+  }
+
+  /* A i përket ndërhyrja ose ankesa këtij abonenti */
+  function mine(e, r, nm){
+    const k = ckey(e.con), rk = ckey(r.contract_no);
+    if (e.s && r.subscriber_id != null) return String(r.subscriber_id) === String(e.s.id);
+    if (rk && k) return rk === k;
+    if (!e.b || String(r.point_id) !== String(e.b.id)) return false;
+    if (nm && norm(nm) === norm(e.name)) return true;
+    return !!e.own && !e.s && r.subscriber_id == null;
+  }
+  async function fetchAll(e){
+    const o = {iv: [], cm: [], url: {}, err: ""}, q = [];
+    const add = (tb, f, v, into) => q.push(sb.from(tb).select("*").eq(f, v).then(r => { if (r.error) o.err = "Një pjesë e historisë nuk u lexua: " + r.error.message; else (r.data || []).forEach(x => { if (!into.some(y => y.id === x.id)) into.push(x); }); }));
+    if (!klient()) { if (e.b) add("interventions", "point_id", e.b.id, o.iv); if (e.con) add("interventions", "contract_no", e.con, o.iv); }
+    if (seesCm()) { if (e.b) add("complaints", "point_id", e.b.id, o.cm); if (e.con) add("complaints", "contract_no", e.con, o.cm); }
+    await Promise.all(q);
+    /* Ndërhyrja për gjithë pallatin (pa abonent) i përket edhe abonentit brenda tij */
+    o.iv.forEach(r => { r._all = !!(e.s && e.b && isMultiPoint(e.b) && String(r.point_id) === String(e.b.id) && r.subscriber_id == null && !r.subscriber_name && !r.contract_no); });
+    o.iv = o.iv.filter(r => r._all || mine(e, r, r.subscriber_name));
+    o.cm = o.cm.filter(r => mine(e, r, r.subscriber_name || r.complainant_name));
+    const by = (x, y) => String(y.check_date || y.form_date || y.created_at).localeCompare(String(x.check_date || x.form_date || x.created_at)) || String(y.created_at).localeCompare(String(x.created_at));
+    o.iv.sort(by); o.cm.sort(by);
+    const ps = [e.s && e.s.meter_photo_path, e.b && e.b.photo_path, e.b && e.b.meter_photo_path];
+    o.iv.slice(0, 12).forEach(r => ps.push(r.photo_path, r.photo_path2));
+    const p = [...new Set(ps.filter(Boolean))];
+    if (p.length) { try { const {data} = await sb.storage.from("photos").createSignedUrls(p, 3600); (data || []).forEach(u => { if (u.signedUrl) o.url[u.path] = u.signedUrl; }); } catch (x) {} }
+    return o;
+  }
+  const debtOf = e => klient() ? null : (window.pbDebtFor && e.con ? window.pbDebtFor(e.con) : null) || e.d || null;
+  function flagged(e){ const x = e.s || (e.own ? e.b : null); return !klient() && x && x.debtor ? "Shënuar debitor te pika" + (x.old_debt_amount ? ", " + lek(x.old_debt_amount) : "") : ""; }
+  function events(e, o){
+    const l = [], d = debtOf(e);
+    o.iv.forEach(r => l.push({d: r.check_date || r.created_at, c: r.created_at, k: "iv", r, t: r.action + (r._all ? " (gjithë pallati)" : ""), x: [r.staff_name, r.debt_amount != null ? "Debia " + lek(r.debt_amount) : "", r.old_seal || r.new_seal ? "Vula " + (r.old_seal || "pa vulë") + " → " + (r.new_seal || "pa vulë") : "", r.note].filter(Boolean),
+      pay: r.payment_status === "pagoi" ? "Pagoi" : r.payment_status === "pjeserisht" ? "Pagoi pjesërisht" : r.payment_status === "nuk_pagoi" ? "Nuk pagoi" : r.payment_status ? "Pagesa në pritje" : ""}));
+    const CS = {e_re: "E re", caktuar: "Caktuar", zgjidhur: "E zgjidhur"};
+    o.cm.forEach(c => l.push({d: c.form_date || c.created_at, c: c.created_at, k: "cm", r: c, t: "Kërkesë / ankesë nr. " + (c.form_no || c.id), x: [c.kind, c.resolution].filter(Boolean), pay: CS[c.status] || c.status || ""}));
+    if (d) l.push({d: d.list_date || d.created_at, c: d.created_at, k: "db", t: "Në listën e debitorëve", x: [lek(d.amount || 0) + (d.invoices ? ", " + d.invoices + " fatura" : "")], pay: ""});
+    if (e.b && e.b.created_at) l.push({d: e.b.created_at, c: e.b.created_at, k: "pt", t: "Pika u regjistrua në hartë", x: [e.b.owner_name ? "nga " + e.b.owner_name : ""].filter(Boolean), pay: ""});
+    return l.sort((a, b) => String(b.d).slice(0, 10).localeCompare(String(a.d).slice(0, 10)) || String(b.c).localeCompare(String(a.c)));
+  }
+  function photos(e, o){
+    const l = [], u = p => (p && o.url[p]) || "", b = e.b, own = e.own && b && !(e.s && isMultiPoint(b));
+    if (e.s || own) { const p = (e.s && e.s.meter_photo_path) || (own && !isCas(b) && b.meter_photo_path) || ""; l.push({t: "Sahati", x: (e.meter ? "Matësi " + e.meter : "Pa numër matësi") + " · " + (e.seal ? "Vula " + e.seal : "Pa vulë"), u: u(p)}); }
+    const iv = o.iv.find(r => (r.new_seal || r.old_seal) && (u(r.photo_path) || u(r.photo_path2)));
+    if (iv) [iv.photo_path, iv.photo_path2].forEach(p => { if (u(p)) l.push({t: "Vula", x: iv.action + " " + fd(iv.check_date) + (iv.new_seal ? " · Vula e re " + iv.new_seal : ""), u: u(p)}); });
+    else if (!klient() && (e.s || own)) l.push({t: "Vula", x: e.seal ? "Vula " + e.seal : "Pa numër vule", u: ""});
+    if (b && isMultiPoint(b) && b.meter_photo_path) l.push({t: "Kaseta e përbashkët", x: b.name, u: u(b.meter_photo_path)});
+    if (b) l.push({t: cats(b).some(c => /Pallat/.test(c)) ? "Pallati" : cats(b).indexOf("Kolektor") >= 0 ? "Kolektori" : "Pika", x: b.name, u: u(b.photo_path)});
+    return l;
+  }
+  function facts(e){
+    const lx = e.zid && window.pbLexues ? window.pbLexues(e.zid) : null, b = e.b;
+    const tel = t => '<a href="tel:' + esc(String(t).replace(/[^\d+]/g, "")) + '">' + esc(t) + "</a>";
+    const l = [["Pika", b ? "<b>" + esc(b.code || b.name) + "</b>" + (b.code && b.name !== b.code ? "<br>" + esc(b.name) : "") : "Pa pikë në hartë"], ["Zona", esc(e.zone || "–")]];
+    if (e.s && e.s.apartment) l.push(["Hyrja, kati, apartamenti", esc(e.s.apartment)]);
+    l.push(["Nr. i matësit", esc(e.meter || "–")], ["Nr. i vulës", esc(e.seal || "–")], ["Telefoni", e.tel ? tel(e.tel) : "–"], ["Lexuesi i zonës", lx && lx.emri ? esc(lx.emri) + (lx.telefoni ? "<br>" + tel(lx.telefoni) : "") : "–"]);
+    return l;
+  }
+  const strip = h => h.replace(/<a [^>]*>|<\/a>/g, "");
+
+  async function show(e){
+    cur = e; const my = ++turn; res = []; $("dsBody").classList.remove("hide"); $("dsRes").innerHTML = ""; $("dsBody").innerHTML = '<p class="meta">Duke hapur dosjen…</p>'; ov.scrollTop = 0;
+    let o; try { o = await fetchAll(e); } catch (x) { o = {iv: [], cm: [], url: {}, err: "Historia nuk u lexua. Kontrolloni internetin dhe provoni përsëri."}; }
+    if (my !== turn) return;
+    e.o = o; const d = debtOf(e), ev = events(e, o), ph = photos(e, o), parts = d && window.pbDebtParts ? window.pbDebtParts(d) : [], fl = flagged(e);
+    $("dsBody").innerHTML =
+      '<section class="dsk"><div class="dst"><div><h2>' + esc(e.name) + "</h2><p class=\"meta\">" + [e.con ? "Kontrata " + esc(e.con) : "Pa kontratë", esc(e.cat)].filter(Boolean).join(" · ") + "</p>" +
+        (e.st ? '<span class="badge' + (e.st === "aktiv" ? "" : " dark") + '">' + ST_LBL[e.st] + "</span>" : "") + (e.b && e.b.code ? '<span class="badge code">' + esc(e.b.code) + "</span>" : "") + "</div>" +
+        '<div class="dsb">' + (e.b ? '<button type="button" class="alt" id="dsPt"><i data-lucide="map-pin"></i> Hap pikën</button>' : "") + '<button type="button" id="dsPdf"><i data-lucide="file-down"></i> Dosja PDF</button></div></div>' +
+        (e.dup ? '<p class="dsw">Kjo kontratë del në regjistër me emra të ndryshëm. Kontrolloni listën e abonentëve.</p>' : "") +
+        (e.stx ? '<p class="dsw">' + esc(e.stx) + "</p>" : "") +
+        '<dl class="dsf">' + facts(e).map(f => "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>").join("") + "</dl></section>" +
+      (klient() ? "" : '<section class="dsk' + (d ? " dsd" : "") + '"><h3>Debia</h3>' + (d ? '<div class="dsa">' + lek(d.amount || 0) + '</div><p class="meta">' + [d.invoices ? d.invoices + " fatura" : "", "gjendja më " + fd(d.list_date || d.created_at)].filter(Boolean).join(" · ") + "</p>" +
+        (parts.length ? "<details><summary>Shfaq ndarjen</summary><dl class=\"dl\">" + parts.map(p => "<dt>" + p[0] + "</dt><dd>" + lek(p[1]) + "</dd>").join("") + "</dl></details>" : "") :
+        '<p class="meta">' + (e.con ? "Nuk është në listën e fundit të debitorëve." : "Pa numër kontrate nuk mund të lidhet me listën e debitorëve.") + "</p>" + (fl ? "<p>" + esc(fl) + "</p>" : "")) + "</section>") +
+      '<section class="dsk"><h3>Foto</h3>' + (ph.length ? '<div class="dsp">' + ph.map(p => "<figure>" + (p.u ? '<a href="' + esc(p.u) + '" target="_blank" rel="noopener"><img alt="' + esc(p.t) + '" src="' + esc(p.u) + '"></a>' : '<div class="phn">Pa foto</div>') + "<figcaption><b>" + esc(p.t) + "</b><span>" + esc(p.x) + "</span></figcaption></figure>").join("") + "</div>" : '<p class="meta">Pa foto, sepse abonenti nuk ka pikë në hartë.</p>') + "</section>" +
+      '<section class="dsk"><h3>Historiku</h3>' + (o.err ? '<p class="msg err">' + esc(o.err) + "</p>" : "") + (ev.length ? ev.map((x, i) => '<div class="dsh"><time>' + fd(x.d) + '</time><div class="dsx"><b' + (x.k === "db" ? ' class="red"' : "") + ">" + esc(x.t) + "</b>" + x.x.map(v => "<span>" + esc(v) + "</span>").join("") + '</div><div class="dsv">' + (x.pay ? '<span class="badge">' + esc(x.pay) + "</span>" : "") +
+          (x.k === "iv" ? '<button type="button" class="sbtn" data-dspv="' + i + '"><i data-lucide="file-text"></i> Procesverbali</button>' + (window.pbSigStatus ? window.pbSigStatus(x.r) : "") : x.k === "cm" ? '<button type="button" class="sbtn" data-dscm="' + i + '"><i data-lucide="file-text"></i> Formulari</button>' : "") + "</div></div>").join("") : '<p class="meta">Asnjë veprim ende.</p>') + "</section>";
+    e.ev = ev; e.ph = ph; lucide.createIcons();
+  }
+
+  function pdf(){
+    const e = cur; if (!e || !e.ev) return;
+    const w = window.open("", "_blank"); if (!w) return alert("Shfletuesi e bllokoi dritaren. Lejoni dritaret (pop-up) për këtë faqe dhe provoni përsëri.");
+    const d = debtOf(e), parts = d && window.pbDebtParts ? window.pbDebtParts(d) : [], n = new Date(), z = v => ("0" + v).slice(-2), me2 = (window.pbProf && window.pbProf.full_name) || "";
+    const row = (a, b) => "<tr><th>" + a + "</th><td>" + b + "</td></tr>", ph = e.ph.filter(p => p.u);
+    w.document.open(); w.document.write('<!doctype html><html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=720"><title>Dosja ' + esc(e.con || e.name) + "</title><style>" +
+      '@page{size:A4;margin:13mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0 auto;width:680px;font:13.5px/1.45 "IBM Plex Sans",Arial,sans-serif;color:#0B1B2E}' +
+      ".hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0558FC;padding-bottom:8px}.hd b{font-size:20px}h1{font-size:22px;margin:14px 0 0;overflow-wrap:anywhere}.me{color:#4A5B70;margin:2px 0 10px}h2{font-size:15px;margin:18px 0 6px;break-after:avoid}" +
+      "table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid #C9D5E4;overflow-wrap:anywhere}.i th{width:190px;font-weight:400;color:#4A5B70}.h thead th{background:#0B1B2E;color:#fff}thead{display:table-header-group}tr{break-inside:avoid}.r{color:#B42318;font-weight:700}" +
+      ".ph{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.ph div{break-inside:avoid;font-size:11.5px}.ph img{width:100%;height:150px;object-fit:contain;background:#E9EDF2;display:block}.ft{margin-top:16px;border-top:1px solid #C9D5E4;padding-top:8px;font-size:11.5px;color:#4A5B70}" +
+      "@media screen{body{padding-bottom:30px}.pbar{position:sticky;top:0;background:#0B1B2E;padding:10px;text-align:center;margin-bottom:18px}.pbar button{font:600 15px Arial;padding:10px 16px;border:0;background:#fff;color:#0B1B2E}}@media print{.pbar{display:none}}" +
+      '</style></head><body><div class="pbar"><button onclick="window.print()">Ruaj si PDF / Printo</button></div><div class="hd"><b>PikaBlu</b><span>Ujësjellës Kanalizime sh.a., Njësia Përmet</span></div>' +
+      "<h1>" + esc(e.name) + '</h1><p class="me">Dosja e abonentit · ' + (e.con ? "Kontrata " + esc(e.con) : "Pa kontratë") + "</p>" +
+      '<table class="i">' + facts(e).map(f => row(f[0], strip(f[1]))).join("") + row("Statusi i kontratës", (e.st ? ST_LBL[e.st] : "–") + (e.stx ? "<br>" + esc(e.stx) : "")) + "</table>" +
+      (klient() ? "" : "<h2>Debia</h2>" + (d ? '<table class="i">' + parts.map(p => row(p[0], lek(p[1]))).join("") + row("Debi gjithsej", '<span class="r">' + lek(d.amount || 0) + "</span>" + (d.invoices ? ", " + d.invoices + " fatura" : "")) + row("Gjendja më", fd(d.list_date || d.created_at)) + "</table>" : "<div>" + esc(flagged(e) || (e.con ? "Nuk është në listën e fundit të debitorëve." : "Pa numër kontrate.")) + "</div>")) +
+      (ph.length ? '<h2>Foto</h2><div class="ph">' + ph.map(p => '<div><img alt="" src="' + esc(p.u) + '"><b>' + esc(p.t) + "</b><br>" + esc(p.x) + "</div>").join("") + "</div>" : "") +
+      '<h2>Historiku</h2><table class="h"><thead><tr><th style="width:86px">Data</th><th>Veprimi</th><th style="width:130px">Dokumenti</th><th style="width:110px">Gjendja</th></tr></thead><tbody>' + e.ev.map(x => "<tr><td>" + fd(x.d) + "</td><td><b>" + esc(x.t) + "</b>" + (x.x.length ? "<br>" + x.x.map(esc).join("<br>") : "") + "</td><td>" + (x.k === "iv" ? "PV-" + esc(x.r.id) : x.k === "cm" ? "Formulari " + esc(x.r.form_no || x.r.id) : "") + "</td><td>" + esc(x.pay) + "</td></tr>").join("") + "</tbody></table>" +
+      '<div class="ft">Nxjerrë më ' + z(n.getDate()) + "." + z(n.getMonth() + 1) + "." + n.getFullYear() + ", " + z(n.getHours()) + ":" + z(n.getMinutes()) + (me2 ? " nga " + esc(me2) : "") + ". Përmban të dhëna personale, vetëm për përdorim pune.</div>" +
+      "<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>"); w.document.close();
+  }
+
+  function openAt(find, from){
+    build(); const e = find && idx.find(find); back = from || null; cur = null; turn++;
+    ["detail", "abonentet"].forEach(id => $(id) && $(id).classList.add("hide"));
+    ov.classList.remove("hide"); $("dsQ").value = ""; $("dsBody").innerHTML = ""; $("dsBody").classList.remove("hide");
+    if (e) show(e); else { search(); if (find) $("dsBody").innerHTML = '<p class="meta">Dosja nuk u gjet. Kërkojeni me emër ose me kontratë.</p>'; else if (window.matchMedia("(min-width:1024px)").matches) $("dsQ").focus(); }
+  }
+  btn.onclick = () => openAt(null, null);
+  $("dsBack").onclick = () => { ov.classList.add("hide"); const f = back; back = null; if (f) f(); };
+  $("dsQ").addEventListener("input", search);
+  $("dsQ").addEventListener("keydown", e => { if (e.key === "Enter" && res.length) { e.preventDefault(); $("dsQ").value = ""; show(res[0]); } });
+  ov.addEventListener("click", e => {
+    const t = s => e.target.closest(s); let x;
+    if ((x = t("[data-dsi]"))) { const p = res[+x.dataset.dsi]; $("dsQ").value = ""; if (p) show(p); return; }
+    if (t("#dsPt")) { const id = cur.b.id; ov.classList.add("hide"); openDetail(id); return; }
+    if (t("#dsPdf")) return pdf();
+    if ((x = t("[data-dspv]")) && window.pbOpenPV) return window.pbOpenPV(cur.ev[+x.dataset.dspv].r);
+    if ((x = t("[data-dscm]")) && window.pbComplaintPrint) window.pbComplaintPrint(cur.ev[+x.dataset.dscm].r);
+  });
+  /* Hyrjet nga regjistri, nga pika dhe nga abonentët brenda pallatit */
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("[data-dsa],[data-dsb],[data-dss]"); if (!a) return;
+    const A = a.dataset.dsa, B = a.dataset.dsb, S = a.dataset.dss;
+    if (A) { const r = (window.pbAbon || []).find(x => String(x.id) === A), k = r && ckey(r.contract_no); return openAt(x => x.a && String(x.a.id) === A || (!!k && !x.dup && ckey(x.con) === k), () => $("abonentet").classList.remove("hide")); }
+    if (B) { const pb = ptOf(B), kb = pb && ckey(pb.contract_no); return openAt(x => x.own && x.b && String(x.b.id) === B || (!!kb && !x.dup && ckey(x.con) === kb), () => openDetail(B)); }
+    const p = allRows.find(b => (b._subArr || []).some(s => String(s.id) === S)), s = p && p._subArr.find(y => String(y.id) === S), k = s && ckey(s.contract_no);
+    openAt(x => x.s && String(x.s.id) === S || (!!k && ckey(x.con) === k), p ? () => openDetail(p.id) : null);
+  });
+  const od = openDetail;
+  openDetail = function(id){
+    const r = od.apply(this, arguments), b = ptOf(id), bar = document.querySelector("#detail .dbar");
+    if (b && bar && !(isMultiPoint(b) && !b.contract_no) && !bar.querySelector("[data-dsb]")) { bar.insertAdjacentHTML("beforeend", '<button class="alt" type="button" data-dsb="' + b.id + '"><i data-lucide="contact"></i> Dosja</button>'); lucide.createIcons(); }
+    return r;
+  };
+  const ol = load;
+  load = async function(){ await ol(); if (me) btn.classList.remove("hide"); };
+  window.addEventListener("pbprofile", e => { if (!e.detail) { ov.classList.add("hide"); cur = null; turn++; $("dsBody").innerHTML = ""; $("dsRes").innerHTML = ""; } });
+})();
+</script>
+<script>
 /* Menyja kryesore: lidh butonat e moduleve me navigimin anësor */
 window.addEventListener("DOMContentLoaded", function(){
   const nav = $("nav"), scrim = $("navScrim"), openB = $("navOpen");
-  const PAGES = ["detail", "about", "tutPage", "signPage", "pwPage", "abonentet", "debts", "plan2", "zones2", "defects", "complaints", "report", "tasksPage", "welcome", "cashPage", "ndPan"];
-  const OWN = {cash: ["cashPage"], nd: ["ndPan"], zones: ["zones2"], pw: ["pwPage"], abon: ["abonentet"], debts: ["debts"], staff: ["tasksPage", "report", "welcome"], defects: ["defects"], complaints: ["complaints"], plan: ["plan2"], about: ["about"]};
+  const PAGES = ["detail", "about", "tutPage", "signPage", "pwPage", "abonentet", "dosja", "debts", "plan2", "zones2", "defects", "complaints", "report", "tasksPage", "welcome", "cashPage", "ndPan"];
+  const OWN = {cash: ["cashPage"], nd: ["ndPan"], zones: ["zones2"], pw: ["pwPage"], abon: ["abonentet"], dos: ["dosja"], debts: ["debts"], staff: ["tasksPage", "report", "welcome"], defects: ["defects"], complaints: ["complaints"], plan: ["plan2"], about: ["about"]};
   const items = Array.from(document.querySelectorAll("[data-nav]"));
   function drawer(on){
     nav.classList.toggle("open", on); scrim.classList.toggle("open", on);
@@ -4123,7 +4335,7 @@ window.addEventListener("DOMContentLoaded", function(){
   scrim.addEventListener("click", () => drawer(false));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { drawer(false); openB.focus(); } });
   const mo = new MutationObserver(sync);
-  PAGES.concat(["netpanel3", "pwBtn", "abonBtn", "zoneBtn", "netBtn3", "debtBtn", "staffBtn", "defBtn", "cmpBtn", "planBtn2", "infoBtn", "cashBtn", "ndBtn"]).forEach(id => { const e = $(id); if (e) mo.observe(e, {attributes: true, attributeFilter: ["class"]}); });
+  PAGES.concat(["netpanel3", "pwBtn", "abonBtn", "dosBtn", "zoneBtn", "netBtn3", "debtBtn", "staffBtn", "defBtn", "cmpBtn", "planBtn2", "infoBtn", "cashBtn", "ndBtn"]).forEach(id => { const e = $(id); if (e) mo.observe(e, {attributes: true, attributeFilter: ["class"]}); });
   mo.observe(document.body, {attributes: true, attributeFilter: ["class"]});
   function who(){
     const p = window.pbProf, r = window.pbRole;
@@ -4420,7 +4632,7 @@ window.addEventListener("DOMContentLoaded", function(){
     if (!w) { alert("Shfletuesi e bllokoi dritaren. Lejoni dritaret (pop-up) për këtë faqe dhe provoni përsëri."); return; }
     w.document.open(); w.document.write(printHtml(c)); w.document.close();
   }
-  window.pbComplaintPrintHtml = printHtml;
+  window.pbComplaintPrintHtml = printHtml; window.pbComplaintPrint = openPrint;
   function openRules(){
     ov.classList.remove("hide");
     ov.innerHTML = '<div class="dhead"><button id="cmBack" type="button"><i data-lucide="arrow-left"></i> Mbrapa</button><b>Rregullat e punës</b></div><div class="dp">' +
