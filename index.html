@@ -259,6 +259,7 @@ body.dmon .pane,body.dmon .pane-tgl{display:none!important}
 .dtabs .on .n{background:#fff;border-color:#fff}
 #detail[data-t] .dpad [data-sec]:not(.sec-on){display:none!important}
 #detail[data-t] #subBox h3,#detail[data-t] #ivBox h3,#detail[data-t] #pvBox h3{border-top:0;padding-top:0;margin-top:14px}
+.dtabs button:last-child:nth-child(3n+2){grid-column:span 2}
 .dtabs button:last-child:nth-child(3n+1){grid-column:1/-1;flex-direction:row;gap:8px;min-height:54px}
 .phc{border:1px solid var(--line);background:#fff;padding:12px;margin:0 0 10px}
 .phc b{display:block;overflow-wrap:anywhere}
@@ -4274,12 +4275,8 @@ document.addEventListener("change", e => {
     const p = allRows.find(b => (b._subArr || []).some(s => String(s.id) === S)), s = p && p._subArr.find(y => String(y.id) === S), k = s && ckey(s.contract_no);
     openAt(x => x.s && String(x.s.id) === S || (!!k && ckey(x.con) === k), p ? () => openDetail(p.id) : null);
   });
-  const od = openDetail;
-  openDetail = function(id){
-    const r = od.apply(this, arguments), b = ptOf(id), bar = document.querySelector("#detail .dbar");
-    if (b && bar && !(isMultiPoint(b) && !b.contract_no) && !bar.querySelector("[data-dsb]")) { bar.insertAdjacentHTML("beforeend", '<button class="alt" type="button" data-dsb="' + b.id + '"><i data-lucide="contact"></i> Dosja</button>'); lucide.createIcons(); }
-    return r;
-  };
+  /* Butoni Dosja del lart te kolonat e pikës; te pallati çdo abonent ka dosjen e vet */
+  window.pbDosTab = id => { const b = ptOf(id); return b && !(isMultiPoint(b) && !b.contract_no) ? '<button type="button" data-dsb="' + esc(b.id) + '"><i data-lucide="contact"></i><span>Dosja</span></button>' : ""; };
   const ol = load;
   load = async function(){ await ol(); if (me) btn.classList.remove("hide"); };
   window.addEventListener("pbprofile", e => { if (!e.detail) { ov.classList.add("hide"); cur = null; turn++; $("dsBody").innerHTML = ""; $("dsRes").innerHTML = ""; } });
@@ -5794,7 +5791,7 @@ window.addEventListener("DOMContentLoaded", function(){
       nav.onclick = e => { const b = e.target.closest("[data-dt]"); if (!b) return; const k = b.getAttribute("data-dt"); if (k === "add" && window.pbSubReset) window.pbSubReset(); go(k); };
     }
     const cnt = b => b ? b.querySelectorAll(":scope > .sub").length : 0, n = {subs: cnt(s), iv: cnt(i), pv: cnt(p), ph: f ? +f.dataset.n : 0};
-    nav.innerHTML = T.filter(t => can(t[0])).map(t => '<button type="button" role="tab" aria-selected="' + (t[0] === cur) + '" data-dt="' + t[0] + '" class="' + (t[0] === cur ? "on" : "") + '"><i data-lucide="' + t[1] + '"></i><span>' + (t[0] === "ph" ? f.dataset.lbl : t[2]) + "</span>" + (n[t[0]] ? '<span class="n">' + n[t[0]] + "</span>" : "") + "</button>").join("");
+    nav.innerHTML = T.filter(t => can(t[0])).map(t => '<button type="button" role="tab" aria-selected="' + (t[0] === cur) + '" data-dt="' + t[0] + '" class="' + (t[0] === cur ? "on" : "") + '"><i data-lucide="' + t[1] + '"></i><span>' + (t[0] === "ph" ? f.dataset.lbl : t[2]) + "</span>" + (n[t[0]] ? '<span class="n">' + n[t[0]] + "</span>" : "") + "</button>" + (t[0] === "info" && window.pbDosTab ? window.pbDosTab(d.dataset.pid) : "")).join("");
     lucide.createIcons();
   }
   function go(k){
@@ -5809,7 +5806,7 @@ window.addEventListener("DOMContentLoaded", function(){
   }
   window.pbDetailTab = go; window.pbDetailDraw = draw;
   const od = openDetail;
-  openDetail = function(id){ od(id); if (!allRows.find(x => String(x.id) === String(id))) return; D().dataset.t = "info"; draw(); };
+  openDetail = function(id){ od(id); if (!allRows.find(x => String(x.id) === String(id))) return; D().dataset.t = "info"; D().dataset.pid = id; draw(); };
   window.addEventListener("pbprofile", () => setTimeout(() => { if (!D().classList.contains("hide")) draw(); }, 0));
 })();
 </script>
