@@ -2383,6 +2383,7 @@ icons();
   ];
   const DEF_OFF = ["el_tm", "el_tu", "el_kab"];
   const LZ = {el_kab: 16};
+  const EL = {el_tm: "Tension i mesëm (TM)", el_tu: "Tension i ulët (TU)", el_kab: "Kabinë elektrike"};
   const K = {}; G.forEach(g => g[1].forEach(x => { K[x[0]] = {k: x[0], name: x[1], st: x[2], grp: g[0], n: 0, g: null, lab: null, on: DEF_OFF.indexOf(x[0]) < 0}; }));
   try { const s = JSON.parse(localStorage.getItem("pbCadOn") || "null"); if (Array.isArray(s)) Object.values(K).forEach(o => { o.on = s.indexOf(o.k) >= 0; }); } catch (e) {}
 
@@ -2404,7 +2405,7 @@ icons();
     pan.innerHTML = '<div class="panhd"><b>Shtresat</b><button type="button" class="lgb" data-panx aria-label="Mbyll panelin"><i data-lucide="x"></i> Mbyll</button></div><div class="lgh"><b>Shtresat nga AutoCAD</b><span><button type="button" class="lgb" data-cadall="1">Të gjitha</button><button type="button" class="lgb" data-cadall="0">Asnjë</button></span></div>' +
       '<div class="meta" style="margin-top:4px">' + (state === "ok" ? "Burimi: " + esc(src || "AutoCAD") + ". Emërtimet dalin kur zmadhoni hartën." : state === "load" ? "Duke ngarkuar…" : esc(msg || "")) + "</div>" +
       (state === "ok" ? G.map(g => '<div class="cadg">' + esc(g[0]) + "</div>" + g[1].map(x => { const o = K[x[0]]; if (!o.n) return "";
-        const s = o.st, sw = '<span class="ln" style="background:' + esc(s.color) + ";" + (s.dashArray ? "background:repeating-linear-gradient(90deg," + esc(s.color) + " 0 5px,transparent 5px 8px);" : "") + (s.color === "#FFFFFF" ? "outline:1px solid #9AA7B6;" : "") + '"></span>';
+        const s = o.st, sw = '<span class="ln" style="' + (o.k === "el_kab" ? "height:14px;width:14px;margin:0 12px 0 4px;" : "") + "background:" + esc(s.color) + ";" + (s.dashArray ? "background:repeating-linear-gradient(90deg," + esc(s.color) + " 0 5px,transparent 5px 8px);" : "") + (s.color === "#FFFFFF" ? "outline:1px solid #9AA7B6;" : "") + '"></span>';
         return '<label class="lg lgc"><input type="checkbox" data-cadk="' + o.k + '"' + (o.on ? " checked" : "") + ">" + sw + '<span class="lgl">' + esc(o.name) + '</span><span class="lgn">' + o.n + "</span></label>"; }).join("")).join("") +
         '<p class="meta" style="margin:8px 0 0;white-space:normal">Rrjeti elektrik është i OSHEE-së. Shfaqet vetëm për orientim në terren.</p>' : "") +
       (isAdm() ? '<div class="cadup"><b>' + (state === "ok" ? "Zëvendëso skedarin e shtresave" : "Ngarko skedarin e shtresave") + '</b><input type="file" id="cadFile" accept=".geojson,.json,application/json"><button type="button" class="sbtn pri" id="cadGo"><i data-lucide="upload"></i> Ngarko</button><span class="meta" id="cadMsg"></span></div>' : "");
@@ -2415,7 +2416,7 @@ icons();
     (d.f || []).forEach(x => {
       const o = K[x[0]]; if (!o || !Array.isArray(x[2]) || x[2].length < 2) return;
       const ll = x[2].map(p => [p[1], p[0]]);
-      if (!o.g) { o.g = L.featureGroup(); o.g.on("click", e => L.popup().setLatLng(e.latlng).setContent("<b>" + esc(o.name) + '</b><br><span class="meta">Nga AutoCAD</span>').openOn(map)); }
+      if (!o.g) o.g = L.featureGroup();
       o.g.addLayer(x[1] === "A" ? L.polygon(ll, Object.assign({renderer: rc}, o.st)) : L.polyline(ll, Object.assign({renderer: rc}, o.st)));
       o.n++;
     });
@@ -2436,6 +2437,18 @@ icons();
     });
     btn.classList.toggle("on", state === "ok" && Object.values(K).some(o => o.on && o.n));
   }
+  /* Tubat vizatohen sipër shtresave dhe e marrin klikimin; prandaj shtresa kërkohet nga klikimi i hartës */
+  const BUSY = ["measuring", "drawing", "erasing", "moving", "nddraw"];
+  function hitAt(ll){
+    const p = map.latLngToLayerPoint(ll); let r = null;
+    Object.values(K).reverse().some(o => { if (o.g && o.on) o.g.eachLayer(l => { if (!r && l._containsPoint && l._pxBounds && l._pxBounds.contains(p) && l._containsPoint(p)) r = o; }); return !!r; });
+    return r;
+  }
+  map.on("click", e => {
+    if (state !== "ok" || pickMode || BUSY.some(c => document.body.classList.contains(c))) return;
+    const o = hitAt(e.latlng); if (!o) return;
+    L.popup({maxWidth: 260}).setLatLng(e.latlng).setContent(EL[o.k] ? "<b>" + EL[o.k] + '</b><br>OSHEE<br><span class="meta">Vetëm për orientim. Para gërmimit pyetni OSHEE-në.</span>' : "<b>" + esc(o.name) + '</b><br><span class="meta">Nga AutoCAD</span>').openOn(map);
+  });
   function save(){ try { localStorage.setItem("pbCadOn", JSON.stringify(Object.values(K).filter(o => o.on).map(o => o.k))); } catch (e) {} }
   async function load(){
     if (state === "load" || state === "ok") return;
@@ -4137,12 +4150,12 @@ document.addEventListener("change", e => {
     });
     idx = out.sort((x, y) => x.name.localeCompare(y.name, "sq"));
   }
-  /* Nga vjen numri i dosjeve; një abonent mund të jetë në më shumë se një vend */
+  /* Numërohen vetëm abonentët në hartë: numri ndryshon vetë me pikat. Ata pa pikë gjenden me kërkim, por shënohen veç */
   let busy = false, regErr = false;
   function sum(){
-    const n = f => idx.filter(f).length, p = [n(e => e.a) + " në regjistër", n(e => e.b) + " me pikë në hartë"];
-    if (!klient()) p.push(n(e => debtOf(e)) + " debitorë");
-    return '<p class="meta">Shkruani të paktën 2 shkronja ose numra.</p><p class="meta"><b>Gjithsej ' + idx.length + " dosje</b>: " + p.join(", ") + ". Një abonent mund të jetë në më shumë se një vend.</p>" +
+    const n = idx.filter(e => e.b).length, no = idx.length - n;
+    return '<p class="meta">Shkruani të paktën 2 shkronja ose numra.</p><p style="margin:8px 0 0"><b>' + n + " dosje në hartë</b></p>" +
+      (no ? '<p class="meta" style="margin:2px 0 0">Edhe ' + no + (no === 1 ? " abonent është" : " abonentë janë") + " pa pikë në hartë. Gjenden me kërkim.</p>" : "") +
       (busy ? '<p class="meta">Duke rifreskuar listat…</p>' : regErr ? '<p class="msg err">Regjistri i abonentëve nuk u lexua, prandaj numri mund të jetë i paplotë. Kontrolloni internetin dhe hapeni përsëri.</p>' : "");
   }
   async function fresh(){
@@ -4296,7 +4309,7 @@ document.addEventListener("change", e => {
   /* Butoni Dosja del lart te kolonat e pikës; te pallati çdo abonent ka dosjen e vet */
   window.pbDosTab = id => { const b = ptOf(id); return b && !(isMultiPoint(b) && !b.contract_no) ? '<button type="button" data-dsb="' + esc(b.id) + '"><i data-lucide="contact"></i><span>Dosja</span></button>' : ""; };
   const ol = load;
-  load = async function(){ await ol(); if (me) btn.classList.remove("hide"); };
+  load = async function(){ await ol(); if (me) btn.classList.remove("hide"); if (!ov.classList.contains("hide")) { build(); if (!cur) search(); } };
   window.addEventListener("pbprofile", e => { if (!e.detail) { ov.classList.add("hide"); cur = null; turn++; $("dsBody").innerHTML = ""; $("dsRes").innerHTML = ""; } });
 })();
 </script>
