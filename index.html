@@ -4137,10 +4137,28 @@ document.addEventListener("change", e => {
     });
     idx = out.sort((x, y) => x.name.localeCompare(y.name, "sq"));
   }
+  /* Nga vjen numri i dosjeve; një abonent mund të jetë në më shumë se një vend */
+  let busy = false, regErr = false;
+  function sum(){
+    const n = f => idx.filter(f).length, p = [n(e => e.a) + " në regjistër", n(e => e.b) + " me pikë në hartë"];
+    if (!klient()) p.push(n(e => debtOf(e)) + " debitorë");
+    return '<p class="meta">Shkruani të paktën 2 shkronja ose numra.</p><p class="meta"><b>Gjithsej ' + idx.length + " dosje</b>: " + p.join(", ") + ". Një abonent mund të jetë në më shumë se një vend.</p>" +
+      (busy ? '<p class="meta">Duke rifreskuar listat…</p>' : regErr ? '<p class="msg err">Regjistri i abonentëve nuk u lexua, prandaj numri mund të jetë i paplotë. Kontrolloni internetin dhe hapeni përsëri.</p>' : "");
+  }
+  async function fresh(){
+    if (busy) return; busy = true;
+    try {
+      const [r] = await Promise.all([window.pbAbonLoad ? window.pbAbonLoad() : null, !klient() && window.pbReloadDebts ? window.pbReloadDebts() : null]);
+      regErr = !!(r && r.error);
+    } catch (x) { regErr = true; }
+    busy = false;
+    if (ov.classList.contains("hide")) return;
+    build(); if (!cur || $("dsQ").value.trim()) search();
+  }
   const where = e => e.b ? [e.s && e.s.apartment, e.b.code || e.b.name].filter(Boolean).join(", ") : "Pa pikë në hartë";
   function search(){
     const t = norm($("dsQ").value), box = $("dsRes"); $("dsBody").classList.toggle("hide", t.length >= 2);
-    if (t.length < 2) { res = []; box.innerHTML = cur ? "" : '<p class="meta">Shkruani të paktën 2 shkronja ose numra. Gjithsej ' + idx.length + " dosje.</p>"; return; }
+    if (t.length < 2) { res = []; box.innerHTML = cur ? "" : sum(); return; }
     const w = t.split(" "), all = idx.filter(e => w.every(x => e.txt.includes(x)));
     res = all.slice(0, 20);
     box.innerHTML = res.length ? '<div class="dsr">' + res.map((e, i) => '<button type="button" data-dsi="' + i + '"><b>' + esc(e.name) + "</b><span>" + [e.con ? "Kontrata " + esc(e.con) : "Pa kontratë", esc(e.zone), esc(where(e))].filter(Boolean).join(" · ") + "</span></button>").join("") + "</div>" +
@@ -4254,7 +4272,7 @@ document.addEventListener("change", e => {
     ov.classList.remove("hide"); $("dsQ").value = ""; $("dsBody").innerHTML = ""; $("dsBody").classList.remove("hide");
     if (e) show(e); else { search(); if (find) $("dsBody").innerHTML = '<p class="meta">Dosja nuk u gjet. Kërkojeni me emër ose me kontratë.</p>'; else if (window.matchMedia("(min-width:1024px)").matches) $("dsQ").focus(); }
   }
-  btn.onclick = () => openAt(null, null);
+  btn.onclick = () => { const p = fresh(); openAt(null, null); return p; };
   $("dsBack").onclick = () => { ov.classList.add("hide"); const f = back; back = null; if (f) f(); };
   $("dsQ").addEventListener("input", search);
   $("dsQ").addEventListener("keydown", e => { if (e.key === "Enter" && res.length) { e.preventDefault(); $("dsQ").value = ""; show(res[0]); } });
