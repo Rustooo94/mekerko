@@ -374,6 +374,13 @@ body.obs .obsbar{display:flex;align-items:center;gap:8px;padding:0 10px;min-heig
 .dfmedia{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .dfmedia img,.dfmedia video{width:100%;height:150px;object-fit:cover;background:#000;display:block}
 .badge.st-e_re{background:#FFF6E0;color:#7A4B00;border-color:#EBC97A}.badge.st-ne_pune{background:var(--blue-t);color:var(--blue-d);border-color:var(--blue-t2)}.badge.st-rregulluar{background:var(--ok-t);color:var(--ok);border-color:#B8DCC6}
+.dfs{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2)}.dfsh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:14px}.dfsh .dbtn{min-height:36px;padding:0 10px;font-size:13px;background:#fff;color:var(--ink);border-color:#8794A3}
+.dfs .dfmedia{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.dfs .dfmedia img,.dfs .dfmedia video{height:120px}.dfs figure{margin:0;font-size:12.5px;color:var(--mut)}.dfs figcaption{display:flex;justify-content:space-between;gap:6px;padding-top:2px}.dfs figcaption button{min-height:28px;padding:0 6px;font-size:12px;background:none;border:0;color:#B42318;text-decoration:underline}
+.dfcl{margin-top:10px;padding:12px;background:var(--foam);border:1px solid var(--line)}.dfcl p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.dfcard.done{border-left-color:#1B7F4B}.dfnear{margin:8px 0 0;padding:8px 10px;background:var(--amber-t);border:1px solid var(--amber-l);font-size:14px}.dfnear:empty{display:none}
+.dfpin{background:none;border:0}.dfpin i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:2px solid #fff;background:#B86E00}.dfpin.done i{background:#1B7F4B}.dfpin.urg i{background:#D92D20}.dfpin svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.4}
+body.dmon .dfpin{display:none}body.measuring .dfpin,body.drawing .dfpin,body.erasing .dfpin,body.moving .dfpin,body.nddraw .dfpin{pointer-events:none!important}
+.dfpop{min-width:210px}.dfpop .dfmedia{margin:8px 0}.dfpop .dfmedia img{height:84px}.dfpop p{margin:6px 0;overflow-wrap:anywhere}.dfpop button{min-height:36px;padding:0 10px;font-size:13px;margin:4px 4px 0 0}
+body.obs [data-dfclose],body.obs [data-dfre],body.obs [data-dfrm]{display:none!important}
 .dftip{position:fixed;top:calc(var(--top) + 12px);left:calc(50% + var(--navw) / 2);transform:translateX(-50%);z-index:2300;background:var(--ink);color:#fff;padding:10px 16px;font-weight:600}
 .badge.qyt{background:#E3E7EC;color:var(--ink-2);border-color:#C5CED8}
 .dfkg{display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}.dfkg svg{width:15px;height:15px;color:var(--blue)}
@@ -4377,7 +4384,7 @@ window.addEventListener("DOMContentLoaded", function(){
 </script>
 <script>
 (function(){
-  const KGROUPS = [["Ujë", ["Tubacion i dëmtuar", "Problem me matësin", "Saraçineskë e çarë"]], ["Kanalizime", ["Derdhje e ujërave të zeza", "Erë e keqe", "Bllokim kanalizimesh", "Pusetë pa kapak ose e thyer"]], ["", ["Tjetër"]]];
+  const KGROUPS = [["Ujë", ["Tubacion i dëmtuar", "Saraçineskë e çarë", "Sahat i thyer", "Problem me matësin"]], ["Kanalizime", ["Derdhje e ujërave të zeza", "Erë e keqe", "Bllokim kanalizimesh", "Pusetë pa kapak ose e thyer"]], ["", ["Tjetër"]]];
   const KINDS = KGROUPS.reduce((a, g) => a.concat(g[1]), []);
   const AUTO_URG = "Pusetë pa kapak ose e thyer";
   const STAT = {e_re: "E re", ne_pune: "Në punë", rregulluar: "E rregulluar"};
@@ -4390,6 +4397,18 @@ window.addEventListener("DOMContentLoaded", function(){
   btn.innerHTML = '<i data-lucide="wrench"></i>';
   $("infoBtn").before(btn); lucide.createIcons();
   let adm = false, loc = null, linkPt = null, list = [], fst = "all", tmpMk = null;
+  /* Fotot ruhen te media me fazën: para (raportimi), gjate, pas. Mbyllja kërkon shënim dhe foto pas riparimit */
+  const STG = {para: "Para riparimit", gjate: "Gjatë riparimit", pas: "Pas riparimit"}, SQLT = "Shënimi i mbylljes nuk ruhet dot ende: ekzekutoni sql/defektet.sql te Supabase.";
+  const stg = (d, k) => (d.media || []).filter(m => (STG[m.stage] ? m.stage : "para") === k), who = () => (window.pbProf && window.pbProf.full_name) || (me && me.email) || "";
+  const pinG = L.layerGroup(), pins = {}; let pinOn = true, closing = null, busyF = false, stamp = 0; const notes = {};
+  try { pinOn = localStorage.getItem("pbDfPins") !== "0"; } catch (e) {}
+  const doneAt = d => d.closed_at || d.created_at;
+  function near(ll, d){
+    if (!ll || ll.lat == null) return "";
+    const h = list.filter(x => x !== d && x.status === "rregulluar" && x.lat != null && (!d || new Date(x.created_at) < new Date(d.created_at))).map(x => ({x, m: map.distance([ll.lat, ll.lng], [x.lat, x.lng])})).filter(o => o.m <= 20).sort((a, b) => new Date(doneAt(b.x)) - new Date(doneAt(a.x)));
+    return h.length ? "Në këtë vend (deri në 20 m) është riparuar edhe më " + dfmt(doneAt(h[0].x)).split(" ")[0] + ": " + h[0].x.kind + (h.length > 1 ? ". Gjithsej " + h.length + " riparime të mëparshme." : ".") : "";
+  }
+  function nearUpd(){ const n = $("dfNear"); if (n) n.textContent = adm ? near(linkPt || loc, null) : ""; }
   const dfmt = t => { const d = new Date(t); return d.toLocaleDateString("sq") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
   function locTxt(){
     if (linkPt) return "Pika: " + linkPt.name + " (" + linkPt.lat.toFixed(5) + ", " + linkPt.lng.toFixed(5) + ")";
@@ -4401,7 +4420,7 @@ window.addEventListener("DOMContentLoaded", function(){
       '<label>Lloji i defektit</label>' + KGROUPS.map((g, gi) => (g[0] ? '<div class="dfkg">' + (gi ? '<i data-lucide="waves"></i> ' : '<i data-lucide="droplet"></i> ') + g[0] + "</div>" : '<div style="height:6px"></div>') + '<div class="dfk">' + g[1].map(k => '<label class="chk"><input type="radio" name="dfKind" value="' + esc(k) + '"' + (k === KINDS[0] ? " checked" : "") + "> " + esc(k) + (k === AUTO_URG ? ' <span class="badge red">urgjent</span>' : "") + "</label>").join("") + "</div>").join("") +
       '<label class="chk" style="margin-top:8px"><input type="checkbox" id="dfUrg"> Urgjent (rrjedhje e madhe, mungesë uji)</label>' +
       '<label for="dfDesc" style="margin-top:8px">Përshkrimi</label><textarea id="dfDesc" rows="3" maxlength="600" placeholder="p.sh. Rrjedhje uji te kryqëzimi, tubi 63 mm i çarë"></textarea>' +
-      '<label style="margin-top:8px">Vendndodhja</label><p class="meta" id="dfLoc" style="margin:0 0 6px">' + esc(locTxt()) + "</p>" +
+      '<label style="margin-top:8px">Vendndodhja</label><p class="meta" id="dfLoc" style="margin:0 0 6px">' + esc(locTxt()) + '</p><p class="dfnear" id="dfNear" style="margin:0 0 8px"></p>' +
       '<div class="bar"><button type="button" class="alt" id="dfGps"><i data-lucide="locate-fixed"></i> Vendndodhja ime</button><button type="button" class="alt" id="dfPick"><i data-lucide="map-pin"></i> Zgjidh në hartë</button></div>' +
       '<label style="margin-top:10px">Foto ose video (deri në 2, sipas dëshirës)</label>' +
       '<div class="dfm">' + [1, 2].map(i => '<div><input id="dfF' + i + '" type="file" accept="image/*,video/*"><div class="dfprev" id="dfP' + i + '"></div></div>').join("") + "</div>" +
@@ -4412,21 +4431,127 @@ window.addEventListener("DOMContentLoaded", function(){
     const cnt = k => list.filter(d => d.status === k).length;
     const tabs = [["all", "Të gjitha (" + list.length + ")"], ["e_re", "Të reja (" + cnt("e_re") + ")"], ["ne_pune", "Në punë (" + cnt("ne_pune") + ")"], ["rregulluar", "Të rregulluara (" + cnt("rregulluar") + ")"]];
     const l = list.filter(d => fst === "all" || d.status === fst);
-    return '<h3 style="margin:18px 0 8px">Raportet e defekteve</h3><div class="dftabs">' + tabs.map(t => '<button type="button" class="' + (fst === t[0] ? "" : "alt") + '" data-dft="' + t[0] + '">' + t[1] + "</button>").join("") + "</div>" +
-      (l.length ? l.map(d => '<div class="dfcard' + (d.urgent ? " urg" : "") + '"><div class="dtop"><div><b>' + esc(d.kind) + "</b>" + (d.urgent ? ' <span class="badge red">Urgjent</span>' : "") + ' <span class="badge st-' + d.status + '">' + (STAT[d.status] || d.status) + "</span>" + (d.source === "qytetar" ? ' <span class="badge qyt">Qytetar</span>' : "") + '<div class="meta">' + esc(dfmt(d.created_at)) + " · nga " + esc(d.created_name || (d.source === "qytetar" ? "Qytetar pa emër" : "–")) + (d.reporter_phone ? ' · <a href="tel:' + esc(d.reporter_phone.replace(/[^+0-9]/g, "")) + '">' + esc(d.reporter_phone) + "</a>" : "") + "</div></div></div>" +
+    return '<h3 style="margin:18px 0 8px">Raportet e defekteve</h3><label class="chk" style="margin:0 0 8px"><input type="checkbox" id="dfPins"' + (pinOn ? " checked" : "") + '> Shfaq defektet në hartë</label><div class="dftabs">' + tabs.map(t => '<button type="button" class="' + (fst === t[0] ? "" : "alt") + '" data-dft="' + t[0] + '">' + t[1] + "</button>").join("") + "</div>" +
+      (l.length ? l.map(d => '<div class="dfcard' + (d.status === "rregulluar" ? " done" : d.urgent ? " urg" : "") + '" data-dfcard="' + d.id + '"><div class="dtop"><div><b>' + esc(d.kind) + "</b>" + (d.urgent ? ' <span class="badge red">Urgjent</span>' : "") + ' <span class="badge st-' + d.status + '">' + (STAT[d.status] || d.status) + "</span>" + (d.source === "qytetar" ? ' <span class="badge qyt">Qytetar</span>' : "") + '<div class="meta">Nr. ' + esc(d.id) + " · " + esc(dfmt(d.created_at)) + " · nga " + esc(d.created_name || (d.source === "qytetar" ? "Qytetar pa emër" : "–")) + (d.reporter_phone ? ' · <a href="tel:' + esc(d.reporter_phone.replace(/[^+0-9]/g, "")) + '">' + esc(d.reporter_phone) + "</a>" : "") + "</div></div></div>" +
         (d.description ? "<p style=\"margin:6px 0\">" + esc(d.description) + "</p>" : "") +
         (d.address ? '<div class="meta"><b>Adresa:</b> ' + esc(d.address) + "</div>" : "") + '<div class="meta">' + (d.point_name ? "Pika: " + esc(d.point_name) + " · " : "") + (d.lat != null ? d.lat.toFixed(5) + ", " + d.lng.toFixed(5) : "Pa GPS") + "</div>" +
-        ((d._m || []).length ? '<div class="dfmedia">' + d._m.map(m => m.url ? (m.type === "video" ? '<video src="' + esc(m.url) + '" controls preload="metadata" playsinline></video>' : '<a href="' + esc(m.url) + '" target="_blank" rel="noopener"><img alt="Foto e defektit" src="' + esc(m.url) + '"></a>') : "").join("") + "</div>" : "") +
+        (near(d, d) && d.status !== "rregulluar" ? '<p class="dfnear">' + esc(near(d, d)) + "</p>" : "") + secHtml(d, "para") + secHtml(d, "gjate") + secHtml(d, "pas") + closeHtml(d) +
         '<div class="bar" style="margin-top:8px">' + (d.lat != null ? '<a class="dbtn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + d.lat + "," + d.lng + '"><i data-lucide="navigation"></i> Më ço atje</a><button type="button" class="alt" data-dfmap="' + d.id + '"><i data-lucide="map-pin"></i> Shfaq në hartë</button>' : "") +
-        '<select data-dfst="' + d.id + '" style="width:auto">' + Object.keys(STAT).map(k => '<option value="' + k + '"' + (d.status === k ? " selected" : "") + ">" + STAT[k] + "</option>").join("") + "</select>" +
+        (d.status === "rregulluar" ? '<button type="button" data-dfpdf="' + d.id + '"><i data-lucide="file-down"></i> Fleta PDF</button><button type="button" class="alt" data-dfre="' + d.id + '"><i data-lucide="rotate-ccw"></i> Rihap</button>'
+          : (closing === String(d.id) ? "" : '<button type="button" data-dfclose="' + d.id + '"><i data-lucide="check"></i> Mbyll defektin</button>') + '<select data-dfst="' + d.id + '" aria-label="Statusi" style="width:auto">' + ["e_re", "ne_pune"].map(k => '<option value="' + k + '"' + (d.status === k ? " selected" : "") + ">" + STAT[k] + "</option>").join("") + "</select>") +
         '<button type="button" class="red" data-dfdel="' + d.id + '"><i data-lucide="trash-2"></i> Fshi</button></div></div>').join("")
       : '<p class="meta">Asnjë raport në këtë grup.</p>');
   }
+  function secHtml(d, k){
+    const l = (d._m || []).filter(m => (STG[m.stage] ? m.stage : "para") === k), open = d.status !== "rregulluar" && k !== "para";
+    if (!l.length && !open) return "";
+    return '<div class="dfs"><div class="dfsh"><span>' + STG[k] + (l.length ? " (" + l.length + ")" : "") + "</span>" +
+      (open ? '<label class="dbtn upl"><i data-lucide="camera"></i> Shto foto<input type="file" accept="image/*,video/*" multiple hidden data-dfup="' + d.id + ":" + k + '"></label>' : "") + "</div>" +
+      (l.length ? '<div class="dfmedia">' + l.map(m => "<figure>" + (!m.url ? '<div class="phn">Nuk u hap</div>' : m.type === "video" ? '<video src="' + esc(m.url) + '" controls preload="metadata" playsinline></video>' : '<a href="' + esc(m.url) + '" target="_blank" rel="noopener"><img alt="' + STG[k] + '" src="' + esc(m.url) + '"></a>') +
+        (m.at || open ? "<figcaption><span>" + (m.at ? esc(dfmt(m.at)) : "") + "</span>" + (open ? '<button type="button" data-dfrm="' + d.id + '" data-p="' + esc(m.path) + '">Hiq</button>' : "") + "</figcaption>" : "") + "</figure>").join("") + "</div>" : "") + "</div>";
+  }
+  function closeHtml(d){
+    const id = String(d.id);
+    if (d.status === "rregulluar") return d.close_note || d.closed_at ? '<div class="dfcl"><b>U rregullua' + (d.closed_at ? " më " + esc(dfmt(d.closed_at)) : "") + "</b>" + (d.closed_by ? '<div class="meta">Mbylli: ' + esc(d.closed_by) + "</div>" : "") + (d.close_note ? "<p>" + esc(d.close_note) + "</p>" : "") + "</div>" : "";
+    const old = d.closed_at ? '<div class="meta" style="margin-top:8px">Ishte mbyllur më ' + esc(dfmt(d.closed_at)) + (d.close_note ? ": " + esc(d.close_note) : "") + "</div>" : "";
+    return old + (closing === id ? '<div class="dfcl"><label for="dfNote" style="margin-top:0">Çfarë u bë për ta rregulluar</label><textarea id="dfNote" rows="3" maxlength="800" placeholder="p.sh. U ndërrua saraçineska Ø63, u provua, nuk rrjedh më.">' + esc(notes[id] || "") + '</textarea><p class="msg" id="dfCm" aria-live="polite"></p><div class="bar"><button type="button" data-dfdo="' + id + '">Mbyll defektin</button><button type="button" class="alt" data-dfno>Anulo</button></div></div>' : "");
+  }
+  async function upd(id, o){
+    const {data, error} = await sb.from("defects").update(o).eq("id", id).select("id");
+    if (error) throw new Error(/close_note|closed_|PGRST204/i.test((error.message || "") + (error.code || "")) ? SQLT : error.message);
+    if (!data || !data.length) throw new Error("Nuk keni leje për ta ndryshuar këtë defekt.");
+  }
+  async function mediaOf(id){ const {data, error} = await sb.from("defects").select("media,status").eq("id", id).maybeSingle(); if (error || !data) throw new Error(error ? error.message : "Defekti nuk u gjet."); return data; }
+  async function addMedia(id, k, files, lab){
+    if (busyF) return; busyF = true; if (lab) lab.classList.add("busy");
+    const add = [];
+    try {
+      for (const f of files) {
+        const vid = /^video\//.test(f.type); if (vid && f.size > MAXV) throw new Error("Videoja është më e madhe se 50 MB.");
+        const body = vid ? f : await shrink(f), ext = vid ? ((f.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4") : "jpg";
+        const path = me.id + "/" + Date.now() + "_" + Math.random().toString(36).slice(2, 7) + "_" + k + "." + ext;
+        const {error} = await sb.storage.from("defektet").upload(path, body, {contentType: vid ? (f.type || "video/mp4") : "image/jpeg"});
+        if (error) throw new Error((vid ? "Videoja" : "Fotoja") + " nuk u ngarkua: " + error.message);
+        add.push({path, type: vid ? "video" : "image", stage: k, at: new Date().toISOString(), by: who()});
+      }
+      const r = await mediaOf(id), o = {media: (r.media || []).concat(add)}; if (r.status === "e_re") o.status = "ne_pune";
+      await upd(id, o);
+    } catch (x) { if (add.length) sb.storage.from("defektet").remove(add.map(m => m.path)); alert("Fotot nuk u ruajtën. " + (x.message || x)); }
+    busyF = false; await loadList();
+  }
+  async function closeDo(id, b){
+    const t = $("dfNote").value.trim(), d = list.find(x => String(x.id) === id); if (!d) return;
+    if (!t) { say("dfCm", "Shkruani çfarë u bë.", true); $("dfNote").focus(); return; }
+    if (!stg(d, "pas").length) return say("dfCm", "Shtoni të paktën një foto te “Pas riparimit”.", true);
+    b.disabled = true; say("dfCm", "Duke ruajtur…");
+    try { await upd(id, {status: "rregulluar", close_note: d.closed_at && d.close_note ? t + "\n\nMbyllja e mëparshme, " + dfmt(d.closed_at) + ": " + d.close_note : t, closed_at: new Date().toISOString(), closed_by: who()}); closing = null; delete notes[id]; await loadList(); }
+    catch (x) { b.disabled = false; say("dfCm", x.message || String(x), true); }
+  }
+
+  /* Defektet në hartë: vendi mbetet edhe pasi rregullohen */
+  const ICW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg>', ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  async function signNew(d){
+    if (Date.now() - stamp < 3e6 || !(d.media || []).length) return;
+    const {data} = await sb.storage.from("defektet").createSignedUrls(d.media.map(m => m.path), 3600), mm = {}; (data || []).forEach(u => { if (u.signedUrl) mm[u.path] = u.signedUrl; });
+    d._m = d.media.map(m => Object.assign({url: mm[m.path]}, m));
+  }
+  function popFill(el, d){
+    const im = (d._m || []).filter(m => m.url && m.type !== "video"), l = im.filter(m => m.stage === "pas").concat(im.filter(m => m.stage === "gjate"), im.filter(m => m.stage !== "pas" && m.stage !== "gjate")).slice(0, 4), t = d.status === "rregulluar" ? d.close_note : d.description;
+    el.innerHTML = "<b>" + esc(d.kind) + "</b><br>" + '<span class="badge st-' + esc(d.status) + '">' + esc(STAT[d.status] || d.status) + '</span> <span class="meta">' + esc(dfmt(d.status === "rregulluar" ? doneAt(d) : d.created_at)) + "</span>" + (t ? "<p>" + esc(t) + "</p>" : "") +
+      (l.length ? '<div class="dfmedia">' + l.map(m => '<a href="' + esc(m.url) + '" target="_blank" rel="noopener"><img alt="' + (STG[m.stage] || STG.para) + '" src="' + esc(m.url) + '"></a>').join("") + "</div>" : "") +
+      '<div><button type="button" data-dfopen="' + d.id + '">Hap defektin</button>' + (d.status === "rregulluar" ? '<button type="button" class="alt" data-dfpdf="' + d.id + '">Fleta PDF</button>' : "") + "</div>";
+  }
+  function pinVis(){
+    const z = map.getZoom(), on = pinOn && adm && !!me;
+    Object.values(pins).forEach(p => { if (on && (p.d.status !== "rregulluar" || z >= 15)) pinG.addLayer(p.m); else pinG.removeLayer(p.m); });
+    if (on) pinG.addTo(map); else pinG.remove();
+  }
+  function pinDraw(){
+    pinG.clearLayers(); Object.keys(pins).forEach(k => delete pins[k]);
+    if (adm) list.forEach(d => {
+      if (d.lat == null) return;
+      const ok = d.status === "rregulluar", m = L.marker([d.lat, d.lng], {title: d.kind, zIndexOffset: ok ? 0 : 400, icon: L.divIcon({className: "dfpin" + (ok ? " done" : d.urgent ? " urg" : ""), html: "<i>" + (ok ? ICK : ICW) + "</i>", iconSize: [26, 26]})});
+      m.bindPopup(() => { const el = document.createElement("div"); el.className = "dfpop"; popFill(el, d); signNew(d).then(() => popFill(el, d)); return el; }, {maxWidth: 270});
+      pins[d.id] = {m, d};
+    });
+    pinVis();
+  }
+  map.on("zoomend", pinVis);
+
+  /* Fleta e defektit: A4 me vendin, fotot para, gjatë dhe pas, dhe shënimin e mbylljes */
+  function mapOne(d){
+    const W = 680, H = 250, z = 18, zn = 17, sz = 512, c = map.project([d.lat, d.lng], z), x0 = c.x - W / 2, y0 = c.y - H / 2; let t = "";
+    for (let x = Math.floor(x0 / sz); x * sz < x0 + W; x++) for (let y = Math.floor(y0 / sz); y * sz < y0 + H; y++) t += '<img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + zn + "/" + y + "/" + x + '" style="left:' + (x * sz - x0).toFixed(1) + "px;top:" + (y * sz - y0).toFixed(1) + 'px;width:512.5px;height:512.5px">';
+    return '<div class="mp">' + t + '<i></i></div><div class="cr">Harta: Esri World Imagery</div>';
+  }
+  async function pdf(id){
+    const d = list.find(x => String(x.id) === String(id)); if (!d) return;
+    const w = window.open("", "_blank"); if (!w) return alert("Shfletuesi e bllokoi dritaren. Lejoni dritaret (pop-up) për këtë faqe dhe provoni përsëri.");
+    w.document.write('<p style="font:16px Arial;padding:20px">Duke përgatitur fletën…</p>');
+    try { await signNew(d); } catch (e) {}
+    const row = (a, b) => b ? "<tr><th>" + a + "</th><td>" + b + "</td></tr>" : "", vids = (d.media || []).filter(m => m.type === "video").length;
+    const ph = k => { const l = (d._m || []).filter(m => (STG[m.stage] ? m.stage : "para") === k && m.url && m.type !== "video"); return l.length ? "<h2>" + STG[k] + '</h2><div class="ph">' + l.map(m => '<div><img alt="" src="' + esc(m.url) + '">' + esc(dfmt(m.at || d.created_at)) + "</div>").join("") + "</div>" : ""; };
+    w.document.open(); w.document.write('<!doctype html><html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=720"><title>Defekti nr. ' + esc(d.id) + "</title><style>" +
+      '@page{size:A4;margin:13mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0 auto;width:680px;font:13.5px/1.45 "IBM Plex Sans",Arial,sans-serif;color:#0B1B2E}.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0558FC;padding-bottom:8px}.hd b{font-size:20px}h1{font-size:22px;margin:14px 0 0;overflow-wrap:anywhere}.me{color:#4A5B70;margin:2px 0 10px}h2{font-size:15px;margin:16px 0 6px;break-after:avoid}' +
+      "table{width:100%;border-collapse:collapse;margin-top:10px}td,th{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid #C9D5E4;overflow-wrap:anywhere;white-space:pre-wrap}th{width:170px;font-weight:400;color:#4A5B70}.mp{position:relative;width:680px;height:250px;overflow:hidden;background:#E1E8F1;border:1px solid #0B1B2E}.mp img{position:absolute;max-width:none}.mp i{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;background:#0558FC;border:4px solid #fff;outline:2px solid #0B1B2E}.cr{font-size:10.5px;color:#4A5B70;text-align:right}" +
+      ".ph{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.ph div{break-inside:avoid;font-size:11.5px;color:#4A5B70}.ph img{width:100%;height:160px;object-fit:contain;background:#E9EDF2;display:block}.sg{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px;break-inside:avoid}.sg div{border-top:1px solid #0B1B2E;padding-top:4px}.ft{margin-top:18px;border-top:1px solid #C9D5E4;padding-top:8px;font-size:11.5px;color:#4A5B70}" +
+      "@media screen{body{padding-bottom:30px}.pbar{position:sticky;top:0;z-index:5;background:#0B1B2E;padding:10px;text-align:center;margin-bottom:18px}.pbar button{font:600 15px Arial;padding:10px 16px;border:0;background:#fff;color:#0B1B2E}}@media print{.pbar{display:none}}" +
+      '</style></head><body><div class="pbar"><button onclick="window.print()">Ruaj si PDF / Printo</button></div><div class="hd"><b>PikaBlu</b><span>Ujësjellës Kanalizime sh.a., Njësia Përmet</span></div>' +
+      "<h1>" + esc(d.kind) + '</h1><p class="me">Fleta e defektit nr. ' + esc(d.id) + " · " + esc(STAT[d.status] || d.status) + "</p>" + (d.lat != null ? mapOne(d) : "") +
+      "<table>" + row("Raportuar më", esc(dfmt(d.created_at)) + (d.urgent ? ", urgjent" : "")) + row("Raportuar nga", esc(d.source === "qytetar" ? "Qytetar" : d.created_name || "")) + row("Pika", esc(d.point_name || "")) + row("Adresa", esc(d.address || "")) + row("Koordinatat", d.lat != null ? d.lat.toFixed(6) + ", " + d.lng.toFixed(6) : "") + row("Përshkrimi", esc(d.description || "")) +
+      row("Rregulluar më", d.closed_at ? esc(dfmt(d.closed_at)) : "") + row("Puna e kryer", d.close_note ? "<b>" + esc(d.close_note) + "</b>" : "") + row("Mbyllur nga", esc(d.closed_by || "")) + row("Video", vids ? vids + ", shihen në program" : "") + "</table>" + ph("para") + ph("gjate") + ph("pas") +
+      '<div class="sg"><div>Kreu punën (emri dhe firma)</div><div>Administratori (emri dhe firma)</div></div><div class="ft">Nxjerrë më ' + esc(dfmt(new Date())) + (who() ? " nga " + esc(who()) : "") + ".</div><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>"); w.document.close();
+  }
+  document.addEventListener("click", async e => {
+    const c = s => e.target.closest && e.target.closest(s); let x;
+    if ((x = c("[data-dfpdf]"))) return pdf(x.getAttribute("data-dfpdf"));
+    if ((x = c("[data-dfopen]"))) { const id = x.getAttribute("data-dfopen"); fst = "all"; map.closePopup(); $("detail").classList.add("hide"); await open(null, true); const k = ov.querySelector('[data-dfcard="' + id + '"]'); if (k) k.scrollIntoView({block: "center"}); }
+  });
   function draw(){
     ov.innerHTML = '<div class="dhead"><button id="dfBack" type="button"><i data-lucide="arrow-left"></i> Mbrapa</button><b>Defektet dhe mirëmbajtja</b></div><div class="dp">' + formHtml() + (adm ? '<div id="dfList">' + listHtml() + "</div>" : "") + "</div>";
     lucide.createIcons();
   }
-  function drawList(){ const el = $("dfList"); if (el) { el.innerHTML = listHtml(); lucide.createIcons(); } }
+  function drawList(){ const n = $("dfNote"); if (n && closing) notes[closing] = n.value; const el = $("dfList"); if (el) { el.innerHTML = listHtml(); lucide.createIcons(); } nearUpd(); pinDraw(); }
   async function loadList(){
     const {data, error} = await sb.from("defects").select("*").order("created_at", {ascending: false}).limit(300);
     if (error) { list = []; const el = $("dfList"); if (el) el.innerHTML = '<p class="msg err">S’u lexuan raportet. Kontrollo që SQL-i u krye.</p>'; return; }
@@ -4434,16 +4559,19 @@ window.addEventListener("DOMContentLoaded", function(){
     const mm = {};
     if (paths.length) { const {data: us} = await sb.storage.from("defektet").createSignedUrls(paths, 3600); (us || []).forEach(u => { if (u.signedUrl) mm[u.path] = u.signedUrl; }); }
     data.forEach(d => { d._m = (d.media || []).map(m => Object.assign({url: mm[m.path]}, m)); });
-    list = data; drawList();
+    stamp = Date.now(); list = data; drawList();
   }
-  async function open(pt){
+  async function open(pt, wait){
     linkPt = pt || null; if (pt) loc = null;
     ov.classList.remove("hide");
     const r = await pbAccess(me.id);
     adm = !!(r.data && r.data.length);
-    draw(); if (adm) loadList();
+    draw(); if (adm) { nearUpd(); const p = loadList(); if (wait) await p; }
   }
   window.pbOpenDefects = open;
+  const oln = load;
+  load = async function(){ await oln(); try { if (me) { const r = await pbAccess(me.id); adm = !!(r.data && r.data.length); if (adm) await loadList(); else pinDraw(); } } catch (e) {} };
+  window.addEventListener("pbprofile", e => { if (!e.detail) { adm = false; list = []; closing = null; pinDraw(); ov.innerHTML = ""; } });
   window.pikaReport = async function(row, files, prog){
     try {
       const media = [];
@@ -4479,6 +4607,9 @@ window.addEventListener("DOMContentLoaded", function(){
   ov.addEventListener("change", async e => {
     if (e.target.id === "dfF1") preview(1);
     if (e.target.id === "dfF2") preview(2);
+    if (e.target.id === "dfPins") { pinOn = e.target.checked; try { localStorage.setItem("pbDfPins", pinOn ? "1" : "0"); } catch (x) {} pinVis(); return; }
+    const up = e.target.getAttribute && e.target.getAttribute("data-dfup");
+    if (up) { const fl = Array.from(e.target.files || []).slice(0, 6); if (fl.length) addMedia(up.split(":")[0], up.split(":")[1], fl, e.target.parentNode); return; }
     const st = e.target.getAttribute && e.target.getAttribute("data-dfst");
     if (st) {
       const {error} = await sb.from("defects").update({status: e.target.value}).eq("id", st);
@@ -4492,7 +4623,7 @@ window.addEventListener("DOMContentLoaded", function(){
     if (e.target.closest("#dfGps")) {
       if (!navigator.geolocation) return say("dfMsg", "Pajisja nuk mbështet vendndodhjen.", true);
       say("dfMsg", "Duke marrë vendndodhjen…");
-      navigator.geolocation.getCurrentPosition(p => { loc = {lat: p.coords.latitude, lng: p.coords.longitude}; linkPt = null; $("dfLoc").textContent = locTxt(); say("dfMsg", "Vendndodhja u mor (saktësia ~" + Math.round(p.coords.accuracy) + " m)."); },
+      navigator.geolocation.getCurrentPosition(p => { loc = {lat: p.coords.latitude, lng: p.coords.longitude}; linkPt = null; $("dfLoc").textContent = locTxt(); nearUpd(); say("dfMsg", "Vendndodhja u mor (saktësia ~" + Math.round(p.coords.accuracy) + " m)."); },
         () => say("dfMsg", "Vendndodhja nuk u lejua. Përdor “Zgjidh në hartë”.", true), {enableHighAccuracy: true, timeout: 15000});
       return;
     }
@@ -4536,11 +4667,24 @@ window.addEventListener("DOMContentLoaded", function(){
       } catch (err) { say("dfMsg", "S’u dërgua: " + (err.message || err), true); b.disabled = false; }
       return;
     }
+    const cl = e.target.closest("[data-dfclose]"); if (cl) { closing = cl.getAttribute("data-dfclose"); drawList(); const n = $("dfNote"); if (n) n.focus(); return; }
+    if (e.target.closest("[data-dfno]")) { closing = null; drawList(); return; }
+    const cd = e.target.closest("[data-dfdo]"); if (cd) return closeDo(cd.getAttribute("data-dfdo"), cd);
+    const ro = e.target.closest("[data-dfre]");
+    if (ro) { if (!confirm("Ta rihap këtë defekt? Shënimi dhe fotot e mëparshme ruhen.")) return; try { await upd(ro.getAttribute("data-dfre"), {status: "ne_pune"}); } catch (x) { alert(x.message); } loadList(); return; }
+    const rm = e.target.closest("[data-dfrm]");
+    if (rm) {
+      if (!confirm("Ta heq këtë foto?")) return;
+      const id = rm.getAttribute("data-dfrm"), p = rm.getAttribute("data-p");
+      try { const r = await mediaOf(id); await upd(id, {media: (r.media || []).filter(m => m.path !== p)}); sb.storage.from("defektet").remove([p]); } catch (x) { alert("Fotoja nuk u hoq. " + (x.message || x)); }
+      loadList(); return;
+    }
     const mp = e.target.closest("[data-dfmap]");
     if (mp) {
       const d = list.find(x => String(x.id) === mp.getAttribute("data-dfmap")); if (!d) return;
       ov.classList.add("hide"); const det = $("detail"); if (det) det.classList.add("hide");
-      if (tmpMk) map.removeLayer(tmpMk);
+      if (tmpMk) { map.removeLayer(tmpMk); tmpMk = null; }
+      if (pinOn && pins[d.id]) { map.setView([d.lat, d.lng], 19, {animate: false}); pinVis(); pins[d.id].m.openPopup(); return; }
       tmpMk = L.circleMarker([d.lat, d.lng], {radius: 11, color: "#fff", weight: 3, fillColor: d.urgent ? "#d93025" : "#f29900", fillOpacity: 1}).addTo(map)
         .bindPopup("<b>" + esc(d.kind) + "</b><br>" + esc(STAT[d.status] || "") + (d.description ? "<br>" + esc(d.description) : "")).openPopup();
       map.setView([d.lat, d.lng], 19);
