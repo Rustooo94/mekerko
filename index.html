@@ -539,7 +539,7 @@ body.obs #ntfBtn{display:none!important}
 #pbNtfToast span{display:block;font-size:13px;color:#C9D6E6;margin-top:2px}
 #pbNtfToast svg{width:22px;height:22px;flex:none;color:var(--cyan);margin-top:1px}
 /* Arka: pamja e vetme e arkëtares */
-body.arka > *:not(#arka):not(#gate2):not(script):not(#pbNtfToast):not(#stToast):not(#tutPage):not(#fkModal){display:none!important}
+body.arka > *:not(#arka):not(#gate2):not(script):not(#pbNtfToast):not(#stToast):not(#tutPage):not(#pwPage):not(#fkModal){display:none!important}
 #arka{position:fixed;inset:0;z-index:2800;background:var(--bg,#F4F6F9);overflow-y:auto}
 .akh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:#0B1B2E;color:#fff}
 .akh .logo{width:20px;height:28px;flex:none;background:var(--logo) center/contain no-repeat;filter:brightness(0) invert(1)}
@@ -589,7 +589,7 @@ body.arka > *:not(#arka):not(#gate2):not(script):not(#pbNtfToast):not(#stToast):
 .akpart .ghost:hover{background:var(--foam)}
 .akrow .acts button{white-space:nowrap}
 .akempty{padding:24px 14px;background:#fff;border:1px solid var(--line);margin-top:10px;color:var(--mut)}
-@media (max-width:640px){.akrow .dl2{grid-template-columns:1fr 1fr}.akh .bt small{display:none}.akrow .acts button{flex:1}}
+@media (max-width:640px){.akrow .dl2{grid-template-columns:1fr 1fr}.akh{gap:8px;padding:0 12px}.akh button{min-width:40px;min-height:40px;padding:0}.akh button span,.akh .bt small{display:none}.akrow .acts button{flex:1}}
 /* Faturat për pagesë në dorë dhe dorëzimi i parave */
 #fkModal{position:fixed;inset:0;z-index:3100;background:rgba(6,30,40,.6);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
 #fkModal.hide{display:none}
@@ -629,7 +629,7 @@ body.arka > *:not(#arka):not(#gate2):not(script):not(#pbNtfToast):not(#stToast):
 #arka.akx .aksearch{display:none}
 /* Tutorialet me video */
 #tutPage{position:fixed;top:var(--top);left:var(--navw);right:0;bottom:0;z-index:2850;background:var(--foam);overflow-y:auto}
-body.arka #tutPage{top:0;left:0}
+body.arka #tutPage{top:0;left:0}body.arka #pwPage{top:0!important;left:0!important;z-index:2850}
 #tutPage .dbody{max-width:980px}
 .tutv{position:relative;background:#071528;aspect-ratio:16/9;margin:12px 0 4px;display:flex;align-items:center;justify-content:center}
 .tutv video{width:100%;height:100%;display:block;background:#000}
@@ -5190,8 +5190,9 @@ window.addEventListener("DOMContentLoaded", function(){
     const p = window.pbProf || {};
     return '<header class="akh"><span class="logo" aria-hidden="true"></span><div class="bt"><b>PikaBlu · Arka</b><small>Konfirmimi i pagesave të debisë</small></div>' +
       '<div class="who"><b>' + esc((p.salutation ? p.salutation + " " : "") + (p.full_name || (me && me.email) || "")) + "</b><small>" + esc(p.title || "Arkëtare") + "</small></div>" +
-      '<button type="button" id="akTut" aria-label="Tutoriali me video"><i data-lucide="circle-play"></i> Tutoriali</button>' +
-      '<button type="button" id="akOut" aria-label="Dil nga llogaria"><i data-lucide="log-out"></i> Dil</button></header>';
+      '<button type="button" id="akTut" aria-label="Tutoriali me video"><i data-lucide="circle-play"></i> <span>Tutoriali</span></button>' +
+      '<button type="button" id="akPw" aria-label="Ndrysho fjalëkalimin" title="Ndrysho fjalëkalimin"><i data-lucide="key-round"></i> <span>Fjalëkalimi</span></button>' +
+      '<button type="button" id="akOut" aria-label="Dil nga llogaria"><i data-lucide="log-out"></i> <span>Dil</span></button></header>';
   }
   function akOpen(){
     if (!ak) {
@@ -5301,6 +5302,7 @@ window.addEventListener("DOMContentLoaded", function(){
     lucide.createIcons();
   }
   async function akClick(e){
+    if (e.target.closest("#akPw")) { $("pwBtn").click(); return; }
     if (e.target.closest("#akOut")) { $("out").click(); return; }
     if (e.target.closest("#akTut") || e.target.closest("[data-aktut]")) { const w0 = $("akWel"); if (w0) w0.remove(); if (window.pbOpenTutorial) window.pbOpenTutorial(); return; }
     const wl = e.target.closest("[data-akwel]");
