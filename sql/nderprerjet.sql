@@ -1,7 +1,7 @@
 -- PikaBlu: ndërprerjet e ujit (zona në hartë, koha, arsyeja, njoftimi dhe historia)
 --
 -- Lexojnë të gjithë përdoruesit e hyrë, përveç arkëtares.
--- Shënon dhe mbyll vetëm administratori dhe shërbimi i klientit. Vëzhguesi vetëm shikon.
+-- Shënon dhe mbyll vetëm administratori. Shërbimi i klientit, specialistët dhe vëzhguesi vetëm shikojnë.
 -- Asgjë nuk fshihet: ndërprerjet e mbyllura ose të anuluara mbeten në histori.
 --
 -- Ekzekutojeni një herë te Supabase > SQL Editor. Mund të ekzekutohet përsëri pa problem.
@@ -34,8 +34,7 @@ security definer
 set search_path = public
 as $$
   select not exists (select 1 from public.staff_profiles v where v.user_id = auth.uid() and v.role in ('vezhgues', 'arketare'))
-     and (exists (select 1 from public.uploaders u where u.user_id = auth.uid())
-       or exists (select 1 from public.staff_profiles p where p.user_id = auth.uid() and p.role = 'klient'));
+     and exists (select 1 from public.uploaders u where u.user_id = auth.uid());
 $$;
 
 alter table public.nderprerjet enable row level security;

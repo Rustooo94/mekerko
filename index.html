@@ -398,7 +398,7 @@ body.obs [data-dfclose],body.obs [data-dfre],body.obs [data-dfrm]{display:none!i
 .cmstaff .late{color:var(--warn);font-weight:600}
 .cmres2{background:var(--ok-t);border:1px solid #B8DCC6;padding:8px 10px;margin-top:6px;font-size:14px}
 .badge.cm-e_re{background:#FFF6E0;color:#7A4B00;border-color:#EBC97A}.badge.cm-caktuar{background:#E3E7EC;color:var(--ink-2);border-color:#C5CED8}.badge.cm-ne_pune{background:var(--blue-t);color:var(--blue-d);border-color:var(--blue-t2)}.badge.cm-zgjidhur{background:var(--ok-t);color:var(--ok);border-color:#B8DCC6}
-body.klient #ivBox,body.klient #pvBox,body.klient #debtBtn,body.klient #defBtn,body.klient .dbanner,body.klient [data-dfrep],body.klient #wDebts{display:none!important}
+body.prj #measBtn,body.klient #zoneBtn,body.klient #abonBtn,body.klient #ivBox,body.klient #pvBox,body.klient #debtBtn,body.klient #defBtn,body.klient .dbanner,body.klient [data-dfrep],body.klient #wDebts{display:none!important}
 #cmForm .fhead{text-align:center;display:flex;flex-direction:column;gap:2px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:13px}
 #cmForm .fhead .ft{font-size:16px;margin-top:6px;letter-spacing:.02em}
 .fsec{font-weight:700;margin:20px 0 6px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink)}
@@ -4344,7 +4344,7 @@ window.addEventListener("DOMContentLoaded", function(){
   function shown(src){
     const e = $(src); if (!e) return false;
     if (e.classList.contains("hide")) return false;
-    if (document.body.classList.contains("klient") && (src === "debtBtn" || src === "defBtn")) return false;
+    if (document.body.classList.contains("klient") && ["debtBtn", "defBtn", "zoneBtn", "abonBtn"].indexOf(src) >= 0) return false;
     return true;
   }
   function sync(){
@@ -4737,6 +4737,7 @@ window.addEventListener("DOMContentLoaded", function(){
     can = !!(r && (r.adm || r.role === "klient")); adm = !!(r && r.adm); kl = !!(r && r.role === "klient" && !r.adm);
     btn.classList.toggle("hide", !can);
     document.body.classList.toggle("klient", !!(r && r.role === "klient" && !r.adm));
+    document.body.classList.toggle("prj", !!(r && r.role === "prerje" && !r.adm));
   }
   window.addEventListener("pbprofile", e => setRole(e.detail));
   if (window.pbRole) setRole(window.pbRole);
@@ -6101,7 +6102,7 @@ window.addEventListener("DOMContentLoaded", function(){
 </script>
 <script>
 /* Ndërprerja e ujit: zona vizatohet në hartë, programi nxjerr abonentët që preken dhe shkruan njoftimin.
-   Shënojnë administratori dhe shërbimi i klientit; të tjerët vetëm shohin. Lejet: sql/nderprerjet.sql */
+   Shënon vetëm administratori; të tjerët vetëm shohin. Lejet: sql/nderprerjet.sql */
 (function(){
   const ov = document.createElement("section"); ov.id = "ndPan"; ov.className = "hide"; ov.setAttribute("aria-label", "Ndërprerja e ujit"); $("app").appendChild(ov);
   const btn = document.createElement("button"); btn.type = "button"; btn.id = "ndBtn"; btn.className = "hide"; btn.setAttribute("aria-label", "Ndërprerja e ujit");
@@ -6350,7 +6351,7 @@ window.addEventListener("DOMContentLoaded", function(){
     if (!on && wide.matches) unfocus();
   }).observe(ov, {attributes: true, attributeFilter: ["class"]});
   function role(r){
-    seen = !!r && r.role !== "arketare"; can = !!r && !window.pbObserver && (!!r.adm || r.role === "klient");
+    seen = !!r && r.role !== "arketare"; can = !!r && !window.pbObserver && !!r.adm;
     btn.classList.toggle("hide", !seen);
     if (!seen) { list = []; focus = null; if (f) drop(); ov.classList.add("hide"); shapes(); } else load();
   }
