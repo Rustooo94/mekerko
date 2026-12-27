@@ -2366,7 +2366,7 @@ icons();
       '<table><thead><tr><th>Pjesa</th><th class="n">Gjatësia</th><th>Nga (gjerësi, gjatësi)</th><th>Deri</th></tr></thead><tbody>' + rows + '<tr class="sm"><td>Gjithsej</td><td class="n">' + mt1(total()) + "</td><td></td><td></td></tr></tbody></table>" +
       (o.s ? '<div class="nt"><b>Shënim:</b> ' + esc(o.s) + "</div>" : "") +
       '<div class="ft">Matje e përafërt në hartë, në vijë të drejtë mes pikave dhe pa pjerrësinë e terrenit. Nuk zëvendëson matjen në terren.</div>' +
-      "<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>";
+      "</body></html>";
   }
   function stop(){
     if (!ms) return;
@@ -3366,7 +3366,7 @@ icons();
       ".sg{display:flex;justify-content:space-between;margin-top:30px}.sg div{width:40%;font-weight:bold}.sg i{display:block;border-bottom:1px solid #000;height:30px}.ft{margin-top:14px;font-size:8pt;color:#555}" +
       "@media screen{body{max-width:1100px;margin:20px auto;padding:0 16px}.pbar{position:sticky;top:0;background:#0B1B2E;padding:10px;text-align:center;margin:0 -16px 16px}.pbar button{font:600 15px Arial;padding:10px 16px;border:0;background:#fff;color:#0B1B2E;cursor:pointer}}@media print{.pbar{display:none}}" +
       '</style></head><body><div class="pbar"><button onclick="window.print()">Ruaj si PDF / Printo</button></div>' + body +
-      "<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>");
+      "</body></html>");
     w.document.close();
   }
   async function setPay(id, st, btnEl){
@@ -3622,7 +3622,7 @@ icons();
       '<p class="rf">' + box("mungonte") + " Abonenti nuk ishte i pranishëm &nbsp;&nbsp;&nbsp; " + box("refuzoi") + " Abonenti refuzoi të firmosë</p>" +
       (sigPaths.length ? '<p class="ft">Firmat u vendosën në mënyrë elektronike në PikaBlu' + ((r.signatures || [])[0] && r.signatures[0].at ? " më " + e2(new Date(r.signatures[0].at).toLocaleString("sq").replace(/.$/, "")) : "") + ".</p>" : "") +
       '<p class="ft">Regjistruar në PikaBlu' + (r.created_name ? " nga " + e2(r.created_name) : "") + (r.created_at ? " më " + e2(new Date(r.created_at).toLocaleString("sq").replace(/.$/, "")) : "") + ".</p>" +
-      "<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>";
+      "</body></html>";
     w.document.open(); w.document.write(html); w.document.close();
   }
   window.pbOpenPV = openPV; window.pbSigStatus = sigStatus;
@@ -4294,7 +4294,7 @@ document.addEventListener("change", e => {
       (ph.length ? '<h2>Foto</h2><div class="ph">' + ph.map(p => '<div><img alt="" src="' + esc(p.u) + '"><b>' + esc(p.t) + "</b><br>" + esc(p.x) + "</div>").join("") + "</div>" : "") +
       '<h2>Historiku</h2><table class="h"><thead><tr><th style="width:86px">Data</th><th>Veprimi</th><th style="width:130px">Dokumenti</th><th style="width:110px">Gjendja</th></tr></thead><tbody>' + e.ev.map(x => "<tr><td>" + fd(x.d) + "</td><td><b>" + esc(x.t) + "</b>" + (x.x.length ? "<br>" + x.x.map(esc).join("<br>") : "") + "</td><td>" + (x.k === "iv" ? "PV-" + esc(x.r.id) : x.k === "fk" ? [x.r.vertetim_at ? "VP-" + x.r.id : "", x.r.dorezimi_id ? "PD-" + x.r.dorezimi_id : ""].filter(Boolean).join(", ") : x.k === "cm" ? "Formulari " + esc(x.r.form_no || x.r.id) : "") + "</td><td>" + esc(x.pay) + "</td></tr>").join("") + "</tbody></table>" +
       '<div class="ft">Nxjerrë më ' + z(n.getDate()) + "." + z(n.getMonth() + 1) + "." + n.getFullYear() + ", " + z(n.getHours()) + ":" + z(n.getMinutes()) + (me2 ? " nga " + esc(me2) : "") + ". Përmban të dhëna personale, vetëm për përdorim pune.</div>" +
-      "<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>"); w.document.close();
+      "</body></html>"); w.document.close();
   }
 
   function openAt(find, from){
@@ -4546,7 +4546,7 @@ window.addEventListener("DOMContentLoaded", function(){
       "<h1>" + esc(d.kind) + '</h1><p class="me">Fleta e defektit nr. ' + esc(d.id) + " · " + esc(STAT[d.status] || d.status) + "</p>" +
       "<table>" + row("Raportuar më", esc(dfmt(d.created_at)) + (d.urgent ? ", urgjent" : "")) + row("Raportuar nga", esc(d.source === "qytetar" ? "Qytetar" : d.created_name || "")) + row("Pika", esc(d.point_name || "")) + row("Adresa", esc(d.address || "")) + row("Koordinatat", d.lat != null ? d.lat.toFixed(6) + ", " + d.lng.toFixed(6) : "") + row("Përshkrimi", esc(d.description || "")) +
       row("Rregulluar më", d.closed_at ? esc(dfmt(d.closed_at)) : "") + row("Puna e kryer", d.close_note ? "<b>" + esc(d.close_note) + "</b>" : "") + row("Mbyllur nga", esc(d.closed_by || "")) + row("Video", vids ? vids + ", shihen në program" : "") + "</table>" + ph("para") + ph("gjate") + ph("pas") +
-      '<div class="sg"><div>Kreu punën (emri dhe firma)</div><div>Administratori (emri dhe firma)</div></div><div class="ft">Nxjerrë më ' + esc(dfmt(new Date())) + (who() ? " nga " + esc(who()) : "") + ".</div><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>"); w.document.close();
+      '<div class="sg"><div>Kreu punën (emri dhe firma)</div><div>Administratori (emri dhe firma)</div></div><div class="ft">Nxjerrë më ' + esc(dfmt(new Date())) + (who() ? " nga " + esc(who()) : "") + ".</div></body></html>"); w.document.close();
   }
   document.addEventListener("click", async e => {
     const c = s => e.target.closest && e.target.closest(s); let x;
@@ -4804,7 +4804,7 @@ window.addEventListener("DOMContentLoaded", function(){
       GROUPS.map(g => "<h3>" + esc(g[0]) + '</h3><div class="g">' + g[1].map(it => '<span><b class="cb">' + (items.includes(it) ? "☑" : "☐") + "</b>" + esc(it) + "</span>").join("") + "</div>").join("") +
       '<h3>Shënime</h3><div class="nt">' + esc(c.description || "") + "</div>" +
       '<div class="sg"><div>Emër/mbiemër (kërkuesi/ankuesi)<i></i></div><div>Operator i Zyrës së Shërbimit të Klientit<i></i></div></div>' +
-      "<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>";
+      "</body></html>";
   }
   function openPrint(c){
     const w = window.open("", "_blank");
@@ -5638,7 +5638,7 @@ window.addEventListener("DOMContentLoaded", function(){
       "<table>" + row("Abonenti", e2(v.subscriber_name)) + row("Kontrata", e2(v.contract_no)) + row("Pagesa për", e2(v.cfare)) + row("Shuma e marrë", "<b>" + e2(lekF(v.amount)) + "</b>" + (fj ? "<br>" + e2(fj) : "")) + row("Pagoi", e2(v.payer_name) + (v.payer_rel === "abonenti" ? " (vetë abonenti)" : " (" + REL[v.payer_rel].toLowerCase() + ")")) + row("Fatura e dorëzuar", e2(v.invoice_name || "Po")) + "</table>" +
       '<p class="tx">Specialisti i prerjes së debisë <b>' + e2(v.specialist_name) + "</b> mori në dorë shumën e mësipërme dhe i dorëzoi qytetarit faturën. Paratë dorëzohen te arka e ujësjellësit me procesverbal. Ky vërtetim nuk e zëvendëson faturën e fiskalizuar.</p>" +
       '<div class="sgb">' + sg("Pagoi dhe mori faturën: qytetari", v.payer_name, v.payer_sig) + sg("Mori paratë dhe dorëzoi faturën: specialisti", v.specialist_name, v.spec_sig) + '</div><p class="ft">Firmat u vendosën në mënyrë elektronike në PikaBlu.</p>' +
-      "<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>"); w.document.close();
+      "</body></html>"); w.document.close();
   }
 
   /* 4-5. Dorëzimi i parave: arkëtarja numëron, bën procesverbalin dhe firmosin të dy në pajisjen e saj */
@@ -5739,7 +5739,7 @@ window.addEventListener("DOMContentLoaded", function(){
       (conf ? "" : '<p class="pend"><b>Në pritje:</b> arkëtarja nuk e ka konfirmuar ende shumën e marrë.</p>') +
       '<div class="sgb">' + sg("Dorëzoi: specialisti i prerjes së debisë", d.specialist_name, d.spec_sig, d.created_at) + sg("Mori në dorëzim: arkëtarja", conf ? d.arka_name : "", d.arka_sig, d.confirmed_at) + "</div>" +
       '<p class="ft">Firmat u vendosën në mënyrë elektronike në PikaBlu. Ky procesverbal mbahet në dy kopje, një për secilën palë.</p>' +
-      "<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>";
+      "</body></html>";
     w.document.open(); w.document.write(html); w.document.close();
   }
 
