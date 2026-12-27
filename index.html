@@ -5824,7 +5824,7 @@ window.addEventListener("DOMContentLoaded", function(){
       '<div class="bar" style="margin-top:4px">' + (field() ? '<button type="button" class="alt" data-fkreq><i data-lucide="file-plus"></i> Kërkesë e re për faturë</button>' : "") + "</div>" +
       "<h3>Faturat nga arka (" + sent.length + ")</h3>" +
       (sent.length ? '<p class="meta">Hapeni PDF-në për ta printuar me printerin termik (Printo ose Ndaj te aplikacioni i printerit), ose shkarkojeni. Kur qytetari paguan, shtypni <b>Mora paratë</b>: firmosin qytetari dhe ju.</p>' + sent.map(r => card(r,
-        '<button type="button" data-fkpdf="' + r.id + '"><i data-lucide="printer"></i> Hap / Printo</button><button type="button" class="ghost" data-fkdl="' + r.id + '"><i data-lucide="download"></i> Shkarko</button>' +
+        '<button type="button" data-fkpdf="' + r.id + '"><i data-lucide="printer"></i> Hap faturën dhe printoje</button><button type="button" class="ghost" data-fkdl="' + r.id + '"><i data-lucide="download"></i> Shkarko</button>' +
         (own(r) ? '<button type="button" class="pt" data-fkmora="' + r.id + '"><i data-lucide="banknote"></i> Mora paratë</button><button type="button" class="ghost" data-fkan="' + r.id + '">Nuk pagoi, anulo</button>' : ""),
         "")).join("") : '<div class="akempty">Asnjë faturë e re nga arka. Kur arkëtarja dërgon një faturë, ju vjen njoftim me tingull.</div>') +
       (asked.length ? "<h3>Kërkesat në pritje të arkës (" + asked.length + ")</h3>" + asked.map(r => card(r, own(r) ? '<button type="button" class="ghost" data-fkan="' + r.id + '">Anulo kërkesën</button>' : "")).join("") : "") +
