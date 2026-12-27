@@ -598,6 +598,9 @@ body.arka > *:not(#arka):not(#gate2):not(script):not(#pbNtfToast):not(#stToast):
 .fkh b{font-size:17px}
 .fkbd{padding:14px 16px 18px}
 .fkbd label{display:block;margin-top:12px}
+.fkls{border:1px solid #9AA7B6;margin-top:6px;max-height:300px;overflow-y:auto}.fkls:empty{display:none}.fkls button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;text-align:left;background:#fff;color:var(--ink);border:0;border-bottom:1px solid var(--line);font-weight:600}
+.fkls button:hover,.fkls button:focus-visible{background:var(--blue-t)}.fkls span{min-width:0;overflow-wrap:anywhere}.fkls small{display:block;font-weight:400;font-size:12.5px;color:var(--mut)}.fkls em{font-style:normal;white-space:nowrap}
+.fkls p{margin:0;padding:8px 12px;font-size:13.5px;color:var(--mut)}.fkls p.two{background:var(--amber-t);color:var(--ink);border-bottom:1px solid var(--amber-l)}.fkls + .fksel{margin:6px 0 0;padding:8px 12px;font-size:13.5px;background:var(--ok-t);color:var(--ok)}.fksel:empty{display:none}
 .fkmodes{display:flex;flex-wrap:wrap;gap:6px}
 .fkmodes button,.fkm .invs button{background:#fff;color:var(--ink);border:1px solid #9AA7B6;min-height:42px;padding:0 14px}
 .fkmodes button:hover,.fkm .invs button:hover{background:var(--blue-t);border-color:var(--blue)}
@@ -4157,6 +4160,7 @@ document.addEventListener("change", e => {
     });
     idx = out.sort((x, y) => x.name.localeCompare(y.name, "sq"));
   }
+  window.pbDosIdx = () => { build(); return idx; };
   /* Numërohen vetëm abonentët në hartë: numri ndryshon vetë me pikat. Ata pa pikë gjenden me kërkim, por shënohen veç */
   let busy = false, regErr = false;
   function sum(){
@@ -5431,6 +5435,44 @@ window.addEventListener("DOMContentLoaded", function(){
       '</tbody><tfoot><tr><td colspan="3">Gjithsej, ' + list.length + (list.length === 1 ? " faturë" : " fatura") + '</td><td class="n">' + lekF(sum(list, "paid_amount")) + "</td></tr></tfoot></table>";
   }
 
+  /* Kërkimi i abonentit: emri ose kontrata, nga pikat, pallatet dhe regjistri. Kontrata plotësohet vetëm kur zgjidhet nga lista.
+     Arkëtarja nuk i lexon abonentët (sql/arka.sql), prandaj te ajo fushat mbeten me dorë */
+  const nrm = s => String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+  const ck = c => String(c == null ? "" : c).replace(/\s+/g, "").replace(/^0+/, "");
+  const pickBox = '<div class="fkls" id="fkLs"></div><div class="fksel" id="fkSel" aria-live="polite"></div>';
+  let pIdx = [], pHit = [], regOk = false;
+  function pickInit(nId, cId){
+    if (isArka() || !window.pbDosIdx || !$("fkLs")) return;
+    const st = M, a = $(nId), c = $(cId); a.autocomplete = c.autocomplete = "off"; a.placeholder = "Shkruani emrin ose kontratën";
+    st.pk = {a, c, sel: !!(a.value && c.value)}; pIdx = window.pbDosIdx();
+    a.addEventListener("input", () => { if (st.pk.sel) c.value = ""; st.pk.sel = false; st.pk.e = null; $("fkSel").textContent = ""; pickDraw(a.value); });
+    c.addEventListener("input", () => { if (st.pk.sel) a.value = ""; st.pk.sel = false; st.pk.e = null; $("fkSel").textContent = ""; pickDraw(c.value); });
+    if (!regOk && window.pbAbonLoad) window.pbAbonLoad().then(r => { if (r && r.error) return; regOk = true; if (M !== st) return; pIdx = window.pbDosIdx(); if (!st.pk.sel && document.activeElement === a) pickDraw(a.value); else if (!st.pk.sel && document.activeElement === c) pickDraw(c.value); }, () => {});
+  }
+  function pickDraw(v){
+    const box = $("fkLs"), t = nrm(v); pHit = [];
+    if (t.length < 2) { box.innerHTML = ""; return; }
+    const w = t.split(" "), kc = ck(t);
+    const all = pIdx.filter(e => { if (/\d/.test(t) && kc && ck(e.con).toLowerCase().startsWith(kc)) return true; const ws = nrm([e.name, e.a && e.a.full_name, e.b && !e.s && e.b.name].join(" ")).split(" "); return w.every(x => ws.some(y => y.startsWith(x))); });
+    if (!all.length) { box.innerHTML = "<p>Nuk u gjet asnjë abonent. Mund t’i shkruani vetë emrin dhe kontratën.</p>"; return; }
+    const g = {}; all.forEach(e => { const k = nrm(e.name); (g[k] = g[k] || {n: e.name, c: new Set()}).c.add(ck(e.con)); });
+    pHit = all.slice(0, 15);
+    const shown = new Set(pHit.map(e => nrm(e.name)));
+    box.innerHTML = Object.keys(g).filter(k => shown.has(k) && g[k].c.size > 1).slice(0, 3).map(k => '<p class="two"><b>' + esc(g[k].n) + "</b> del me " + g[k].c.size + " kontrata. Zgjidhni njërën.</p>").join("") +
+      pHit.map((e, i) => '<button type="button" data-fkpk="' + i + '"><span>' + esc(e.name) + "<small>" + esc(pickWh(e)) + "</small></span><em>" + (e.con ? esc(e.con) : "Pa kontratë") + "</em></button>").join("") +
+      (all.length > 15 ? "<p>Po shfaqen 15 nga " + all.length + ". Shkruani më shumë.</p>" : "");
+  }
+  const pickWh = e => [e.s && e.s.apartment, e.b ? (e.s ? e.b.name : cats(e.b)[0]) : "Pa pikë në hartë", e.zone].filter(Boolean).join(" · ");
+  function pickSet(i){
+    const e = pHit[i], p = M && M.pk; if (!e || !p) return;
+    p.a.value = e.name.replace(/\s+/g, " ").trim().slice(0, 80); p.c.value = e.con; p.sel = true; p.e = e; $("fkLs").innerHTML = ""; const s = $("fkSub"); if (s) s.value = "";
+    $("fkSel").textContent = "U zgjodh " + e.name + (e.con ? ", kontrata " + e.con : ", pa kontratë") + ". " + pickWh(e);
+    const d = $("fkDebt"); if (d) d.classList.toggle("hide", !sameAs(e.name, e.con));
+  }
+  /* A është ende abonenti me të cilin u hap dritarja */
+  const sameAs = (n, c) => ck(M.contract_no) ? ck(c) === ck(M.contract_no) : nrm(n) === nrm(M.subscriber_name);
+  md.addEventListener("click", e => { const b = e.target.closest("[data-fkpk]"); if (b) pickSet(+b.getAttribute("data-fkpk")); });
+
   /* 1. Specialisti kërkon faturë */
   async function openReq(o){
     if (!field()) return;
@@ -5443,14 +5485,15 @@ window.addEventListener("DOMContentLoaded", function(){
       '<p class="meta" style="margin-top:0">Arkëtarja merr njoftim me tingull, nxjerr faturën nga sistemi i faturimit dhe jua dërgon në PDF te <b>Arka ime</b>.</p>' +
       (st.subs.length ? '<label for="fkSub">Abonenti në këtë pikë</label><select id="fkSub"><option value="">E gjithë pika</option>' + st.subs.map(s => '<option value="' + esc(s.id) + '">' + esc(s.full_name + (s.apartment ? " (" + s.apartment + ")" : "")) + "</option>").join("") + "</select>" : "") +
       '<div class="row"><div><label for="fkName">Abonenti</label><input id="fkName" maxlength="80" value="' + esc(st.subscriber_name || "") + '"></div>' +
-      '<div><label for="fkCon">Kontrata</label><input id="fkCon" maxlength="40" value="' + esc(st.contract_no || "") + '"></div></div>' +
-      (st.debt != null && st.debt !== "" ? '<p class="meta" style="margin:6px 0 0">Debia sipas ndërhyrjes: <b>' + lekF(st.debt) + "</b></p>" : "") +
+      '<div><label for="fkCon">Kontrata</label><input id="fkCon" maxlength="40" value="' + esc(st.contract_no || "") + '"></div></div>' + pickBox +
+      (st.debt != null && st.debt !== "" ? '<p class="meta" id="fkDebt" style="margin:6px 0 0">Debia sipas ndërhyrjes: <b>' + lekF(st.debt) + "</b></p>" : "") +
       '<label>Çfarë do të paguajë abonenti</label><div class="fkmodes" role="radiogroup" aria-label="Çfarë do të paguajë abonenti">' +
       [["plote", "E gjithë fatura"], ["fatura", "Disa fatura"], ["shume", "Shuma në lekë"]].map(m => '<button type="button" role="radio" data-fkmode="' + m[0] + '" aria-checked="' + (m[0] === st.mode) + '"' + (m[0] === st.mode ? ' class="on"' : "") + ">" + m[1] + "</button>").join("") + "</div>" +
       '<div class="hide" id="fkInvBox"><label>Numri i faturave</label><div class="invs">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => '<button type="button" data-fkinv="' + n + '">' + n + "</button>").join("") + "</div></div>" +
       '<div class="hide" id="fkAmtBox"><label for="fkAmt">Shuma në lekë</label><input id="fkAmt" inputmode="decimal" maxlength="12" placeholder="p.sh. 5000"></div>' +
       '<label for="fkNote">Shënim <span class="opt-l">(opsional)</span></label><input id="fkNote" maxlength="200">' +
       '<div class="bar"><button type="button" id="fkGo"><i data-lucide="send"></i> Dërgo kërkesën te arka</button><button type="button" class="alt" data-fkx>Anulo</button></div><p class="msg" id="fkMsg"></p></div>');
+    pickInit("fkName", "fkCon");
   }
   async function reqGo(btn){
     const name = $("fkName").value.trim(), con = $("fkCon").value.trim();
@@ -5458,8 +5501,10 @@ window.addEventListener("DOMContentLoaded", function(){
     if (M.mode === "fatura" && !M.invoices) return say("fkMsg", "Zgjidhni numrin e faturave.", true);
     const amt = M.mode === "shume" ? num($("fkAmt").value) : null;
     if (M.mode === "shume" && !(amt > 0)) { $("fkAmt").focus(); return say("fkMsg", "Shkruani shumën në lekë.", true); }
+    /* Kur ndërrohet abonenti, kërkesa nuk mbetet e lidhur me ndërhyrjen ose pikën e të parit */
+    const pe = M.pk && M.pk.e, sub = $("fkSub") && $("fkSub").value, keep = !!sub || sameAs(name, con), pid = pe ? (pe.b ? pe.b.id : null) : keep || (M.point_id && !M.subscriber_name && !M.contract_no) ? M.point_id : null, iv = keep ? M.intervention_id : null;
     btn.disabled = true; say("fkMsg", "Duke dërguar…");
-    const {error} = await sb.rpc("fk_kerko", {p_point_id: M.point_id ? String(M.point_id) : null, p_intervention_id: M.intervention_id ? String(M.intervention_id) : null,
+    const {error} = await sb.rpc("fk_kerko", {p_point_id: pid ? String(pid) : null, p_intervention_id: iv ? String(iv) : null,
       p_subscriber: name, p_contract: con, p_mode: M.mode, p_invoices: M.mode === "fatura" ? M.invoices : null, p_amount: amt, p_note: $("fkNote").value.trim() || null});
     if (error) { btn.disabled = false; return say("fkMsg", "Kërkesa nuk u dërgua: " + errT(error), true); }
     const what = cfare({mode: M.mode, invoices: M.invoices, amount: amt});
@@ -5786,6 +5831,7 @@ window.addEventListener("DOMContentLoaded", function(){
   md.addEventListener("change", e => {
     if (e.target.id !== "fkSub" || !M) return;
     const s = M.subs.find(x => String(x.id) === e.target.value);
+    if (M.pk) { M.pk.e = null; M.pk.sel = !!s; $("fkLs").innerHTML = ""; $("fkSel").textContent = ""; }
     $("fkName").value = s ? s.full_name || "" : M.subscriber_name || ""; $("fkCon").value = s ? s.contract_no || "" : M.contract_no || "";
   });
   md.addEventListener("input", e => { if (e.target.id === "drRec") diffSync(); });
