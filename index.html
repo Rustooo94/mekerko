@@ -627,6 +627,15 @@ body.arka > *:not(#arka):not(#gate2):not(script):not(#pbNtfToast):not(#stToast):
 .aktabs{flex-wrap:wrap}#cashPage .aktabs{margin-bottom:14px}@media (max-width:640px){.aktabs button{padding:0 10px;font-size:14px}}
 .dostl{margin:8px 0 0;padding:0;list-style:none;font-size:13.5px}.dostl li{display:flex;gap:10px;padding:3px 0;color:var(--mut)}.dostl time{flex:none;width:120px;color:var(--ink)}
 .fkbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 10px;padding:10px 12px;background:var(--blue-t);border:1px solid var(--blue-t2)}
+#planView{position:fixed;top:var(--top);left:var(--navw);right:0;bottom:0;z-index:20;display:flex;flex-direction:column;background:#fff}#planView.hide{display:none}
+#planView .dhead{position:static;flex:none}#planView .dhead b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#planView .dhead button{flex:none}
+#pvSt{position:relative;flex:1;min-height:0;overflow:hidden;background:#E3E8EF;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:-3px}#pvSt.drag{cursor:grabbing}
+#pvSt canvas{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;background:#fff}
+#pvIn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-weight:600;background:#E3E8EF;cursor:default}#pvIn.hide,#pvBz.hide,#pvPg.hide{display:none}
+#pvBz{position:absolute;left:12px;top:12px;padding:6px 10px;background:var(--ink);color:#fff;font-size:12.5px;pointer-events:none}
+#pvBt{position:absolute;right:12px;bottom:20px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#pvBt .fab{width:84px;height:auto;min-height:50px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}#pvBt .fab .fl{display:block;font-size:11px;font-weight:500;line-height:1.2}
+#pvPg{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;background:#fff;border:1px solid var(--line);box-shadow:0 1px 4px rgba(11,27,46,.2);font-size:13.5px;font-weight:600;white-space:nowrap}#pvPg button{min-height:44px;width:44px;padding:0;border:0;background:#fff;color:var(--ink)}#pvPg button:hover{background:var(--foam)}#pvPg button:disabled{opacity:.35}#pvPg span{padding:0 6px}
+@media (max-width:640px){#pvPg{left:12px;transform:none}#planView .dhead{padding:8px 12px;gap:8px}}
 #cashPage{position:fixed;top:var(--top);left:var(--navw);right:0;bottom:0;z-index:2850;background:var(--foam);overflow-y:auto}
 #cashPage .dbody{max-width:920px}
 .akh3{margin:22px 0 4px;font-size:16px}
@@ -2545,6 +2554,151 @@ icons();
       '<div class="bar"><button id="pfGo" type="button">Ngarko</button></div></div>' +
     '<p class="msg" id="pfMsg"></p><div id="pfList"></div></div>';
   document.body.appendChild(ov);
+
+  /* Shikuesi i planimetrive: PDF-ja hapet brenda programit dhe sillet si harta (zmadhim, lëvizje, rrotullim).
+     Poshtë rri fleta e plotë; pasi ndalet lëvizja, pjesa që duket vizatohet përsëri me cilësi të plotë. */
+  const PV = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/", vw = document.createElement("div");
+  vw.id = "planView"; vw.className = "hide"; vw.setAttribute("role", "region"); vw.setAttribute("aria-label", "Shikuesi i planimetrisë");
+  vw.innerHTML = '<div class="dhead"><button type="button" id="pvX"><i data-lucide="arrow-left"></i> Mbrapa</button><b id="pvT"></b><button type="button" id="pvO"><i data-lucide="file-text"></i> Hap PDF-në</button></div>' +
+    '<div id="pvSt" tabindex="0" role="application" aria-label="Planimetria. Shigjetat e lëvizin, plus dhe minus e zmadhojnë ose zvogëlojnë."><div id="pvIn" role="status"></div><div id="pvBz" class="hide">Duke u qartësuar…</div>' +
+    '<div id="pvPg" class="hide"><button type="button" data-pvp="-1" aria-label="Fleta e mëparshme"><i data-lucide="chevron-left"></i></button><span id="pvN"></span><button type="button" data-pvp="1" aria-label="Fleta tjetër"><i data-lucide="chevron-right"></i></button></div>' +
+    '<div id="pvBt">' + [["in", "plus", "Zmadho"], ["out", "minus", "Zvogëlo"], ["fit", "maximize", "E gjitha"], ["rot", "rotate-cw", "Rrotullo"]].map(x => '<button type="button" class="fab" data-pvb="' + x[0] + '"><i data-lucide="' + x[1] + '"></i><span class="fl">' + x[2] + "</span></button>").join("") + "</div></div>";
+  ov.appendChild(vw);
+  const st = $("pvSt"), dpr = () => Math.min(window.devicePixelRatio || 1, 2), tch = new Map();
+  let V = null, seq = 0, lib = null, tmr = 0, pin = null;
+  function pdfLib(){
+    return lib || (lib = new Promise((ok, no) => {
+      const s = document.createElement("script"); s.src = PV + "pdf.min.js";
+      s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PV + "pdf.worker.min.js"; ok(window.pdfjsLib); };
+      s.onerror = () => { lib = null; s.remove(); no(new Error("Lexuesi i PDF-ve nuk u ngarkua. Kontrolloni internetin.")); };
+      document.head.appendChild(s);
+    }));
+  }
+  const info = t => { $("pvIn").textContent = t || ""; $("pvIn").classList.toggle("hide", !t); };
+  const stop = k => { if (V && V[k]) { V[k].cancel(); V[k] = null; } };
+  function closeView(){
+    seq++; clearTimeout(tmr); tch.clear(); pin = null; st.classList.remove("drag"); vw.classList.add("hide"); $("pvBz").classList.add("hide"); st.querySelectorAll("canvas").forEach(c => { c.width = c.height = 0; c.remove(); });
+    if (V) { stop("t1"); stop("t2"); if (V.load) V.load.destroy(); V = null; }
+  }
+  async function openView(p){
+    closeView(); const id = seq; V = {p, r: 0, n: 1};
+    $("pvT").textContent = p.title; $("pvPg").classList.add("hide"); info("Duke hapur planimetrinë…"); vw.classList.remove("hide"); st.focus({preventScroll: true});
+    try {
+      const [L2, u] = await Promise.all([pdfLib(), sb.storage.from("planimetri").createSignedUrl(p.path, 3600)]);
+      if (id !== seq) return;
+      if (u.error) throw u.error;
+      /* isEvalSupported: false, që një PDF i dëmshëm të mos ekzekutojë dot kod */
+      V.load = L2.getDocument({url: u.data.signedUrl, isEvalSupported: false, disableRange: true, cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/", cMapPacked: true, standardFontDataUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"});
+      V.load.onProgress = o => { if (id === seq && o.total) info("Duke hapur planimetrinë… " + Math.min(100, Math.round(o.loaded / o.total * 100)) + "%"); };
+      V.doc = await V.load.promise; if (id !== seq) return;
+      await page(1);
+    } catch (e) { if (id === seq) info("Planimetria nuk u hap këtu. Provoni butonin “Hap PDF-në” lart. " + ((e && e.message) || "")); }
+  }
+  async function page(n){
+    const id = seq; info("Duke vizatuar fletën…");
+    const g = await V.doc.getPage(n); if (id !== seq) return;
+    V.n = n; V.g = g; $("pvN").textContent = "Fleta " + n + " nga " + V.doc.numPages; $("pvPg").classList.toggle("hide", V.doc.numPages < 2);
+    vw.querySelector('[data-pvp="-1"]').disabled = n < 2; vw.querySelector('[data-pvp="1"]').disabled = n >= V.doc.numPages;
+    await base();
+  }
+  const vp = (s, x, y) => V.g.getViewport({scale: s, rotation: (V.g.rotate + V.r) % 360, offsetX: x || 0, offsetY: y || 0});
+  function size(){
+    const o = vp(1); V.w = o.width; V.h = o.height; V.W = st.clientWidth; V.H = st.clientHeight;
+    V.fit = Math.min(V.W / V.w, V.H / V.h) * 0.97; V.max = Math.max(V.fit * 40, 6);
+  }
+  function whole(){ V.s = V.fit; V.x = (V.W - V.w * V.s) / 2; V.y = (V.H - V.h * V.s) / 2; }
+  async function draw1(k, s, x, y, w, h){
+    stop(k); const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+    const t = V[k] = V.g.render({canvasContext: c.getContext("2d", {alpha: false}), viewport: vp(s, -x, -y)}), me2 = V;
+    try { await t.promise; } catch (e) { if (e && e.name === "RenderingCancelledException") return null; throw e; }
+    if (V !== me2 || V[k] !== t) return null;
+    V[k] = null; return {c, ux: x / s, uy: y / s, s};
+  }
+  /* Fleta e plotë */
+  async function base(){
+    const id = seq; stop("t2"); clearTimeout(tmr); size(); whole();
+    [V.b, V.d].forEach(o => { if (o) o.c.remove(); }); V.b = V.d = null;
+    const s = V.fit * dpr(), o = await draw1("t1", s, 0, 0, V.w * s, V.h * s);
+    if (!o || id !== seq) return;
+    V.b = o; st.prepend(o.c); info(""); put(); later();
+  }
+  function put(){
+    [V.b, V.d].forEach(o => { if (o) o.c.style.transform = "translate(" + (V.x + o.ux * V.s) + "px," + (V.y + o.uy * V.s) + "px) scale(" + V.s / o.s + ")"; });
+    vw.querySelector('[data-pvb="in"]').disabled = V.s >= V.max * 0.999; vw.querySelector('[data-pvb="out"]').disabled = V.s <= V.fit * 1.001;
+  }
+  /* Pjesa që duket, me cilësi të plotë dhe pak anash, që lëvizjet e vogla të mos presin */
+  const later = () => { clearTimeout(tmr); tmr = setTimeout(sharp, 220); };
+  async function sharp(){
+    if (!V || !V.b || tch.size) return;
+    const x0 = Math.max(0, -V.x), y0 = Math.max(0, -V.y), x1 = Math.min(V.w * V.s, V.W - V.x), y1 = Math.min(V.h * V.s, V.H - V.y), d = V.d, id = seq;
+    if (V.s <= V.fit * 1.02 || x1 <= x0 || y1 <= y0) { stop("t2"); $("pvBz").classList.add("hide"); if (d) { d.c.remove(); V.d = null; } return; }
+    const k = dpr(), s = V.s * k;
+    if (d && Math.abs(d.s / s - 1) < 0.01 && d.ux * V.s <= x0 + 1 && d.uy * V.s <= y0 + 1 && d.ux * V.s + d.c.width / k >= x1 - 1 && d.uy * V.s + d.c.height / k >= y1 - 1) { stop("t2"); $("pvBz").classList.add("hide"); return; }
+    const mx = V.W * 0.15, my = V.H * 0.15, a = Math.floor(Math.max(0, x0 - mx) * k), b = Math.floor(Math.max(0, y0 - my) * k);
+    $("pvBz").classList.remove("hide");
+    try {
+      const o = await draw1("t2", s, a, b, Math.min(V.w * s, (x1 + mx) * k) - a, Math.min(V.h * s, (y1 + my) * k) - b);
+      if (!o || id !== seq) return;
+      if (V.d) V.d.c.remove(); V.d = o; V.b.c.after(o.c); put();
+    } catch (e) {}
+    if (id === seq) $("pvBz").classList.add("hide");
+  }
+  function clamp(){
+    const w = V.w * V.s, h = V.h * V.s, f = (p, z, t) => z <= t ? (t - z) / 2 : Math.min(t * 0.4, Math.max(t * 0.6 - z, p));
+    V.x = f(V.x, w, V.W); V.y = f(V.y, h, V.H);
+  }
+  function zoom(k, cx, cy){
+    if (!V || !V.b) return;
+    const s = Math.min(V.max, Math.max(V.fit, V.s * k)), q = s / V.s; if (cx == null) { cx = V.W / 2; cy = V.H / 2; }
+    V.x = cx - (cx - V.x) * q; V.y = cy - (cy - V.y) * q; V.s = s; clamp(); put(); later();
+  }
+  function move(dx, dy){ if (!V || !V.b) return; V.x += dx; V.y += dy; clamp(); put(); later(); }
+  const at = e => { const r = st.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+  st.addEventListener("wheel", e => { e.preventDefault(); const p = at(e), d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; zoom(Math.exp(-Math.max(-240, Math.min(240, d)) * (e.ctrlKey ? 0.01 : 0.0022)), p.x, p.y); }, {passive: false});
+  st.addEventListener("pointerdown", e => {
+    if (e.target.closest("button,#pvPg") || (e.pointerType === "mouse" && e.button)) return;
+    try { st.setPointerCapture(e.pointerId); } catch (x) {}
+    tch.set(e.pointerId, at(e)); pin = null; st.classList.add("drag");
+  });
+  st.addEventListener("pointermove", e => {
+    const a = tch.get(e.pointerId); if (!a) return; const b = at(e); tch.set(e.pointerId, b);
+    if (tch.size === 1) return move(b.x - a.x, b.y - a.y);
+    const [p, q] = [...tch.values()], n = {x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, d: Math.hypot(p.x - q.x, p.y - q.y) || 1};
+    if (pin) { move(n.x - pin.x, n.y - pin.y); zoom(n.d / pin.d, n.x, n.y); } pin = n;
+  });
+  const up = e => { if (!tch.delete(e.pointerId)) return; pin = null; if (!tch.size) { st.classList.remove("drag"); if (V && V.b) later(); } };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => st.addEventListener(t, up));
+  st.addEventListener("dblclick", e => { if (e.target.closest("button,#pvPg")) return; const p = at(e); zoom(2, p.x, p.y); });
+  st.addEventListener("keydown", e => {
+    const m = {ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80]}[e.key];
+    if (m) move(m[0], m[1]); else if (e.key === "+" || e.key === "=") zoom(1.5); else if (e.key === "-") zoom(1 / 1.5); else if (e.key === "0") { if (V && V.b) { whole(); put(); later(); } } else return;
+    e.preventDefault();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !vw.classList.contains("hide") && !ov.classList.contains("hide")) closeView(); });
+  vw.addEventListener("click", async e => {
+    if (e.target.closest("#pvX")) return closeView();
+    if (e.target.closest("#pvO")) return V && raw(V.p);
+    const b = e.target.closest("[data-pvb]"), g = e.target.closest("[data-pvp]"), id = seq;
+    if (!V || !V.g || (!b && !g)) return;
+    try {
+      if (g) { const n = V.n + +g.getAttribute("data-pvp"); if (n > 0 && n <= V.doc.numPages) { V.r = 0; await page(n); } return; }
+      const k = b.getAttribute("data-pvb");
+      if (k === "in") zoom(1.6); else if (k === "out") zoom(1 / 1.6); else if (k === "fit") { if (V.b) { whole(); put(); later(); } } else { V.r = (V.r + 90) % 360; info("Duke rrotulluar…"); await base(); }
+    } catch (x) { if (id === seq) info("Fleta nuk u vizatua. Provoni butonin “Hap PDF-në” lart."); }
+  });
+  /* Ndryshon madhësia e dritares: mbahet i njëjti vend në mes */
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (!V || !V.b || !st.clientWidth) return; const a = V.s <= V.fit * 1.02, cx = (V.W / 2 - V.x) / V.s, cy = (V.H / 2 - V.y) / V.s;
+    size(); if (a) whole(); else { V.s = Math.max(V.s, V.fit); V.x = V.W / 2 - cx * V.s; V.y = V.H / 2 - cy * V.s; clamp(); } put(); later();
+  }).observe(st);
+  /* Kur faqja mbyllet nga menyja, lirohet memoria */
+  new MutationObserver(() => { if (ov.classList.contains("hide") && V) closeView(); }).observe(ov, {attributes: true, attributeFilter: ["class"]});
+  async function raw(p){
+    const w = window.open("", "_blank");
+    const {data, error} = await sb.storage.from("planimetri").createSignedUrl(p.path, 3600);
+    if (error) { if (w) w.close(); return alert("PDF-ja nuk u hap: " + error.message); }
+    if (w) w.location.href = data.signedUrl; else location.href = data.signedUrl;
+  }
   lucide.createIcons();
 
   let folders = [], files = [], cur = null, can = false;
@@ -2603,10 +2757,7 @@ icons();
     }
     if (of) {
       const p = files.find(x => String(x.id) === of.getAttribute("data-pfopenf"));
-      const w = window.open("", "_blank");
-      const {data, error} = await sb.storage.from("planimetri").createSignedUrl(p.path, 3600);
-      if (error) { if (w) w.close(); return say("pfMsg", "S’u hap: " + error.message, true); }
-      if (w) w.location.href = data.signedUrl; else location.href = data.signedUrl;
+      if (p) openView(p);
       return;
     }
     if (op) { cur = +op.getAttribute("data-pfopen"); say("pfMsg", ""); draw(); }
