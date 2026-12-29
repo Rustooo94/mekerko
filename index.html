@@ -680,10 +680,10 @@ body.moving .pane,body.moving #addBtn{visibility:hidden}
 #measbar .mb,#tbbar .mb{flex-wrap:wrap}
 #measbar .mb button,#tbbar .mb button{min-height:40px}
 #measbar .mb button:disabled,#tbbar .mb button:disabled{opacity:.45}
-#msForm{position:fixed;inset:0;z-index:3000;background:rgba(11,27,46,.55);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
-#msForm form{background:#fff;color:var(--ink);width:100%;max-width:440px;padding:18px;margin:auto}
-#msForm h2{margin:0 0 2px;font-size:18px}
-@media (max-width:640px){#measbar .mb #msMe,#measbar .mb #msUndo,#measbar .mb #msClr{flex:1 0 28%}#measbar .mb #msPdf,#measbar .mb #msX{flex:1 0 40%;white-space:nowrap}}
+#msForm,#tbForm{position:fixed;inset:0;z-index:3000;background:rgba(11,27,46,.55);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+#msForm form,#tbForm form{background:#fff;color:var(--ink);width:100%;max-width:440px;padding:18px;margin:auto}
+#msForm h2,#tbForm h2{margin:0 0 2px;font-size:18px}
+@media (max-width:640px){#measbar .mb button{flex:1 0 28%!important;white-space:nowrap}#measbar .mb #msNtB,#measbar .mb #msLst{flex-basis:44%!important}}
 .mspin{width:18px;height:18px;background:#fff;border:3px solid #0B1B2E;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab}
 .mslab span{position:absolute;transform:translate(-50%,-50%);background:#0B1B2E;color:#fff;font:600 12px/1 "IBM Plex Sans",sans-serif;padding:4px 6px;white-space:nowrap;pointer-events:none}
 body.measuring .leaflet-overlay-pane *,body.measuring .leaflet-marker-pane *{pointer-events:none!important}
@@ -706,6 +706,15 @@ body.drawing .fabs,body.drawing #addBtn,body.drawing .pane{visibility:hidden}
 .dwrow button{min-height:36px;padding:0 10px;font-size:13px}
 .lncs{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
 .lncs i{width:10px;height:10px;border:1px solid #9AA7B6}
+.tbnote{display:none}#map.tbz .tbnote{display:block}
+.tbnote span{position:absolute;left:14px;top:0;transform:translateY(-50%);width:max-content;max-width:190px;background:#fff;color:#0B1B2E;border:1px solid #0558FC;font:12px/1.35 "IBM Plex Sans",sans-serif;padding:4px 7px;pointer-events:none;overflow-wrap:anywhere}
+.tbnote span::before{content:"";position:absolute;right:100%;top:50%;width:14px;height:1px;background:#0B1B2E}.tbnote b,.mslab b{display:block;font-weight:600}
+.mslab span.nt{transform:translate(-50%,calc(-100% - 9px));width:max-content;max-width:170px;white-space:normal;text-align:left;line-height:1.35;overflow-wrap:anywhere;font-weight:400}
+.mslab span.nt.sd{transform:translate(12px,-50%)}
+.mspin.let{display:flex;align-items:center;justify-content:center;width:22px;height:22px;font:700 11px/1 "IBM Plex Sans",sans-serif;color:#0B1B2E}
+#msNts{width:100%;max-height:min(210px,28vh);overflow:auto;display:grid;gap:6px}#msNts.hide{display:none}
+#msNts label{margin:0;display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:#fff}#msNts input{height:40px;width:100%;margin:0;background:#fff;color:#0B1B2E;border:1px solid #4A6080;padding:0 8px;font:inherit;font-size:14px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}#msForm .tbrow b,#tbForm .tbrow b{overflow-wrap:anywhere}#msForm .tbrow .tbbtns{flex:none}
 .tbring{position:absolute;left:0;top:0;z-index:700;border:2px solid #E02424;background:rgba(224,36,36,.15);pointer-events:none}
 body.erpan .tbring{display:none}
 .tbadm{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);white-space:normal}
@@ -1907,11 +1916,47 @@ icons();
     e.cutM = ivLen(merge(e.cuts)); e.left = gaps(e, all); e.pieces = e.left.map(x => sub(e, x[0], x[1]));
     e.pieces.forEach(p => {
       e.lay.push(L.polyline(p, {renderer: rc, color: "#ffffff", weight: 5, opacity: 0.6, interactive: false}));
-      e.lay.push(L.polyline(p, {renderer: rc, color: e.c || e.t.c, weight: 2.5, opacity: 1}).bindPopup(() => "<b>" + esc(e.t.l) + '</b><br><span class="meta">Gjatësia: ' + km(ivLen(e.left)) + (e.cutM >= 0.5 ? "<br>Fshirë nga ky tub: " + km(e.cutM) : "") + (e.add ? "<br>Shtuar në PikaBlu" + (e.add.by_name ? " nga " + esc(e.add.by_name) : "") + (e.add.created_at ? ", " + esc(new Date(e.add.created_at).toLocaleDateString("sq-AL")) : "") : "") + "</span>"));
+      e.lay.push(L.polyline(p, {renderer: rc, color: e.c || e.t.c, weight: 2.5, opacity: 1}).bindPopup(() => "<b>" + esc(e.t.l) + '</b><br><span class="meta">Gjatësia: ' + km(ivLen(e.left)) + (e.cutM >= 0.5 ? "<br>Fshirë nga ky tub: " + km(e.cutM) : "") + (e.add ? "<br>Shtuar në PikaBlu" + (e.add.by_name ? " nga " + esc(e.add.by_name) : "") + (e.add.created_at ? ", " + esc(new Date(e.add.created_at).toLocaleDateString("sq-AL")) : "") : "") + "</span>" + (e.add && noteL(e.add).length ? '<br><b>Shënime</b><br>' + noteL(e.add).map(esc).join("<br>") : "") + (e.add && isAdmN() && !noteOff ? '<br><button type="button" class="lgb" style="margin-top:6px" data-tbnt="' + e.add.id + '">Ndrysho shënimet</button>' : "")));
     });
+    /* Shënimi në krah të tubit, te mesi i copës më të gjatë; duket vetëm kur harta është zmadhuar */
+    const nl = e.add ? noteL(e.add) : [], bg = e.left.reduce((x, y) => !x || y[1] - y[0] > x[1] - x[0] ? y : x, null);
+    if (nl.length && bg) e.lay.push(L.marker(at(e, (bg[0] + bg[1]) / 2), {pane: "tbNote", interactive: false, keyboard: false, icon: L.divIcon({className: "tbnote", iconSize: [0, 0], html: "<span><b>" + esc(e.t.l) + "</b>" + nl.map(esc).join("<br>") + "</span>"})}));
     if (e.pend.length) merge(e.pend).forEach(x => e.lay.push(L.polyline(sub(e, x[0], x[1]), {renderer: rc, color: "#E02424", weight: 4, opacity: 0.9, dashArray: "5 5", interactive: false})));
     e.lay.forEach(l => e.t.g.addLayer(l));
   }
+  map.createPane("tbNote").style.zIndex = 610; map.getPane("tbNote").style.pointerEvents = "none";
+  const tbz = () => $("map").classList.toggle("tbz", map.getZoom() >= 17); map.on("zoomend", tbz); tbz();
+  const noteL = r => [[r.viti ? "Viti " + r.viti : "", r.gjendja || ""].filter(Boolean).join(", "), r.thellesia != null ? "Thellësia " + String(+r.thellesia).replace(".", ",") + " m" : "", r.shenim || ""].filter(Boolean);
+  let noteOff = false;
+  /* Të dhënat e tubit: hapet kur ruhet tubi i ri dhe kur ndryshohen shënimet e një tubi të shtuar */
+  function tbForm(r, tip, ok){
+    const old = $("tbForm"); if (old) old.remove();
+    const o = document.createElement("div"); o.id = "tbForm"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "tfT");
+    const g = ["I ri", "I mirë", "I vjetër", "Me defekte", "Jashtë përdorimit"], v = r || {};
+    o.innerHTML = '<form autocomplete="off" novalidate><h2 id="tfT">Të dhënat e tubit</h2><p class="meta" style="margin:0 0 8px">' + esc(tip) + '. Plotësoni çfarë dini, të tjerat lërini bosh.</p>' +
+      '<div class="f2"><div><label for="tfV">Viti i vendosjes</label><input id="tfV" inputmode="numeric" maxlength="4" placeholder="p.sh. 2026" value="' + esc(v.viti || "") + '"></div>' +
+      '<div><label for="tfH">Thellësia (m)</label><input id="tfH" inputmode="decimal" maxlength="5" placeholder="p.sh. 1,2" value="' + esc(v.thellesia != null ? String(+v.thellesia).replace(".", ",") : "") + '"></div></div>' +
+      '<label for="tfG">Gjendja</label><select id="tfG"><option value="">Pa zgjedhur</option>' + g.map(x => "<option" + (x === v.gjendja ? " selected" : "") + ">" + x + "</option>").join("") + "</select>" +
+      '<label for="tfS">Shënim</label><textarea id="tfS" rows="2" maxlength="300" placeholder="p.sh. Nën asfalt, pranë murit të shkollës">' + esc(v.shenim || "") + '</textarea><div class="msg" id="tfM" role="alert"></div>' +
+      '<div class="bar" style="margin-top:14px"><button type="submit" id="tfOk"><i data-lucide="check"></i> ' + (r ? "Ruaj shënimet" : "Ruaj tubin") + '</button><button type="button" class="alt" id="tfX">Anulo</button></div></form>';
+    document.body.appendChild(o); lucide.createIcons(); $(r ? "tfS" : "tfV").focus();
+    $("tfX").onclick = () => o.remove();
+    o.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); o.remove(); } });
+    o.querySelector("form").onsubmit = async e => {
+      e.preventDefault(); const y = $("tfV").value.trim(), h = $("tfH").value.trim().replace(",", "."), bad = t => { $("tfM").textContent = t; };
+      if (y && !(/^\d{4}$/.test(y) && +y >= 1900 && +y <= new Date().getFullYear() + 1)) return bad("Viti duhet me katër shifra, p.sh. 2026.");
+      if (h && !(/^\d{1,2}(\.\d{1,2})?$/.test(h) && +h <= 20)) return bad("Thellësia shkruhet në metra, p.sh. 1,2.");
+      const b = $("tfOk"); b.disabled = true; bad("");
+      const er2 = await ok({p_viti: y ? +y : null, p_thellesia: h ? +h : null, p_gjendja: $("tfG").value || null, p_shenim: $("tfS").value.trim() || null});
+      if (er2) { b.disabled = false; return bad(er2); } o.remove();
+    };
+  }
+  const noSql = m => /function|schema|exist|column/i.test(m) ? " Ekzekutoni sql/shenimet.sql te Supabase." : "";
+  function noteEdit(id){
+    const r = addRows.find(x => x.id === id); if (!r || !isAdmN()) return; map.closePopup();
+    tbForm(r, r.tip, async v => { const {error} = await sb.rpc("tb_shenim", Object.assign({p_id: id}, v)); if (error) return "Nuk u ruajt: " + error.message + "." + noSql(error.message); await loadAdds(); return ""; });
+  }
+  document.addEventListener("click", e => { const n = e.target.closest && e.target.closest("[data-tbnt]"); if (n) noteEdit(+n.getAttribute("data-tbnt")); });
   function stats(){
     types.forEach(t => { t.n = 0; t.m = 0; t.cut = 0; t.lines = []; t.cs = []; });
     FE.forEach(e => { e.t.cut += e.cutM; const lm = ivLen(e.left); if (lm > 0.05) { e.t.n++; e.t.m += lm; if (e.c && e.c.toLowerCase() !== e.t.c.toLowerCase() && e.t.cs.indexOf(e.c) < 0) e.t.cs.push(e.c); e.pieces.forEach(p => e.t.lines.push(p)); } });
@@ -1942,7 +1987,7 @@ icons();
       (adds.length ? '<button type="button" class="sbtn" id="tbAddL" aria-expanded="' + showAdd + '"><i data-lucide="list"></i> Tubat e shtuar (' + adds.length + ")</button>" : "") +
       (all.length ? '<button type="button" class="sbtn" id="tbDel" aria-expanded="' + showDel + '"><i data-lucide="rotate-ccw"></i> Tubat e fshirë (' + all.length + ")</button>" : "") + "</div>" +
       (all.length && showDel ? '<div class="tbadm"><b>Tubat e fshirë: ' + km(totM) + '</b><span class="meta">Shtypni Rikthe dhe copa e tubit kthehet në hartë si ishte.</span>' + bs.map(b => '<div class="tbrow"><span><b>' + km(b.m) + "</b> " + esc(Object.keys(b.tip).join(", ")) + '<br><span class="meta">' + esc(dt(b.at)) + (b.by ? " · " + esc(b.by) : "") + '</span></span><button type="button" class="lgb" data-tbback="' + esc(b.id) + '">Rikthe</button></div>').join("") + (all.length > bs.length ? '<span class="meta">Shfaqen 20 më të fundit.</span>' : "") + "</div>" : "") +
-      (adds.length && showAdd ? '<div class="tbadm"><b>Tubat e shtuar: ' + km(adds.reduce((s, r) => s + (+r.m || 0), 0)) + '</b><span class="meta">Shtypni Hiq nëse tubi u shtua gabim.</span>' + adds.slice(0, 20).map(r => '<div class="tbrow"><span><span class="ln" style="vertical-align:middle;background:' + esc(r.color || "#0558FC") + '"></span><b>' + km(+r.m || 0) + "</b> " + esc(r.tip) + '<br><span class="meta">' + esc(dt(r.created_at)) + (r.by_name ? " · " + esc(r.by_name) : "") + '</span></span><span class="tbbtns"><button type="button" class="lgb" data-tbzoom="' + r.id + '">Shfaq</button><button type="button" class="lgb" data-tbrm="' + r.id + '">Hiq</button></span></div>').join("") + "</div>" : "") + "</div>";
+      (adds.length && showAdd ? '<div class="tbadm"><b>Tubat e shtuar: ' + km(adds.reduce((s, r) => s + (+r.m || 0), 0)) + '</b><span class="meta">Shtypni Hiq nëse tubi u shtua gabim.</span>' + adds.slice(0, 20).map(r => '<div class="tbrow"><span><span class="ln" style="vertical-align:middle;background:' + esc(r.color || "#0558FC") + '"></span><b>' + km(+r.m || 0) + "</b> " + esc(r.tip) + '<br><span class="meta">' + esc(dt(r.created_at)) + (r.by_name ? " · " + esc(r.by_name) : "") + "</span>" + noteL(r).map(x => "<br>" + esc(x)).join("") + '</span><span class="tbbtns">' + (noteOff ? "" : '<button type="button" class="lgb" data-tbnt="' + r.id + '">Shënime</button>') + '<button type="button" class="lgb" data-tbzoom="' + r.id + '">Shfaq</button><button type="button" class="lgb" data-tbrm="' + r.id + '">Hiq</button></span></div>').join("") + "</div>" : "") + "</div>";
     lucide.createIcons();
   }
   let showDel = false;
@@ -2096,7 +2141,7 @@ icons();
   }
   function dwStart(){
     if (dw || er || !isAdmN() || !FE.length) return;
-    const mx = $("msX"); if (mx) mx.click();
+    const mx = $("msX"); if (mx) { mx.click(); if ($("measbar")) return; }
     if (pickMode && $("pickdone")) $("pickdone").click();
     if (!$("nT3").checked) { $("nT3").checked = true; apply(); }
     dw = {pts: [], snaps: [], hov: null, hovSnap: null, chosen: false, col: null, fg: L.layerGroup().addTo(map)};
@@ -2141,11 +2186,16 @@ icons();
     const tp = dwTip(), m = dwLen();
     if (!tp || !tp.l) { alert("Shkruani emrin e llojit të tubit."); return $("dwNm").focus(); }
     if (dw.pts.length < 2) return;
+    if (noteOff) return dwSend(tp, m, null);
+    tbForm(null, tp.l + ", " + km(m), v => dwSend(tp, m, v));
+  }
+  async function dwSend(tp, m, v){
     const ok = $("dwOk"); ok.disabled = true; ok.textContent = "Duke ruajtur…";
-    const {error} = await sb.rpc("tb_shto", {p_tip: tp.l.slice(0, 120), p_color: /^#[0-9a-fA-F]{6}$/.test(tp.c) ? tp.c : "#0558FC",
+    const {data: nid, error} = await sb.rpc("tb_shto", {p_tip: tp.l.slice(0, 120), p_color: /^#[0-9a-fA-F]{6}$/.test(tp.c) ? tp.c : "#0558FC",
       p_coords: dw.pts.map(p => [+p.lng.toFixed(7), +p.lat.toFixed(7)]), p_m: +m.toFixed(2)});
-    if (error) { ok.disabled = false; ok.innerHTML = '<i data-lucide="check"></i> Ruaj'; lucide.createIcons(); return alert("Nuk u ruajt: " + error.message + (/function|schema|exist/i.test(error.message) ? "\nEkzekutoni sql/tubat.sql te Supabase." : "")); }
+    if (error) { ok.disabled = false; ok.innerHTML = '<i data-lucide="check"></i> Ruaj'; lucide.createIcons(); const t = "Nuk u ruajt: " + error.message + (/function|schema|exist/i.test(error.message) ? "\nEkzekutoni sql/tubat.sql te Supabase." : ""); if (v) return t; return alert(t); }
     try { localStorage.setItem("pbDwTip", tp.l); } catch (e) {}
+    if (v && Object.values(v).some(x => x != null)) { const n = await sb.rpc("tb_shenim", Object.assign({p_id: nid}, v)); if (n.error) alert("Tubi u ruajt, por shënimet jo: " + n.error.message + "." + noSql(n.error.message)); }
     dwStop(); showAdd = true; await loadAdds(); pan.classList.remove("hide");
   }
   /* Tubat e shtuar nga PikaBlu: lexohen nga tabela dhe vizatohen si tubat e skedarit */
@@ -2156,7 +2206,10 @@ icons();
     return {fi, key, t, ll, cum, m: cum[cum.length - 1], bb: [s, w, n, e2], cuts: [], pend: [], lay: [], left: [], pieces: [], cutM: 0};
   }
   async function loadAdds(){
-    const {data, error} = await sb.from("tubat_shtesa").select("id,tip,color,coords,m,by_name,created_at").is("removed_at", null).order("created_at", {ascending: true}).limit(5000);
+    const rd = c => sb.from("tubat_shtesa").select("id,tip,color,coords,m,by_name,created_at" + c).is("removed_at", null).order("created_at", {ascending: true}).limit(5000);
+    let {data, error} = await rd(",viti,thellesia,gjendja,shenim"); noteOff = false;
+    /* Pa sql/shenimet.sql kolonat mungojnë: tubat shfaqen si më parë, pa shënime */
+    if (error) { ({data, error} = await rd("")); noteOff = !error; }
     addErr = error ? (error.message || "gabim") : ""; addRows = data || [];
     FE.filter(e => e.fi < 0).forEach(e => { e.lay.forEach(l => e.t.g.removeLayer(l)); e.lay = []; });
     FE = FE.filter(e => e.fi >= 0);
@@ -2186,7 +2239,7 @@ icons();
     if (error) { b.disabled = false; return alert("Nuk u rikthye: " + error.message); }
     await loadCuts();
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && er) $("tbX").click(); else if (e.key === "Escape" && dw) $("dwX").click(); });
+  document.addEventListener("keydown", e => { if ($("tbForm")) return; if (e.key === "Escape" && er) $("tbX").click(); else if (e.key === "Escape" && dw) $("dwX").click(); });
   let types = [];
   const km = m => m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 1 : 2).replace(".", ",") + " km" : Math.round(m) + " m";
   function sumNet(){
@@ -2240,9 +2293,17 @@ icons();
   map.createPane("measPane").style.zIndex = 640;
   const mt = m => m < 1000 ? (m < 10 ? m.toFixed(1).replace(".", ",") : Math.round(m)) + " m" : (m / 1000).toFixed(2).replace(".", ",") + " km";
   let ms = null;
-  const pin = () => L.divIcon({className: "", html: '<div class="mspin"></div>', iconSize: [18, 18]});
+  const pin = i => L.divIcon({className: "", html: '<div class="mspin let">' + ptName(i) + "</div>", iconSize: [22, 22]});
+  const seg = i => ptName(i) + " - " + ptName(i + 1), hasN = () => ms.nt.some(Boolean);
   function total(){ let t = 0; for (let i = 1; i < ms.pts.length; i++) t += map.distance(ms.pts[i - 1], ms.pts[i]); return t; }
-  function draw(){
+  function draw(){ ms.nt.length = Math.min(ms.nt.length, Math.max(0, ms.pts.length - 1)); drawMap(); notes(); }
+  /* Një rresht për çdo pjesë: shënimi del në hartë në krah të gjatësisë */
+  function notes(){
+    const p = ms.pts, el = $("msNts"), n = p.length - 1;
+    el.classList.toggle("hide", !ms.open || n < 1); $("msNtB").setAttribute("aria-expanded", String(!!ms.open)); $("msNtB").disabled = n < 1;
+    el.innerHTML = p.slice(1).map((x, i) => "<label><span>" + seg(i) + ", " + mt(map.distance(p[i], x)) + '</span><input data-msn="' + i + '" maxlength="120" placeholder="Shënim, p.sh. gërmim në asfalt" value="' + esc(ms.nt[i] || "") + '"></label>').join("");
+  }
+  function drawMap(){
     ms.fg.clearLayers();
     const p = ms.pts;
     if (p.length > 1) {
@@ -2250,13 +2311,13 @@ icons();
       L.polyline(p, {pane: "measPane", color: "#ffffff", weight: 3, dashArray: "8 6", interactive: false}).addTo(ms.fg);
       for (let i = 1; i < p.length; i++) {
         const a = p[i - 1], b = p[i], mid = L.latLng((a.lat + b.lat) / 2, (a.lng + b.lng) / 2);
-        L.marker(mid, {pane: "measPane", interactive: false, icon: L.divIcon({className: "mslab", html: "<span>" + mt(map.distance(a, b)) + "</span>", iconSize: [0, 0]})}).addTo(ms.fg);
+        L.marker(mid, {pane: "measPane", interactive: false, zIndexOffset: 2500, icon: L.divIcon({className: "mslab", html: ms.nt[i - 1] ? '<span class="nt' + (Math.abs(b.lat - a.lat) * 1.3 > Math.abs(b.lng - a.lng) * 0.45 ? " sd" : "") + '"><b>' + mt(map.distance(a, b)) + "</b>" + esc(ms.nt[i - 1]) + "</span>" : "<span>" + mt(map.distance(a, b)) + "</span>", iconSize: [0, 0]})}).addTo(ms.fg);
       }
     }
     p.forEach((ll, i) => {
-      const m = L.marker(ll, {pane: "measPane", draggable: true, icon: pin(), zIndexOffset: 3000}).addTo(ms.fg);
+      const m = L.marker(ll, {pane: "measPane", draggable: true, icon: pin(i), zIndexOffset: 3000}).addTo(ms.fg);
       m.on("drag", e => { p[i] = e.target.getLatLng(); redrawLite(); });
-      m.on("dragend", draw);
+      m.on("dragend", () => { ms.dirty = true; draw(); });
     });
     bar();
   }
@@ -2269,31 +2330,35 @@ icons();
     const p = ms.pts, t = total(), segs = p.length - 1;
     $("msD").innerHTML = mt(t) + "<small>" + (segs > 1 ? segs + " pjesë" : "gjithsej") + "</small>";
     $("msT").textContent = !p.length ? "Prekni hartën te pika e parë." : p.length === 1 ? "Prekni hartën te pika tjetër." : "Shtoni pika të tjera ose tërhiqni pikat për t’i ndrequr.";
-    $("msUndo").disabled = !p.length; $("msClr").disabled = !p.length; $("msPdf").disabled = p.length < 2;
+    $("msUndo").disabled = !p.length; $("msClr").disabled = !p.length; $("msPdf").disabled = $("msSv").disabled = p.length < 2;
   }
   function start(){
-    if (ms) return stop();
+    if (ms) return leave();
     if (pickMode && $("pickdone")) $("pickdone").click();
     if (document.body.classList.contains("moving")) return;
-    ms = {pts: [], fg: L.layerGroup().addTo(map)};
+    ms = {pts: [], nt: [], open: false, dirty: false, sv: null, fg: L.layerGroup().addTo(map)};
     document.body.classList.add("measuring"); btn.classList.add("on"); btn.setAttribute("aria-pressed", "true");
     const b = document.createElement("div"); b.id = "measbar"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Matja e distancës");
-    b.innerHTML = '<div class="mt"><b>Matja e distancës</b><span id="msT"></span></div><div class="md" id="msD" aria-live="polite"></div>' +
+    b.innerHTML = '<div class="mt"><b>Matja e distancës</b><span id="msT"></span></div><div class="md" id="msD" aria-live="polite"></div><div id="msNts" class="hide"></div>' +
       '<div class="mb"><button type="button" class="alt" id="msMe" title="Shto vendndodhjen time si pikë"><i data-lucide="locate-fixed"></i> Unë</button>' +
       '<button type="button" class="alt" id="msUndo"><i data-lucide="undo-2"></i> Zhbëj</button><button type="button" class="alt" id="msClr">Pastro</button>' +
-      '<button type="button" id="msPdf"><i data-lucide="file-down"></i> Ruaj PDF</button><button type="button" class="alt" id="msX">Mbyll</button></div>';
+      '<button type="button" class="alt" id="msNtB" aria-controls="msNts"><i data-lucide="notebook-pen"></i> Shënime</button><button type="button" class="alt" id="msLst"><i data-lucide="list"></i> Të ruajturat</button>' +
+      '<button type="button" id="msSv"><i data-lucide="check"></i> Ruaj</button><button type="button" id="msPdf"><i data-lucide="file-down"></i> PDF</button><button type="button" class="alt" id="msX">Mbyll</button></div>';
     $("app").appendChild(b); lucide.createIcons();
-    $("msUndo").onclick = () => { ms.pts.pop(); draw(); };
-    $("msClr").onclick = () => { ms.pts = []; draw(); };
-    $("msX").onclick = stop;
-    $("msPdf").onclick = form;
+    if (window.pbObserver) $("msSv").classList.add("hide");
+    $("msUndo").onclick = () => { ms.pts.pop(); ms.dirty = true; draw(); };
+    $("msClr").onclick = () => { if (ms.dirty && hasN() && !confirm("Të pastrohet matja bashkë me shënimet?")) return; ms.pts = []; ms.nt = []; ms.sv = null; ms.dirty = false; draw(); };
+    $("msX").onclick = leave;
+    $("msPdf").onclick = () => form(false); $("msSv").onclick = () => form(true); $("msLst").onclick = list;
+    $("msNtB").onclick = () => { ms.open = !ms.open; notes(); const i = $("msNts").querySelector("input"); if (ms.open && i) i.focus(); };
+    $("msNts").oninput = e => { const i = e.target.getAttribute("data-msn"); if (i == null) return; ms.nt[+i] = e.target.value.trim(); ms.dirty = true; drawMap(); };
     $("msMe").onclick = () => {
       if (!navigator.geolocation) return alert("Ky shfletues nuk e jep vendndodhjen.");
       const m = $("msMe"); m.disabled = true;
       navigator.geolocation.getCurrentPosition(pos => {
         m.disabled = false; if (!ms) return;
         const ll = L.latLng(pos.coords.latitude, pos.coords.longitude);
-        ms.pts.push(ll); draw(); map.panTo(ll);
+        ms.pts.push(ll); ms.dirty = true; draw(); map.panTo(ll);
         if (pos.coords.accuracy > 15) $("msT").textContent = "Vendndodhja juaj u shtua me saktësi rreth " + Math.round(pos.coords.accuracy) + " m.";
       }, () => { m.disabled = false; alert("Vendndodhja nuk u gjet. Lejoni vendndodhjen për këtë faqe."); }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 5000});
     };
@@ -2308,22 +2373,54 @@ icons();
     return best && window.pbZoneName ? window.pbZoneName(best.zone_id) || "" : "";
   }
   function formX(){ const f = $("msForm"); if (f) f.remove(); }
-  function form(){
-    if (!ms || ms.pts.length < 2) return;
+  const noSql = m => /function|schema|exist|relation|matjet/i.test(m) ? " Ekzekutoni sql/shenimet.sql te Supabase." : "";
+  /* Matjet e ruajtura: secili sheh të vetat, administratori të gjitha */
+  async function list(){
+    formX(); const o = document.createElement("div"); o.id = "msForm"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "msFT");
+    o.innerHTML = '<form><h2 id="msFT">Matjet e ruajtura</h2><div id="msL" aria-live="polite"><p class="meta">Duke ngarkuar…</p></div><div class="bar" style="margin-top:14px"><button type="button" class="alt" id="msFX">Mbyll</button></div></form>';
+    document.body.appendChild(o); $("msFX").onclick = formX; $("msFX").focus(); o.querySelector("form").onsubmit = e => e.preventDefault();
+    o.addEventListener("pointerdown", e => { if (e.target === o) formX(); });
+    const {data, error} = await sb.from("matjet").select("id,created_at,by_name,titulli,zona,shenim,pts,notes,m").is("removed_at", null).order("created_at", {ascending: false}).limit(200);
+    const el = $("msL"); if (!el || !o.isConnected) return;
+    if (error) { el.innerHTML = '<p class="meta">' + esc("Matjet nuk u hapën: " + error.message + "." + noSql(error.message)) + "</p>"; return; }
+    el.innerHTML = (data || []).map(r => '<div class="tbrow"><span><b>' + esc(r.titulli) + "</b><br>" + mt(+r.m || 0) + '<br><span class="meta">' + esc([r.zona, new Date(r.created_at).toLocaleDateString("sq-AL"), r.by_name].filter(Boolean).join(" · ")) + '</span></span><span class="tbbtns"><button type="button" class="lgb" data-mso="' + r.id + '">Hap</button>' + (window.pbObserver ? "" : '<button type="button" class="lgb" data-msd="' + r.id + '">Fshi</button>') + "</span></div>").join("") || '<p class="meta">Ende asnjë matje e ruajtur.</p>';
+    el.onclick = async e => {
+      const a = e.target.closest("[data-mso]"), d = e.target.closest("[data-msd]");
+      if (a) {
+        const r = data.find(x => String(x.id) === a.getAttribute("data-mso")); if (!r || !ms) return;
+        if (ms.dirty && ms.pts.length > 1 && !confirm("Matja e tanishme nuk është ruajtur. Të hapet tjetra?")) return;
+        ms.pts = r.pts.map(q => L.latLng(+q[1], +q[0])); ms.nt = (r.notes || []).map(x => String(x || "")); ms.sv = r; ms.dirty = false; formX(); draw(); map.fitBounds(L.latLngBounds(ms.pts), {maxZoom: 18, padding: [70, 70]});
+      } else if (d) {
+        if (!confirm("Të fshihet kjo matje e ruajtur?")) return; d.disabled = true;
+        const x = await sb.rpc("mt_hiq", {p_id: +d.getAttribute("data-msd")}); if (x.error) { d.disabled = false; return alert("Nuk u fshi: " + x.error.message); }
+        if (ms && ms.sv && String(ms.sv.id) === d.getAttribute("data-msd")) { ms.sv = null; ms.dirty = true; } if (o.isConnected) list();
+      }
+    };
+  }
+  function form(save){
+    if (!ms || ms.pts.length < 2) return; const sv = ms.sv || {};
     formX();
     const o = document.createElement("div"); o.id = "msForm"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "msFT");
     const sat = !map.hasLayer(normal);
-    o.innerHTML = '<form autocomplete="off"><h2 id="msFT">Ruaj matjen si PDF</h2><p class="meta" style="margin:0 0 8px">Gjithsej ' + mt(total()) + ", " + ms.pts.length + " pika</p>" +
-      '<label for="msN">Titulli</label><input id="msN" maxlength="90" placeholder="p.sh. Tub i ri, Lagjja e Re">' +
-      '<label for="msZ">Zona</label><input id="msZ" maxlength="80" value="' + esc(nearZone()) + '">' +
-      '<label for="msS">Shënim (opsional)</label><textarea id="msS" rows="2" maxlength="400" placeholder="p.sh. Ø63, gërmim në asfalt"></textarea>' +
-      '<label for="msB">Harta në fletë</label><select id="msB"><option value="s"' + (sat ? " selected" : "") + '>Satelit</option><option value="h"' + (sat ? "" : " selected") + ">Hartë me rrugë</option></select>" +
-      '<div class="bar" style="margin-top:14px"><button type="submit"><i data-lucide="file-down"></i> Krijo PDF</button><button type="button" class="alt" id="msFX">Anulo</button></div></form>';
+    o.innerHTML = '<form autocomplete="off"><h2 id="msFT">' + (save ? "Ruaj matjen" : "Ruaj matjen si PDF") + '</h2><p class="meta" style="margin:0 0 8px">Gjithsej ' + mt(total()) + ", " + ms.pts.length + " pika</p>" +
+      '<label for="msN">Titulli</label><input id="msN" maxlength="90" placeholder="p.sh. Tub i ri, Lagjja e Re" value="' + esc(sv.titulli || "") + '">' +
+      '<label for="msZ">Zona</label><input id="msZ" maxlength="80" value="' + esc(sv.zona || nearZone()) + '">' +
+      '<label for="msS">Shënim (opsional)</label><textarea id="msS" rows="2" maxlength="400" placeholder="p.sh. Ø63, gërmim në asfalt">' + esc(sv.shenim || "") + '</textarea><div class="msg" id="msM" role="alert"></div>' +
+      (save ? "" : '<label for="msB">Harta në fletë</label><select id="msB"><option value="s"' + (sat ? " selected" : "") + '>Satelit</option><option value="h"' + (sat ? "" : " selected") + ">Hartë me rrugë</option></select>") +
+      '<div class="bar" style="margin-top:14px"><button type="submit">' + (save ? '<i data-lucide="check"></i> Ruaj matjen' : '<i data-lucide="file-down"></i> Krijo PDF') + '</button><button type="button" class="alt" id="msFX">Anulo</button></div></form>';
     document.body.appendChild(o); lucide.createIcons(); $("msN").focus();
     $("msFX").onclick = formX;
     o.addEventListener("pointerdown", e => { if (e.target === o) formX(); });
-    o.querySelector("form").onsubmit = e => {
+    o.querySelector("form").onsubmit = async e => {
       e.preventDefault(); if (!ms) return;
+      if (save) {
+        const v = {titulli: $("msN").value.trim(), zona: $("msZ").value.trim(), shenim: $("msS").value.trim()}, b = o.querySelector("[type=submit]"), me2 = ms;
+        if (!v.titulli) { $("msM").textContent = "Shkruani një titull, që ta gjeni më vonë."; return $("msN").focus(); }
+        b.disabled = true; me2.dirty = false;
+        const {data, error} = await sb.rpc("mt_ruaj", {p_id: sv.id || null, p_titulli: v.titulli, p_zona: v.zona || null, p_shenim: v.shenim || null, p_pts: ms.pts.map(q => [+q.lng.toFixed(7), +q.lat.toFixed(7)]), p_notes: ms.pts.slice(1).map((x, i) => ms.nt[i] || ""), p_m: +total().toFixed(2)});
+        if (error) { me2.dirty = true; b.disabled = false; if ($("msM")) $("msM").textContent = "Nuk u ruajt: " + error.message + "." + noSql(error.message); return; }
+        me2.sv = Object.assign({id: data}, v); if (o.isConnected) formX(); if (ms === me2) $("msT").textContent = "Matja u ruajt. E gjeni te “Të ruajturat”."; return;
+      }
       const html = sheet({n: $("msN").value.trim() || "Matje distance", z: $("msZ").value.trim(), s: $("msS").value.trim(), sat: $("msB").value === "s"});
       const w = window.open("", "_blank");
       if (!w) return alert("Shfletuesi e bllokoi dritaren. Lejoni dritaret (pop-up) për këtë faqe dhe provoni përsëri.");
@@ -2360,20 +2457,20 @@ icons();
   function sheet(o){
     const p = ms.pts.map(x => L.latLng(x.lat, x.lng)), d = new Date(), z2 = v => ("0" + v).slice(-2), who = (window.pbProf && window.pbProf.full_name) || "";
     const when = z2(d.getDate()) + "." + z2(d.getMonth() + 1) + "." + d.getFullYear() + ", " + z2(d.getHours()) + ":" + z2(d.getMinutes()), co = ll => ll.lat.toFixed(6) + ", " + ll.lng.toFixed(6);
-    let rows = "";
-    for (let i = 1; i < p.length; i++) rows += "<tr><td>" + ptName(i - 1) + " - " + ptName(i) + '</td><td class="n">' + mt1(map.distance(p[i - 1], p[i])) + "</td><td>" + co(p[i - 1]) + "</td><td>" + co(p[i]) + "</td></tr>";
+    let rows = ""; const nn = hasN();
+    for (let i = 1; i < p.length; i++) rows += "<tr><td>" + ptName(i - 1) + " - " + ptName(i) + '</td><td class="n">' + mt1(map.distance(p[i - 1], p[i])) + "</td><td>" + co(p[i - 1]) + "</td><td>" + co(p[i]) + "</td>" + (nn ? '<td class="w">' + esc(ms.nt[i - 1] || "") + "</td>" : "") + "</tr>";
     return '<!doctype html><html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=720"><title>' + esc(o.n) + "</title><style>" +
       '@page{size:A4;margin:13mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0 auto;width:680px;font:14px/1.45 "IBM Plex Sans",Arial,sans-serif;color:#0B1B2E}' +
       ".hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0558FC;padding-bottom:8px}.hd b{font-size:20px}.hd span{font-size:13px}h1{font-size:22px;line-height:1.25;margin:16px 0 2px;overflow-wrap:anywhere}.me{color:#4A5B70;font-size:13px;margin:0 0 12px}" +
       ".mp{position:relative;width:680px;height:400px;overflow:hidden;background:#E1E8F1;border:1px solid #0B1B2E}.mp img{position:absolute;max-width:none}.mp svg{position:absolute;inset:0;width:100%;height:100%}.cr{font-size:10.5px;color:#4A5B70;text-align:right;margin-top:2px}" +
       ".tt{font-size:18px;margin:10px 0 8px}table{width:100%;border-collapse:collapse;font-size:13px}thead{display:table-header-group}tr{break-inside:avoid}th{background:#0B1B2E;color:#fff;text-align:left;padding:6px 8px}td{padding:5px 8px;border-bottom:1px solid #C9D5E4}.n{text-align:right;white-space:nowrap}.sm td{font-weight:700;border-top:2px solid #0B1B2E}" +
-      ".nt{margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}.ft{margin-top:16px;padding-top:8px;border-top:1px solid #C9D5E4;font-size:11.5px;color:#4A5B70}" +
+      ".w{overflow-wrap:anywhere;min-width:150px}.nt{margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}.ft{margin-top:16px;padding-top:8px;border-top:1px solid #C9D5E4;font-size:11.5px;color:#4A5B70}" +
       "@media screen{body{padding:0 0 30px}.pbar{position:sticky;top:0;z-index:5;background:#0B1B2E;padding:10px;text-align:center;margin-bottom:18px}.pbar button{font:600 15px Arial;padding:10px 16px;border:0;background:#fff;color:#0B1B2E}}@media print{.pbar{display:none}}" +
       '</style></head><body><div class="pbar"><button onclick="window.print()">Ruaj si PDF / Printo</button></div>' +
       '<div class="hd"><b>PikaBlu</b><span>Ujësjellës Kanalizime sh.a., Njësia Përmet</span></div>' +
       "<h1>" + esc(o.n) + '</h1><p class="me">' + [o.z ? esc(o.z) : "", when, who ? "Matur nga: " + esc(who) : ""].filter(Boolean).join(" · ") + "</p>" + mapHtml(p, o.sat) +
       '<div class="tt">Gjatësia gjithsej: <b>' + mt1(total()) + "</b></div>" +
-      '<table><thead><tr><th>Pjesa</th><th class="n">Gjatësia</th><th>Nga (gjerësi, gjatësi)</th><th>Deri</th></tr></thead><tbody>' + rows + '<tr class="sm"><td>Gjithsej</td><td class="n">' + mt1(total()) + "</td><td></td><td></td></tr></tbody></table>" +
+      '<table><thead><tr><th>Pjesa</th><th class="n">Gjatësia</th><th>Nga (gjerësi, gjatësi)</th><th>Deri</th>' + (nn ? "<th>Shënim</th>" : "") + '</tr></thead><tbody>' + rows + '<tr class="sm"><td>Gjithsej</td><td class="n">' + mt1(total()) + "</td><td></td><td></td>" + (nn ? "<td></td>" : "") + "</tr></tbody></table>" +
       (o.s ? '<div class="nt"><b>Shënim:</b> ' + esc(o.s) + "</div>" : "") +
       '<div class="ft">Matje e përafërt në hartë, në vijë të drejtë mes pikave dhe pa pjerrësinë e terrenit. Nuk zëvendëson matjen në terren.</div>' +
       "</body></html>";
@@ -2384,9 +2481,10 @@ icons();
     const b = $("measbar"); if (b) b.remove();
     document.body.classList.remove("measuring"); btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false");
   }
+  function leave(){ if (ms && ms.dirty && hasN() && !confirm("Shënimet e kësaj matjeje nuk janë ruajtur. Të mbyllet gjithsesi?")) return; stop(); }
   btn.onclick = start;
-  map.on("click", e => { if (!ms || pickMode) return; ms.pts.push(e.latlng); draw(); });
-  document.addEventListener("keydown", e => { if (e.key !== "Escape" || !ms) return; if ($("msForm")) formX(); else stop(); });
+  map.on("click", e => { if (!ms || pickMode) return; ms.pts.push(e.latlng); ms.dirty = true; draw(); });
+  document.addEventListener("keydown", e => { if (e.key !== "Escape" || !ms) return; if ($("msForm")) formX(); else leave(); });
   window.addEventListener("pbprofile", e => { if (!e.detail) stop(); });
 })();
 </script>
